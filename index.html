@@ -96,6 +96,7 @@ img.ic{border-radius:5px;object-fit:cover}
 .sres{margin-top:12px;background:var(--panel2);border:1px solid var(--gold);border-radius:14px;padding:14px}
 .synbar{background:#3a2a10;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700}
 .empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.setgrid{display:grid;grid-template-columns:max-content 130px;gap:12px 16px;align-items:center;margin:14px 0 6px}.setgrid input{width:100%}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(max-width:600px){.card{grid-template-columns:32px minmax(0,1fr)}.card .right{grid-column:2;text-align:left}.big,.sub{text-align:left}.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}
@@ -163,20 +164,18 @@ img.ic{border-radius:5px;object-fit:cover}
         <li>결과 무기는 두 무기 중 하나(50%). 공격·HP 등 수치는 70~120% 변동.</li>
         <li>보석·스킬·속성 피해는 하나하나 50% 확률로 유지, 같은 종류는 1개만 남음, 보석·스킬 각각 최대 8개.</li>
         <li>재료를 넣으면 재료의 스킬 4개 중 1개가 반드시 붙음. 무기에 이미 있는 스킬과 덜 겹치는 재료를 자동으로 고릅니다.</li>
-        <li>융합속성은 켠 것 중 조건을 채운 무기에 표시만 해요(가치·확률 계산에는 미반영). "속보"는 속성 가치와 보석 가치를 합쳐서 계산합니다.</li>
-        <li>무기 가치는 강화 &gt; 특성의 무기 공격력·HP 기준으로 계산해요. 특성이 오르면 바꿔 주세요. 공격력·HP를 안 넣은 무기는 남는 가치를 아래 비중으로 나눠 추정해요.</li>
-        <li>추가 속성(명중·회피·치명타·방어)과 특수 저항도 속성처럼 50% 유지·70~120% 변동, 1포인트당 10으로 계산합니다.</li>
-        <li>무기 가치 = 보석·스킬 개당 3,000 + 추가 속성·저항 + 나머지(공격·HP·속성 피해). 나머지 중 속성 피해 비중은 아래 값으로 가정합니다.</li>
+        <li>무기에 붙은 융합속성은 무기 가치에 포함돼요. ◆ 표시는 켠 융합속성 중 조건을 채운 무기에만 나와요.</li>
+        <li>무기 가치는 강화 &gt; 특성의 무기 공격력·HP 기준으로 계산해요. 특성이 오르면 바꿔 주세요. 공격력·HP를 안 넣은 무기는 남는 가치를 공격력·HP 몫으로 봐요.</li>
+        <li>추가 속성(명중·회피·치명타·방어)과 특수 저항도 속성처럼 50% 유지·70~120% 변동으로 계산합니다.</li>
+        
       </ul>
-      <div class="row">
+      <div class="setgrid">
         <label for="tA">특성 무기 공격력</label>
-        <input id="tA" type="text" value="11.2P" style="width:90px" autocomplete="off">
+        <input id="tA" type="text" value="11.2P" autocomplete="off">
         <label for="tH">특성 무기 HP</label>
-        <input id="tH" type="text" value="41.3P" style="width:90px" autocomplete="off">
-        <label for="frac">수치 없을 때 속성 피해 비중</label>
-        <input id="frac" type="number" value="0.3" step="0.05" min="0" max="1" style="width:90px">
+        <input id="tH" type="text" value="41.3P" autocomplete="off">
         <label for="sims">조합당 시뮬레이션</label>
-        <input id="sims" type="number" value="2000" step="500" min="200" style="width:110px">
+        <input id="sims" type="number" value="2000" step="500" min="200">
       </div>
       <p class="note">확률은 게임 공식 수치가 아니라 위 규칙으로 돌린 추정치입니다. 같은 무기·설정이면 항상 같은 결과가 나오도록 고정해 두었어요.</p>
     </details>
@@ -225,7 +224,7 @@ img.ic{border-radius:5px;object-fit:cover}
 
     <details id="fuBox">
       <summary>융합속성 <span class="note" id="fuCnt" style="margin-left:8px"></span></summary>
-      <p class="note">가지고 있는 융합속성을 눌러 켜 주세요. 켠 융합속성 중 조건을 채운 무기에 ◆로 표시돼요. 조건: 표의 항목 가치 합이 기준(10,000·7,500·6,000)을 넘을 것. 보석은 개당 3,000, 추가 속성·저항은 수치×10, 속성 피해는 추정값이라 "(추정)"이 붙어요.</p>
+      <p class="note">가지고 있는 융합속성을 눌러 켜 주세요. 켠 융합속성 중 조건을 채운 무기에 ◆로 표시돼요. 속성 피해 수치나 특성 값이 없어 추정한 경우 "(추정)"이 붙어요.</p>
       <div class="chips" id="fuList"></div>
       <div id="fuHit" class="note" style="margin-top:10px"></div>
     </details>
@@ -262,7 +261,7 @@ const FUS={"원소마스터":"#ffc93c","비법 융합":"#ffc93c","신성한 가�
 const FUG={"원소마스터": ["화염 피해", "냉기 피해", "번개 피해", "암흑 피해"], "비법 융합": ["화염 피해", "냉기 피해", "번개 피해", "암흑 피해"], "신성한 가호": ["화염 저항", "냉기 저항", "번개 저항", "암흑 저항"], "원소 합류": ["화염 저항", "냉기 저항", "번개 저항", "암흑 저항"], "정복": ["방어", "회피", "치명타", "명중"], "전쟁군주": ["방어", "회피", "치명타", "명중"], "허리케인": ["방어", "냉기 저항", "번개 피해"], "혹한의 번개": ["방어", "냉기 저항", "번개 피해"], "도체": ["방어", "번개 저항", "암흑 저항"], "파멸의 벼락": ["방어", "번개 저항", "암흑 저항"], "절연체": ["방어", "회피", "번개 저항"], "번개 섬광": ["방어", "회피", "번개 저항"], "번개 포식": ["회피", "번개 저항", "암흑 피해"], "팬텀": ["회피", "번개 저항", "암흑 피해"], "격리": ["회피", "화염 저항", "냉기 저항"], "폭풍의 눈": ["회피", "화염 저항", "냉기 저항"], "금강불괴": ["회피", "치명타", "화염 저항"], "화산": ["회피", "치명타", "화염 저항"], "이클립스": ["치명타", "화염 저항", "냉기 피해"], "지옥불": ["치명타", "화염 저항", "냉기 피해"], "난기류": ["치명타", "화염 피해", "냉기 피해"], "대재앙": ["치명타", "화염 피해", "냉기 피해"], "우박": ["치명타", "명중", "냉기 피해"], "얼음 화살": ["치명타", "명중", "냉기 피해"], "천벌": ["명중", "화염 피해", "암흑 저항"], "소멸의 그림자": ["명중", "화염 피해", "암흑 저항"], "사악한 번개": ["명중", "번개 피해", "암흑 피해"], "리치의 힘": ["명중", "번개 피해", "암흑 피해"], "악몽": ["방어", "명중", "암흑 피해"], "암흑의 장막": ["방어", "명중", "암흑 피해"], "강인함": ["방어"], "흐름": ["회피"], "날카로운 눈빛": ["치명타"], "정밀": ["명중"], "연옥": ["화염 피해"], "화염 갑옷": ["화염 저항"], "절대영도": ["냉기 피해"], "얼음 보호막": ["냉기 저항"], "뇌신의 화신": ["번개 피해"], "과부하": ["번개 저항"], "혼돈": ["암흑 피해"], "환영 보법": ["암흑 저항"], "화염 숙련": ["화염 피해", "화염 저항"], "냉기 숙련": ["냉기 피해", "냉기 저항"], "번개 숙련": ["번개 피해", "번개 저항"], "암흑 숙련": ["암흑 피해", "암흑 저항"], "암흑의 심장": ["암흑 피해", "암흑 저항"], "번개의 심장": ["번개 피해", "번개 저항"], "냉기의 심장": ["냉기 피해", "냉기 저항"], "화염의 심장": ["화염 피해", "화염 저항"]};
 const FUC={"원소마스터": [10000, "속성"], "비법 융합": [10000, "보석"], "신성한 가호": [10000, ""], "원소 합류": [10000, ""], "정복": [10000, "보석"], "전쟁군주": [10000, "속성"], "허리케인": [7500, "속성"], "혹한의 번개": [7500, "보석"], "도체": [7500, ""], "파멸의 벼락": [7500, ""], "절연체": [7500, "속성"], "번개 섬광": [7500, "보석"], "번개 포식": [7500, "속성"], "팬텀": [7500, "보석"], "격리": [7500, "속성"], "폭풍의 눈": [7500, "보석"], "금강불괴": [7500, "속성"], "화산": [7500, "보석"], "이클립스": [7500, "속성"], "지옥불": [7500, "보석"], "난기류": [7500, "속성"], "대재앙": [7500, "속성"], "우박": [7500, "속성"], "얼음 화살": [7500, "보석"], "천벌": [7500, "보석"], "소멸의 그림자": [7500, "속성"], "사악한 번개": [7500, "속성"], "리치의 힘": [7500, "보석"], "악몽": [7500, "속성"], "암흑의 장막": [7500, "보석"], "화염 숙련": [6000, "속성"], "냉기 숙련": [6000, "속성"], "번개 숙련": [6000, "속성"], "암흑 숙련": [6000, "속성"], "암흑의 심장": [6000, "보석"], "번개의 심장": [6000, "보석"], "냉기의 심장": [6000, "보석"], "화염의 심장": [6000, "보석"], "강인함": [6000, "속보"], "흐름": [6000, "속보"], "날카로운 눈빛": [6000, "속보"], "정밀": [6000, "속보"], "연옥": [6000, "속보"], "화염 갑옷": [6000, "속보"], "절대영도": [6000, "속보"], "얼음 보호막": [6000, "속보"], "뇌신의 화신": [6000, "속보"], "과부하": [6000, "속보"], "혼돈": [6000, "속보"], "환영 보법": [6000, "속보"]};
 const ATTR_IX={"명중":["a",0],"회피":["a",1],"치명타":["a",2],"방어":["a",3],"냉기 저항":["z",0],"화염 저항":["z",1],"번개 저항":["z",2],"암흑 저항":["z",3],"냉기 피해":["d",0],"화염 피해":["d",1],"번개 피해":["d",2],"암흑 피해":["d",3]};
-const HPK=2965;
+const HPK=2965,FR=0.3;
 function dmgCoin(x,f){
   const TA=pv($("tA").value),d=x.d||[0,0,0,0],nd=d.filter(Boolean).length;
   const R=Math.max(0,x.v-3000*(x.g.length+x.s.length)-10*((x.z||[]).concat(x.a||[]).reduce((p,q)=>p+(+q||0),0)));
@@ -272,7 +271,7 @@ const fuDiv=T=>T>=10000?20:T>=7500?15:10;
 function fuVal(x){let s=0;for(const f of (x.fu||[])){const e=fusEval(x,f);if(e.known)s+=e.val/fuDiv(e.T)}return s}
 function fusEval(x,f){
   const [T,ty]=FUC[f]||[0,""];if(!ty)return {ok:false,known:false,val:0,T,est:false};
-  let val=0,est=false;const P={dmg:dmgCoin(x,Math.min(1,Math.max(0,+$("frac").value||0.3)))};
+  let val=0,est=false;const P={dmg:dmgCoin(x,FR)};
   for(const g of FUG[f]){
     if(ty==="보석"||ty==="속보"){if(x.g.includes(g))val+=3000}
     if(ty==="속성"||ty==="속보"){const [k,i]=ATTR_IX[g];
@@ -294,7 +293,7 @@ const KEY="wm-forge-v2:";const UKEY="wm-forge-users";
 let nick="",st={w:[],m:[0,0,0,0,0,0],sample:false};
 const hm=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 const mark=(t,bad)=>{const s=$("saved");s.textContent=t;s.classList.toggle("bad",!!bad)};
-const save=()=>{if(!nick)return;st.cfg={t:+$("target").value||50000,f:+$("frac").value,n:+$("sims").value||2000,ta:$("tA").value.trim(),th:$("tH").value.trim()};try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
+const save=()=>{if(!nick)return;st.cfg={t:+$("target").value||50000,n:+$("sims").value||2000,ta:$("tA").value.trim(),th:$("tH").value.trim()};try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
 const recent=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||"[]")}catch(e){return[]}};
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
@@ -303,7 +302,7 @@ function enter(n){
   try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
   if(hn()!==n)location.hash=encodeURIComponent(n);
   $("gate").hidden=true;$("app").hidden=false;$("who").textContent=`${n} 님의 무기`;document.title=`${n} · 무기마스터 합성 추천기`;
-  if(st.cfg){$("target").value=st.cfg.t||50000;if(st.cfg.f>=0)$("frac").value=st.cfg.f;$("sims").value=st.cfg.n||2000;$("tA").value=st.cfg.ta||"11.2P";$("tH").value=st.cfg.th||"41.3P"}else{$("tA").value="11.2P";$("tH").value="41.3P";$("target").value=50000;$("frac").value=0.3;$("sims").value=2000}
+  if(st.cfg){$("target").value=st.cfg.t||50000;$("sims").value=st.cfg.n||2000;$("tA").value=st.cfg.ta||"11.2P";$("tH").value=st.cfg.th||"41.3P"}else{$("tA").value="11.2P";$("tH").value="41.3P";$("target").value=50000;$("sims").value=2000}
   resetForm();drawList();drawMats();drawFus();drawSyn();
   mark(st.w.length?`✓ 저장된 목록 불러옴 · 무기 ${st.w.length}개`:"아직 저장된 무기가 없어요");
   if(st.w.length)run();else{$("res").innerHTML=`<div class="empty">무기를 2개 이상 넣으면 추천이 나와요</div>`;$("resNote").textContent=""}
@@ -479,7 +478,7 @@ function prep(x,f){
   const R=Math.max(0,x.v-3000*(x.g.length+x.s.length)-z.reduce((a,b)=>a+b,0)-fv);const d=x.d||[0,0,0,0];const nd=d.filter(Boolean).length;
   const TA=pv($("tA").value),TH=pv($("tH").value);
   const at=pv(x.atk),hp=pv(x.hp);const fm=TA>0&&TH>0&&at>0&&hp>0;
-  if(!fm){const dmg=d.map(b=>b&&nd?f*R/nd:0);return {base:Math.max(0,R-dmg.reduce((p,q)=>p+q,0)),dmg,z,fv,g:x.g,s:x.s}}
+  if(!fm){const dmg=d.map((b,i)=>{if(!b)return 0;const v=pv(x.dv&&x.dv[i]);return TA>0&&v>0?Math.min(6000*v/TA,R):f*R/nd});let ds=dmg.reduce((p,q)=>p+q,0);const dm=ds>R&&ds>0?dmg.map(q=>q*R/ds):dmg;return {base:Math.max(0,R-dm.reduce((p,q)=>p+q,0)),dmg:dm,z,fv,g:x.g,s:x.s}}
   const dk=d.map((b,i)=>{if(!b)return 0;const v=pv(x.dv&&x.dv[i]);return v>0?6000*v/TA:NaN});
   const kD=dk.reduce((p,q)=>p+(q>0?q:0),0),u=dk.filter(q=>Number.isNaN(q)).length;
   const base=3000*at/TA+HPK*hp/TH,each=u?Math.max(0,R-base-kD)/u:0;
@@ -501,7 +500,7 @@ function pickMat(a,b){
   return best;
 }
 function run(){
-  const target=+$("target").value||50000,f=Math.min(1,Math.max(0,+$("frac").value)),N=Math.max(200,+$("sims").value||2000);
+  const target=+$("target").value||50000,f=FR,N=Math.max(200,+$("sims").value||2000);
   const ok=st.w.filter(x=>x.v>=30000&&!x.r);
   $("resNote").textContent="계산 중…";$("res").innerHTML="";
   if(ok.length<2){$("resNote").textContent="";$("res").innerHTML=`<div class="empty">합성할 수 있는 전설 무기가 2개 이상 필요해요</div>`;return}
@@ -539,7 +538,7 @@ $("run").onclick=run;
 $("res").onclick=e=>{const b=e.target.dataset;if(!b.sa)return;drawSyn();$("sA").value=b.sa;$("sB").value=b.sb;$("sM").value=b.sm;$("syn").scrollIntoView({block:"start"})};
 
 /* ---------- share ---------- */
-$("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,dv,z,a,fu,r})=>({n,v,g,s,d,dv,z,a,fu,r})),m:st.m,fo:st.fo||[],h:st.h||[]});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
+$("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,dv,z,a,atk,hp,fu,r})=>({n,v,g,s,d,dv,z,a,atk,hp,fu,r})),m:st.m,fo:st.fo||[],h:st.h||[]});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("io").value);$("ioMsg").textContent="복사했어요."}catch(e){$("io").select();$("ioMsg").textContent="자동 복사가 막혔어요. 글을 길게 눌러 복사하세요."}};
 $("imp").onclick=()=>{try{const o=JSON.parse($("io").value);if(!Array.isArray(o.w))throw 0;st={w:o.w.filter(x=>x&&x.n&&+x.v).map(x=>({id:Math.random().toString(36).slice(2),n:String(x.n),v:+x.v,g:(x.g||[]).map(String).slice(0,8),s:(x.s||[]).map(String).slice(0,8),d:(x.d||[0,0,0,0]).map(v=>v?1:0),dv:Array.isArray(x.dv)?x.dv.map(v=>String(v||'').slice(0,12)):undefined,z:(x.z||[0,0,0,0]).map(v=>Math.max(0,+v||0)),a:(x.a||[0,0,0,0]).map(v=>Math.max(0,+v||0)),atk:String(x.atk||'').slice(0,12),hp:String(x.hp||'').slice(0,12),fu:(x.fu||[]).map(String).filter(f=>FUS[f]),r:!!x.r})),m:Array.isArray(o.m)?o.m.map(v=>+v||0):st.m,fo:Array.isArray(o.fo)?o.fo.filter(f=>FUG[f]):[],h:Array.isArray(o.h)?o.h.slice(-200):[],sample:false};save();drawList();drawFus();drawSyn();drawMats();$("ioMsg").textContent=`${st.w.length}개를 불러왔어요.`;run()}catch(e){$("ioMsg").textContent="글 형식이 맞지 않아요. '내 목록 글로 만들기'로 만든 글을 붙여 넣어 주세요."}};
 $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sample:false};save();drawList();drawFus();drawSyn();drawMats();$("res").innerHTML="";$("resNote").textContent="";$("clear").textContent="모두 지우기";delete $("clear").dataset.ok}else{$("clear").dataset.ok=1;$("clear").textContent="한 번 더 누르면 지워져요"}};
@@ -571,7 +570,7 @@ $("icFile").onchange=()=>{const f=$("icFile").files[0];if(!f||!icTarget)return;
     CI[icTarget]=c.toDataURL("image/png");try{localStorage.setItem(IKEY,JSON.stringify(CI));mark("✓ 아이콘 사진을 저장했어요")}catch(x){mark("⚠ 저장 공간이 부족해서 아이콘을 저장하지 못했어요",true)}redrawAll()};
   im.onerror=()=>{URL.revokeObjectURL(u);mark("⚠ 이 파일은 사진으로 읽을 수 없어요",true)};im.src=u};
 $("saveBtn").onclick=()=>save();
-["target","frac","sims","tA","tH"].forEach(id=>$(id).addEventListener("change",save));
+["target","sims","tA","tH"].forEach(id=>$(id).addEventListener("change",save));
 $("gForm").onsubmit=e=>{e.preventDefault();enter($("gNick").value)};
 $("gRecent").onclick=e=>{const n=e.target.dataset.n;if(n)enter(n)};
 $("swap").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);showGate()};
