@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무기마스터 합성 추천기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a game community, lively but exact
+   IDEA the game's own forge screen: two weapon slots, a material slot, a ranked result board
+   PICTURE the ranked combination board, each row an anvil card with a probability bar glowing like ember
+   COLOUR deep forge indigo ground, parchment ink, ember orange for odds, gold for legendary
+   TYPE Black Han Sans display + Noto Sans KR text
+   LAYOUT laptop: results board left (wide), weapon bench right; phone: title, results, bench */
+:root{color-scheme:dark;--bg:#1b1730;--panel:#262043;--panel2:#2f2852;--line:#3d3566;--ink:#f4eefc;--mute:#b7add6;--ember:#ff6b3d;--gold:#ffc93c;--ok:#55d68a;--bad:#ff5a6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:22px;margin-bottom:12px}
+.top{padding:24px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;background:linear-gradient(180deg,#2a1f4a,var(--bg))}
+.top p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:16px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-size:14px;color:var(--mute)}
+input[type=text],input[type=number],select,textarea{font:16px "Noto Sans KR",sans-serif;background:#16122a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button{font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.go{background:linear-gradient(180deg,#ffd45c,#f2a91f);color:#2a1a00;border:0;font-size:17px;padding:0 22px}
+button.small{min-height:34px;padding:0 10px;font-size:13px}
+.res{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.rank{font-family:"Black Han Sans";font-size:26px;color:var(--gold);text-align:center}
+.combo{font-weight:700}
+.combo .plus{color:var(--mute);font-weight:400;margin:0 4px}
+.mat{font-size:13px;color:var(--mute)}
+.bar{height:10px;background:#16122a;border-radius:6px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3d2e,var(--ember),var(--gold));border-radius:6px}
+.big{font-family:"Black Han Sans";font-size:28px;color:var(--ember);text-align:right;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.stats b{color:var(--ink);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#16122a;color:var(--mute)}
+.chip.on{color:#1b1730;font-weight:700;border-color:transparent}
+.w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.w:last-child{border-bottom:0}
+.wname{font-weight:700}
+.wval{color:var(--gold);white-space:nowrap;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:#16122a;color:var(--mute);margin:2px 4px 0 0}
+.tag.g{color:#9fe3ff}.tag.s{color:#c8ff9f}.tag.d{color:#ffb39f}.tag.x{color:var(--bad)}
+.list{max-height:520px;overflow:auto;padding-right:4px}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mats div{background:#16122a;border-radius:10px;padding:8px 10px}
+.mats input{width:70px;min-height:36px;padding:4px 8px}
+.sec{margin:16px 0 6px;font-weight:700;font-size:15px}
+.pick{max-height:190px;overflow:auto;margin-top:8px;padding:2px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nums div{background:#16122a;border-radius:10px;padding:6px 8px;border-left:4px solid var(--c,#555)}
+.nums label{font-size:13px;display:block}
+.nums input{width:100%;min-height:38px;padding:4px 8px}
+.nums .tog{width:100%;min-height:38px;font-size:13px;padding:0 6px}
+.nums .tog.on{background:var(--c);color:#1b1730;border-color:transparent}
+.calc{margin-top:10px;background:#16122a;border-radius:10px;padding:10px 12px;font-size:14px;color:var(--mute)}
+.calc b{color:var(--ink)}
+.calc .warn{color:var(--bad)}
+@media(max-width:600px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gate{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at 50% 30%,#3a2a66,var(--bg) 70%)}
+.gbox{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.who{font-weight:700;color:var(--gold)}
+[hidden]{display:none!important}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:600px){.card{grid-template-columns:32px minmax(0,1fr)}.card .right{grid-column:2;text-align:left}.big,.sub{text-align:left}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .6s ease}}
+</style>
+</head>
+<body>
+<section class="gate" id="gate">
+  <div class="gbox">
+    <h1>무기마스터 합성 추천기</h1>
+    <p class="note" style="font-size:15px">닉네임을 입력하면 내 무기 목록으로 들어가요. 목록은 지금 쓰는 기기에 닉네임별로 저장됩니다.</p>
+    <form id="gForm" class="row" style="margin-top:14px">
+      <input id="gNick" type="text" maxlength="20" placeholder="닉네임" autocomplete="off" style="flex:1">
+      <button class="go" type="submit">입장</button>
+    </form>
+    <div id="gRecent" style="margin-top:14px"></div>
+  </div>
+</section>
+<div id="app" hidden>
+<header class="top">
+  <div>
+    <h1>무기마스터 합성 추천기</h1>
+    <p>무기를 입력하면 목표 가치에 도달할 확률이 높은 합성 조합을 알려줍니다. 전설(3만 이상)끼리만, 이번 달 랭킹 무기는 빼고 계산해요.</p>
+  </div>
+  <div class="row">
+    <span class="who" id="who"></span><button class="small" id="swap" type="button">닉네임 바꾸기</button>
+    <label for="target">목표 가치</label>
+    <input id="target" type="number" value="50000" step="1000" style="width:120px">
+    <button class="go" id="run">합성 추천 계산</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <h2 id="resTitle">추천 조합</h2>
+    <div class="note" id="resNote"></div>
+    <div class="res" id="res" style="margin-top:12px"></div>
+    <details>
+      <summary>계산 규칙과 설정</summary>
+      <ul class="note">
+        <li>결과 무기는 두 무기 중 하나(50%). 공격·HP 등 수치는 70~120% 변동.</li>
+        <li>보석·스킬·속성 피해는 하나하나 50% 확률로 유지, 같은 종류는 1개만 남음, 보석·스킬 각각 최대 8개.</li>
+        <li>재료를 넣으면 재료의 스킬 4개 중 1개가 반드시 붙음. 무기에 이미 있는 스킬과 덜 겹치는 재료를 자동으로 고릅니다.</li>
+        <li>추가 속성(명중·회피·치명타·방어)과 특수 저항도 속성처럼 50% 유지·70~120% 변동, 1포인트당 10으로 계산합니다.</li>
+        <li>무기 가치 = 보석·스킬 개당 3,000 + 추가 속성·저항 + 나머지(공격·HP·속성 피해). 나머지 중 속성 피해 비중은 아래 값으로 가정합니다.</li>
+      </ul>
+      <div class="row">
+        <label for="frac">속성 피해 비중</label>
+        <input id="frac" type="number" value="0.3" step="0.05" min="0" max="1" style="width:90px">
+        <label for="sims">조합당 시뮬레이션</label>
+        <input id="sims" type="number" value="2000" step="500" min="200" style="width:110px">
+      </div>
+      <p class="note">확률은 게임 공식 수치가 아니라 위 규칙으로 돌린 추정치입니다.</p>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2>내 무기 <span class="note" id="cnt"></span></h2>
+    <div class="list" id="list"></div>
+
+    <details id="formBox" open>
+      <summary id="formTitle">무기 추가</summary>
+      <p class="note" style="margin:0 0 10px">게임 무기 화면 순서대로 위에서부터 채우면 돼요. 없는 항목은 비워 두세요.</p>
+      <div class="grid2">
+        <div><label for="fName">이름</label><input id="fName" type="text" placeholder="예: 참백도" style="width:100%" autocomplete="off"></div>
+        <div><label for="fVal">무기 가치</label><input id="fVal" type="number" inputmode="numeric" placeholder="41371" style="width:100%"></div>
+      </div>
+      <p class="sec">보석 <span class="note" id="gN"></span></p>
+      <div class="chips" id="fGems"></div>
+      <p class="sec">스킬 <span class="note" id="sN"></span></p>
+      <div class="chips" id="fSkills"></div>
+      <input id="fSkillQ" type="text" placeholder="스킬 이름 검색 (예: 토템, 회피)" style="width:100%;margin-top:8px" autocomplete="off">
+      <div class="chips pick" id="fSkillPick"></div>
+      <p class="sec">추가 속성 · 특수 속성 · 특수 저항</p>
+      <div class="nums" id="fNums"></div>
+      <div class="calc" id="fCalc"></div>
+      <div class="row" style="margin-top:12px">
+        <label><input type="checkbox" id="fRank"> 이번 달 랭킹 무기 (재료 불가)</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="go" id="fSave" type="button">저장하고 다음 무기</button>
+        <button id="fCancel" type="button">비우기</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>합성 재료 보유 개수</summary>
+      <div class="mats" id="mats"></div>
+    </details>
+
+    <details>
+      <summary>목록 공유·불러오기</summary>
+      <p class="note">아래 글을 복사해서 디스코드에 붙여 넣으면 다른 사람이 그대로 불러올 수 있어요.</p>
+      <textarea id="io" rows="5" style="width:100%"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="exp" type="button">내 목록 글로 만들기</button>
+        <button id="copy" type="button">복사</button>
+        <button id="imp" type="button">붙여 넣은 글 불러오기</button>
+        <button id="clear" type="button">모두 지우기</button>
+      </div>
+      <p class="note" id="ioMsg"></p>
+    </details>
+  </section>
+</main>
+</div>
+
+<script>
+{
+const GEMS=[["명중","#5fe0e0"],["치명타","#b98cff"],["회피","#ffb347"],["방어","#6be38a"],["냉기 피해","#5b9dff"],["화염 피해","#ff6b6b"],["번개 피해","#ffd84a"],["암흑 피해","#ff7ad9"],["냉기 저항","#a9d6ff"],["화염 저항","#ffaaaa"],["번개 저항","#ffe9a0"],["암흑 저항","#ffb6ec"]];
+const SKILLS={"공격형":["파부침주","기절","피닉스의 피","반월참","둔화","스킬 봉인","광폭","회오리","출혈","생사의 문","전쟁 강타","회전 베기","천둥의 일격","메테오","난무","돌진","도발","방어 파괴 일격","행운의 일격","처형","언데드 소환"],"능력치·보조":["방어 토템","부활","탐욕","흡혈","속박 토템","회피","반사","치명타","회복","회피 토템","철벽 방어","천신 강림","공격력","방어","치유 토템","명중 토템","치명타 토템","HP 토템","재생","HP","공격력 토템","명중","약화 토템","막기","막기 토템","냉기 수호"],"화염":["화염 지배","화염 노바","화염 토템","화염 폭풍"],"냉기":["냉기 토템","냉기 노바","아이스 실드","냉기 지배"],"번개":["번개 노바","연쇄 번개","번개 토템","번개 지배"],"암흑":["암흑 속박","암흑 노바","암흑 토템","암흑 지배"],"기타":["미확인 스킬"]};
+const DMG=[["냉기","#5b9dff"],["화염","#ff6b6b"],["번개","#ffd84a"],["암흑","#ff7ad9"]];
+const MATS=[["강력 건틀릿",["치명타","돌진","번개 노바","기절"]],["그림자 해골",["막기","치명타 토템","생사의 문","냉기 수호"]],["혹한의 숨결",["냉기 지배","반사","공격력 토템","전쟁 강타"]],["맹독 포자",["막기 토템","도발","피닉스의 피","언데드 소환"]],["야수왕의 갈기",["회피","회피 토템","회복","냉기 노바"]],["수확의 낫",["처형","치유 토템","연쇄 번개","반월참"]]];
+const W=(n,v,g,s,d,z,a)=>({id:Math.random().toString(36).slice(2),n,v,g,s,d,z,a,r:false});
+const ADD=["명중","회피","치명타","방어"];
+const SAMPLE=[W("형제회의 검",35167,["화염 저항","번개 저항"],["처형","방어 토템"],[0,1,0,0],[9, 234, 222, 0],[402, 26, 297, 0]),W("용담 은창",39036,["화염 피해","암흑 저항","번개 저항"],["미확인 스킬"],[1,1,1,1],[0, 0, 222, 222],[0, 238, 0, 0]),W("나이트메어의 가시",37960,["암흑 피해"],["피닉스의 피"],[1,1,1,1],[122, 0, 0, 0],[0, 0, 0, 0]),W("오만의 도끼",37227,[],[],[1,1,1,1],[0, 0, 65, 0],[0, 88, 437, 0]),W("스컬 크러셔",36358,[],["처형"],[1,1,1,1],[271, 156, 358, 19],[0, 0, 0, 0]),W("대하룡작도",35331,[],["둔화","반사","HP"],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 21]),W("썬더 수호자",35198,["회피","방어"],[],[1,1,1,0],[219, 0, 0, 0],[0, 222, 0, 258]),W("폭풍 전투도끼",35149,[],[],[1,1,1,1],[0, 0, 0, 0],[0, 246, 283, 97]),W("시카의 전투검",34361,[],["회피","철벽 방어","회오리"],[1,1,0,0],[0, 0, 0, 0],[0, 0, 0, 346]),W("대지 가르는 검",34109,["방어"],["방어 토템","천둥의 일격","난무"],[1,0,1,0],[0, 0, 0, 0],[0, 0, 72, 294]),W("고정도",34040,[],["스킬 봉인","탐욕"],[1,1,0,0],[0, 0, 0, 0],[427, 0, 333, 324]),W("자연의 사자",33353,["명중"],["천둥의 일격","파부침주","회복","치명타"],[0,1,0,0],[0, 0, 0, 0],[222, 0, 0, 0]),W("정도칠성",33197,[],["행운의 일격"],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 0]),W("마동검",33096,["암흑 피해","방어"],["언데드 소환"],[0,1,0,1],[0, 0, 0, 0],[0, 0, 0, 258]),W("질풍의 검",33094,["치명타"],["출혈"],[1,1,0,1],[0, 285, 0, 217],[294, 0, 282, 133]),W("물결의 검",33062,["치명타"],["반사"],[1,1,1,1],[0, 0, 0, 0],[0, 223, 339, 0]),W("전쟁신의 도끼",32350,["냉기 저항"],["피닉스의 피"],[1,0,1,1],[416, 0, 0, 0],[0, 0, 0, 248]),W("화룡 대검",32202,["번개 저항"],["회피 토템"],[1,1,1,1],[0, 0, 222, 0],[0, 0, 0, 0]),W("파괴자",31720,["번개 저항"],["부활","출혈","HP"],[0,1,0,1],[0, 0, 222, 0],[0, 297, 0, 91]),W("콜리시우스",31425,["암흑 피해"],["천둥의 일격"],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 0]),W("재판의 대검",31400,["방어","화염 피해"],[],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 258]),W("계약의 검",31349,["번개 피해"],[],[1,1,1,1],[82, 0, 0, 0],[0, 0, 0, 132]),W("아서왕의 검",31138,["화염 저항"],["광폭","방어"],[0,1,1,1],[0, 234, 0, 0],[0, 0, 322, 0]),W("청룡언월도",30959,["치명타"],["반월참"],[1,0,1,0],[0, 59, 228, 39],[0, 0, 246, 0]),W("요금 단검",30698,[],["치명타 토템","회피"],[1,0,1,0],[0, 42, 0, 253],[0, 0, 0, 0]),W("수호자의 양손도끼",30515,["번개 피해"],[],[1,0,1,1],[0, 0, 0, 0],[0, 454, 99, 84]),W("쇠지렛대",30472,[],[],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 0]),W("사이버톤의 도끼",30336,["명중","냉기 피해"],["번개 토템"],[1,0,1,0],[0, 0, 0, 0],[222, 0, 0, 0]),W("창란성봉",30177,["명중"],["HP","천둥의 일격"],[1,0,0,0],[324, 132, 321, 0],[222, 140, 116, 0]),W("황혼의 메아리",30132,[],[],[1,1,0,1],[0, 0, 0, 0],[0, 0, 223, 0]),W("마검",30116,[],["스킬 봉인"],[0,1,0,1],[0, 0, 0, 0],[251, 0, 225, 0])];
+const hn=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return""}};
+const KEY="wm-forge-v2:";const UKEY="wm-forge-users";
+let nick="",st={w:[],m:[0,0,0,0,0,0],sample:false};
+const save=()=>{if(!nick)return;try{localStorage.setItem(KEY+nick,JSON.stringify(st))}catch(e){}};
+const recent=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||"[]")}catch(e){return[]}};
+function enter(n){
+  n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
+  nick=n;st={w:[],m:[0,0,0,0,0,0],sample:false};
+  try{const s=JSON.parse(localStorage.getItem(KEY+n)||"null");if(s&&Array.isArray(s.w))st=s}catch(e){}
+  try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
+  if(hn()!==n)location.hash=encodeURIComponent(n);
+  $("gate").hidden=true;$("app").hidden=false;$("who").textContent=`${n} 님의 무기`;document.title=`${n} · 무기마스터 합성 추천기`;
+  resetForm();drawList();drawMats();
+  if(st.w.length)run();else{$("res").innerHTML=`<div class="empty">무기를 2개 이상 넣으면 추천이 나와요</div>`;$("resNote").textContent=""}
+}
+function showGate(){
+  nick="";$("app").hidden=true;$("gate").hidden=false;document.title="무기마스터 합성 추천기";
+  const r=recent();$("gRecent").innerHTML=r.length?`<p class="note">이 기기에서 쓴 닉네임</p><div class="chips">${r.map(x=>`<button type="button" class="chip" data-n="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:"";
+  $("gNick").value="";$("gNick").focus();
+}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const gemColor=Object.fromEntries(GEMS);
+
+/* ---------- form ---------- */
+let form={g:[],s:[],d:[0,0,0,0],edit:null};
+
+const ADDC=["#5fe0e0","#ffb347","#b98cff","#6be38a"];
+$("fNums").innerHTML=ADD.map((n,i)=>`<div style="--c:${ADDC[i]}"><label for="a${i}">${n}</label><input id="a${i}" type="number" inputmode="numeric" min="0" placeholder="0"></div>`).join("")
+ +DMG.map(([n,c],i)=>`<div style="--c:${c}"><label>${n} 피해</label><button type="button" class="tog" data-d="${i}">없음</button></div>`).join("")
+ +DMG.map(([n,c],i)=>`<div style="--c:${c}"><label for="z${i}">${n} 저항</label><input id="z${i}" type="number" inputmode="numeric" min="0" placeholder="0"></div>`).join("");
+const getA=()=>[0,1,2,3].map(i=>Math.max(0,+$("a"+i).value||0));
+const setA=a=>[0,1,2,3].forEach(i=>$("a"+i).value=a&&a[i]?a[i]:"");
+const getZ=()=>[0,1,2,3].map(i=>Math.max(0,+$("z"+i).value||0));
+const setZ=z=>[0,1,2,3].forEach(i=>$("z"+i).value=z&&z[i]?z[i]:"");
+const SKC={"공격형":"#ff8fa3","능력치·보조":"#8fe38f","화염":"#ffb37a","냉기":"#8fc2ff","번개":"#ffe27a","암흑":"#d9a3ff","기타":"#cccccc"};
+const skCol={};Object.entries(SKILLS).forEach(([k,a])=>a.forEach(x=>skCol[x]=SKC[k]));
+function drawPick(){
+  const q=$("fSkillQ").value.trim().replace(/\s/g,"");
+  const all=Object.values(SKILLS).flat().filter(x=>!q||x.replace(/\s/g,"").includes(q));
+  $("fSkillPick").innerHTML=all.map(x=>{const on=form.s.includes(x);return `<button type="button" class="chip${on?" on":""}" data-p="${x}" style="${on?`background:${skCol[x]}`:`border-color:${skCol[x]}55`}">${x}</button>`}).join("")||`<span class="note">맞는 스킬이 없어요</span>`;
+}
+function calc(){
+  const v=+$("fVal").value||0,a=getA().reduce((x,y)=>x+y,0)*10,z=getZ().reduce((x,y)=>x+y,0)*10,gs=(form.g.length+form.s.length)*3000,rest=v-a-z-gs;
+  $("fCalc").innerHTML=v?`보석·스킬 <b>${fmt(gs)}</b> + 추가 속성 <b>${fmt(a)}</b> + 저항 <b>${fmt(z)}</b> → 공격·HP·속성 피해 몫 <b class="${rest<0?"warn":""}">${fmt(rest)}</b>${rest<0?` <span class="warn">· 합이 무기 가치보다 커요, 입력을 확인하세요</span>`:""}${v<30000?` <span class="warn">· 3만 미만은 전설이 아니라 합성 불가</span>`:""}`:"무기 가치를 넣으면 가치 구성이 여기에 계산돼요.";
+}
+function drawForm(){
+  $("fGems").innerHTML=GEMS.map(([n,c])=>{const on=form.g.includes(n);return `<button type="button" class="chip${on?" on":""}" data-g="${n}" style="${on?`background:${c}`:""}">${n}</button>`}).join("");
+  $("fSkills").innerHTML=form.s.length?form.s.map((n,i)=>`<button type="button" class="chip on" data-s="${i}" style="background:${skCol[n]||"#c8ff9f"}">${esc(n)} ✕</button>`).join(""):`<span class="note">아래에서 눌러 추가하세요</span>`;
+  document.querySelectorAll("#fNums .tog").forEach(b=>{const on=form.d[+b.dataset.d];b.classList.toggle("on",!!on);b.textContent=on?"있음":"없음"});
+  $("gN").textContent=`${form.g.length}/8`;$("sN").textContent=`${form.s.length}/8`;
+  drawPick();calc();
+  $("formTitle").textContent=form.edit?"무기 수정":"무기 추가";
+}
+$("fGems").onclick=e=>{const n=e.target.dataset.g;if(!n)return;const i=form.g.indexOf(n);if(i>=0)form.g.splice(i,1);else if(form.g.length<8)form.g.push(n);drawForm()};
+$("fSkills").onclick=e=>{const i=e.target.dataset.s;if(i===undefined)return;form.s.splice(+i,1);drawForm()};
+$("fNums").onclick=e=>{const i=e.target.dataset.d;if(i===undefined)return;form.d[+i]=form.d[+i]?0:1;drawForm()};
+$("fNums").oninput=calc;$("fVal").oninput=calc;
+$("fSkillQ").oninput=drawPick;
+$("fSkillPick").onclick=e=>{const x=e.target.dataset.p;if(!x)return;const i=form.s.indexOf(x);if(i>=0)form.s.splice(i,1);else if(form.s.length<8)form.s.push(x);$("fSkillQ").value="";drawForm()};
+$("formBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.id!=="fSkillQ"){e.preventDefault();$("fSave").click()}});
+function resetForm(){form={g:[],s:[],d:[0,0,0,0],edit:null};setZ(null);setA(null);$("fName").value="";$("fVal").value="";$("fSkillQ").value="";$("fRank").checked=false;drawForm()}
+$("fCancel").onclick=resetForm;
+$("fSave").onclick=()=>{
+  const n=$("fName").value.trim(),v=+$("fVal").value;
+  if(!n||!v){$("fName").focus();return}
+  const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:[...form.d],z:getZ(),a:getA(),r:$("fRank").checked};
+  if(st.sample){st.sample=false}
+  const i=st.w.findIndex(x=>x.id===obj.id);if(i>=0)st.w[i]=obj;else st.w.push(obj);
+  save();resetForm();drawList();$("fName").focus();
+};
+
+/* ---------- list ---------- */
+function drawList(){
+  const w=[...st.w].sort((a,b)=>b.v-a.v);
+  $("cnt").textContent=`${w.length}개${st.sample?" · 예시 데이터":""}`;
+  $("list").innerHTML=w.length?w.map(x=>{
+    const leg=x.v>=30000;
+    return `<div class="w"><div><span class="wname">${esc(x.n)}</span>
+      <div>${x.g.map(g=>`<span class="tag g">${esc(g)}</span>`).join("")}${x.s.map(s=>`<span class="tag s">${esc(s)}</span>`).join("")}${(x.d||[]).map((f,i)=>f?`<span class="tag d">${DMG[i][0]}</span>`:"").join("")}${(x.a||[]).map((v,i)=>v?`<span class="tag">${ADD[i]} ${+v}</span>`:"").join("")}${(x.z||[]).map((v,i)=>v?`<span class="tag">${DMG[i][0]}저항 ${+v}</span>`:"").join("")}${x.r?`<span class="tag x">랭킹</span>`:""}${leg?"":`<span class="tag x">전설 아님</span>`}</div></div>
+      <div style="text-align:right"><div class="wval">${fmt(x.v)}</div><button class="small" data-e="${esc(x.id)}">수정</button> <button class="small" data-x="${esc(x.id)}">삭제</button></div></div>`}).join(""):`<div class="empty">아래에서 무기를 추가하세요<br><button class="small" id="demo" type="button" style="margin-top:10px">예시 무기 31개로 체험하기</button></div>`;
+}
+$("list").onclick=e=>{
+  if(e.target.id==="demo"){st={w:SAMPLE.map(x=>({...x})),m:[1,1,1,2,1,1],sample:true};save();drawList();drawMats();run();return}
+  const id=e.target.dataset.e||e.target.dataset.x;if(!id)return;
+  const x=st.w.find(w=>w.id===id);if(!x)return;
+  if(e.target.dataset.x){st.w=st.w.filter(w=>w.id!==id);save();drawList();return}
+  form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],edit:id};$("fName").value=x.n;$("fVal").value=x.v;$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);$("formBox").open=true;drawForm();$("fName").focus();
+};
+
+/* ---------- materials ---------- */
+function drawMats(){$("mats").innerHTML=MATS.map(([n,s],i)=>`<div><label for="m${i}">${n}</label><br><input id="m${i}" type="number" min="0" value="${st.m[i]||0}"><div class="note">${s.join(", ")}</div></div>`).join("")}
+$("mats").oninput=e=>{const i=+e.target.id.slice(1);st.m[i]=Math.max(0,+e.target.value||0);save()};
+
+/* ---------- simulation ---------- */
+const U=()=>0.7+Math.random()*0.5;
+function prep(x,f){
+  const z=(x.z||[0,0,0,0]).concat(x.a||[0,0,0,0]).map(v=>10*(+v||0));
+  const R=Math.max(0,x.v-3000*(x.g.length+x.s.length)-z.reduce((a,b)=>a+b,0));const d=x.d||[0,0,0,0];const nd=d.filter(Boolean).length;
+  const dmg=d.map(b=>b&&nd?f*R/nd:0);
+  return {base:nd?R*(1-f):R,dmg,z,g:x.g,s:x.s};
+}
+function keep(a,b){const o=[];for(const x of a.concat(b))if(Math.random()<.5&&!o.includes(x))o.push(x);return o.slice(0,8)}
+function sim(A,B,mat){
+  const base=(Math.random()<.5?A:B).base*U();let dsum=0;
+  for(let t=0;t<4;t++){const c=[];if(A.dmg[t]&&Math.random()<.5)c.push(A.dmg[t]);if(B.dmg[t]&&Math.random()<.5)c.push(B.dmg[t]);if(c.length)dsum+=c[Math.random()*c.length|0]*U()}
+  for(let t=0;t<8;t++){const c=[];if(A.z[t]&&Math.random()<.5)c.push(A.z[t]);if(B.z[t]&&Math.random()<.5)c.push(B.z[t]);if(c.length)dsum+=c[Math.random()*c.length|0]*U()}
+  const g=keep(A.g,B.g),s=keep(A.s,B.s);
+  if(mat){const k=mat[Math.random()*4|0];if(!s.includes(k)&&s.length<8)s.push(k)}
+  return base+dsum+3000*(g.length+s.length);
+}
+function pickMat(a,b){
+  const have=new Set(a.s.concat(b.s));let best=-1,bo=9;
+  MATS.forEach(([n,s],i)=>{if((st.m[i]||0)<1)return;const o=s.filter(x=>have.has(x)).length;if(o<bo){bo=o;best=i}});
+  return best;
+}
+function run(){
+  const target=+$("target").value||50000,f=Math.min(1,Math.max(0,+$("frac").value)),N=Math.max(200,+$("sims").value||2000);
+  const ok=st.w.filter(x=>x.v>=30000&&!x.r);
+  $("resNote").textContent="계산 중…";$("res").innerHTML="";
+  if(ok.length<2){$("resNote").textContent="";$("res").innerHTML=`<div class="empty">합성할 수 있는 전설 무기가 2개 이상 필요해요</div>`;return}
+  const P=ok.map(x=>prep(x,f));const pairs=[];
+  for(let i=0;i<ok.length;i++)for(let j=i+1;j<ok.length;j++)pairs.push([i,j]);
+  const out=[];let k=0;
+  const step=()=>{
+    const end=Math.min(pairs.length,k+40);
+    for(;k<end;k++){
+      const [i,j]=pairs[k];const mi=pickMat(ok[i],ok[j]);const mat=mi>=0?MATS[mi][1]:null;
+      let hit=0,sum=0,leg=0;const vs=[];
+      for(let n=0;n<N;n++){const v=sim(P[i],P[j],mat);vs.push(v);sum+=v;if(v>=target)hit++;if(v>=30000)leg++}
+      vs.sort((a,b)=>a-b);
+      out.push({a:ok[i],b:ok[j],mi,p:hit/N,mean:sum/N,leg:leg/N,hi:vs[Math.floor(N*.9)]});
+    }
+    if(k<pairs.length){$("resNote").textContent=`계산 중… ${Math.round(k/pairs.length*100)}%`;setTimeout(step,0)}
+    else drawRes(out,target,ok);
+  };
+  step();
+}
+function drawRes(out,target,ok){
+  out.sort((x,y)=>y.p-x.p||y.mean-x.mean);
+  const top=out.slice(0,10),best=Math.max(...ok.map(x=>x.v)),mx=Math.max(top[0].p,.01);
+  $("resTitle").textContent=`목표 ${fmt(target)} 도달 확률 순위`;
+  $("resNote").textContent=`전설 무기 ${ok.length}개, 조합 ${out.length}개를 계산했어요. 지금 최고 무기 가치는 ${fmt(best)}입니다.`;
+  $("res").innerHTML=top.map((r,i)=>`<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
+    <div><div class="combo">${esc(r.a.n)}<span class="plus">+</span>${esc(r.b.n)}</div>
+      <div class="mat">${r.mi>=0?`재료: ${MATS[r.mi][0]}`:"재료 없음"}</div>
+      <div class="bar"><i style="width:${(r.p/mx*100).toFixed(1)}%"></i></div>
+      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span></div></div>
+    <div class="right"><div class="big">${(r.p*100).toFixed(1)}%</div><div class="sub">목표 도달</div></div></div>`).join("");
+}
+$("run").onclick=run;
+
+/* ---------- share ---------- */
+$("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,z,a,r})=>({n,v,g,s,d,z,a,r})),m:st.m});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("io").value);$("ioMsg").textContent="복사했어요."}catch(e){$("io").select();$("ioMsg").textContent="자동 복사가 막혔어요. 글을 길게 눌러 복사하세요."}};
+$("imp").onclick=()=>{try{const o=JSON.parse($("io").value);if(!Array.isArray(o.w))throw 0;st={w:o.w.filter(x=>x&&x.n&&+x.v).map(x=>({id:Math.random().toString(36).slice(2),n:String(x.n),v:+x.v,g:(x.g||[]).map(String).slice(0,8),s:(x.s||[]).map(String).slice(0,8),d:(x.d||[0,0,0,0]).map(v=>v?1:0),z:(x.z||[0,0,0,0]).map(v=>Math.max(0,+v||0)),a:(x.a||[0,0,0,0]).map(v=>Math.max(0,+v||0)),r:!!x.r})),m:Array.isArray(o.m)?o.m.map(v=>+v||0):st.m,sample:false};save();drawList();drawMats();$("ioMsg").textContent=`${st.w.length}개를 불러왔어요.`;run()}catch(e){$("ioMsg").textContent="글 형식이 맞지 않아요. '내 목록 글로 만들기'로 만든 글을 붙여 넣어 주세요."}};
+$("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sample:false};save();drawList();drawMats();$("res").innerHTML="";$("resNote").textContent="";$("clear").textContent="모두 지우기";delete $("clear").dataset.ok}else{$("clear").dataset.ok=1;$("clear").textContent="한 번 더 누르면 지워져요"}};
+
+$("gForm").onsubmit=e=>{e.preventDefault();enter($("gNick").value)};
+$("gRecent").onclick=e=>{const n=e.target.dataset.n;if(n)enter(n)};
+$("swap").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);showGate()};
+window.addEventListener("hashchange",()=>{const n=hn();if(n&&n!==nick)enter(n);else if(!n)showGate()});
+drawForm();
+{const n=hn();if(n)enter(n);else showGate()}
+}
+</script>
+</body>
+</html>
