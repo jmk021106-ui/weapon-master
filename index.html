@@ -77,6 +77,10 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .gate{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at 50% 30%,#3a2a66,var(--bg) 70%)}
 .gbox{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
 .who{font-weight:700;color:var(--gold)}
+.hr{display:grid;gap:8px;justify-items:end}
+.saved{font-size:13px;color:var(--ok);min-height:20px}
+.saved.bad{color:var(--bad)}
+@media(max-width:600px){.hr{justify-items:start}}
 [hidden]{display:none!important}
 .empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -102,11 +106,14 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <h1>무기마스터 합성 추천기</h1>
     <p>무기를 입력하면 목표 가치에 도달할 확률이 높은 합성 조합을 알려줍니다. 전설(3만 이상)끼리만, 이번 달 랭킹 무기는 빼고 계산해요.</p>
   </div>
-  <div class="row">
-    <span class="who" id="who"></span><button class="small" id="swap" type="button">닉네임 바꾸기</button>
-    <label for="target">목표 가치</label>
-    <input id="target" type="number" value="50000" step="1000" style="width:120px">
-    <button class="go" id="run">합성 추천 계산</button>
+  <div class="hr">
+    <div class="row"><span class="who" id="who"></span><button class="small" id="swap" type="button">닉네임 바꾸기</button></div>
+    <div class="saved" id="saved" role="status"></div>
+    <div class="row">
+      <label for="target">목표 가치</label>
+      <input id="target" type="number" value="50000" step="1000" style="width:120px">
+      <button class="go" id="run">합성 추천 계산</button>
+    </div>
   </div>
 </header>
 
@@ -196,7 +203,9 @@ const SAMPLE=[W("형제회의 검",35167,["화염 저항","번개 저항"],["처
 const hn=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return""}};
 const KEY="wm-forge-v2:";const UKEY="wm-forge-users";
 let nick="",st={w:[],m:[0,0,0,0,0,0],sample:false};
-const save=()=>{if(!nick)return;try{localStorage.setItem(KEY+nick,JSON.stringify(st))}catch(e){}};
+const hm=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const mark=(t,bad)=>{const s=$("saved");s.textContent=t;s.classList.toggle("bad",!!bad)};
+const save=()=>{if(!nick)return;try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
 const recent=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||"[]")}catch(e){return[]}};
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
@@ -206,6 +215,7 @@ function enter(n){
   if(hn()!==n)location.hash=encodeURIComponent(n);
   $("gate").hidden=true;$("app").hidden=false;$("who").textContent=`${n} 님의 무기`;document.title=`${n} · 무기마스터 합성 추천기`;
   resetForm();drawList();drawMats();
+  mark(st.w.length?`✓ 저장된 목록 불러옴 · 무기 ${st.w.length}개`:"아직 저장된 무기가 없어요");
   if(st.w.length)run();else{$("res").innerHTML=`<div class="empty">무기를 2개 이상 넣으면 추천이 나와요</div>`;$("resNote").textContent=""}
 }
 function showGate(){
