@@ -59,7 +59,7 @@ button.small{min-height:34px;padding:0 10px;font-size:13px}
 details{margin-top:14px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .note{font-size:13px;color:var(--mute)}
-.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .mats div{background:#16122a;border-radius:10px;padding:8px 10px}
 .mats input{width:70px;min-height:36px;padding:4px 8px}
 .sec{margin:16px 0 6px;font-weight:700;font-size:15px}
@@ -78,10 +78,23 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .gbox{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
 .who{font-weight:700;color:var(--gold)}
 .hr{display:grid;gap:8px;justify-items:end}
-.saved{font-size:13px;color:var(--ok);min-height:20px}
+.saved{font-size:13px;color:var(--ok);min-height:20px;align-self:center}
 .saved.bad{color:var(--bad)}
 @media(max-width:600px){.hr{justify-items:start}}
 [hidden]{display:none!important}
+.ic{flex:none;vertical-align:middle}
+.chip,.tag,.mh{display:inline-flex;align-items:center;gap:5px}
+.mh{font-weight:700;color:var(--ink)}
+.icl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px;max-height:320px;overflow:auto}
+.icl div{display:flex;align-items:center;gap:6px;background:#16122a;border-radius:10px;padding:6px 8px;font-size:13px}
+.icl span{flex:1}
+img.ic{border-radius:5px;object-fit:cover}
+.trow{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.trow .tag{margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.sres{margin-top:12px;background:var(--panel2);border:1px solid var(--gold);border-radius:14px;padding:14px}
+.synbar{background:#3a2a10;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700}
 .empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(max-width:600px){.card{grid-template-columns:32px minmax(0,1fr)}.card .right{grid-column:2;text-align:left}.big,.sub{text-align:left}.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -108,7 +121,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   </div>
   <div class="hr">
     <div class="row"><span class="who" id="who"></span><button class="small" id="swap" type="button">닉네임 바꾸기</button></div>
-    <div class="saved" id="saved" role="status"></div>
+    <div class="row"><div class="saved" id="saved" role="status"></div><button class="small" id="saveBtn" type="button">저장</button></div>
     <div class="row">
       <label for="target">목표 가치</label>
       <input id="target" type="number" value="50000" step="1000" style="width:120px">
@@ -122,12 +135,36 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <h2 id="resTitle">추천 조합</h2>
     <div class="note" id="resNote"></div>
     <div class="res" id="res" style="margin-top:12px"></div>
+
+    <div class="syn" id="syn">
+      <h2 style="margin-top:22px">합성 진행</h2>
+      <p class="note" style="margin-top:0">게임에서 합성한 내용을 기록하면 목록이 합성 후 상태로 바뀌어요. 추천 카드의 "이 조합으로" 버튼을 눌러도 채워집니다.</p>
+      <div class="grid3">
+        <div><label for="sA">무기 1</label><select id="sA" style="width:100%"></select></div>
+        <div><label for="sB">무기 2</label><select id="sB" style="width:100%"></select></div>
+        <div><label for="sM">합성 재료</label><select id="sM" style="width:100%"></select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="go" id="sGo" type="button">합성 진행</button><span class="note" id="sMsg"></span></div>
+      <div id="sRes" hidden class="sres">
+        <p class="sec" style="margin-top:4px">합성 결과</p>
+        <p class="note" style="margin:0 0 6px">남은 무기(합성된 무기)를 고르세요. 다른 하나는 일반 무기가 됩니다.</p>
+        <div class="row" id="sKeep"></div>
+        <div class="grid3" style="margin-top:10px">
+          <div><label for="sLoseV">일반 무기가 된 쪽의 무기 가치</label><input id="sLoseV" type="number" inputmode="numeric" placeholder="예: 3114" style="width:100%"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="go" id="sNext" type="button">합성된 무기 결과 입력하기</button><button id="sCancel" type="button">취소</button></div>
+      </div>
+      <details id="hBox"><summary>합성 기록 <span class="note" id="hCnt" style="margin-left:8px"></span></summary><div id="hList" class="note"></div></details>
+    </div>
+
     <details>
       <summary>계산 규칙과 설정</summary>
       <ul class="note">
         <li>결과 무기는 두 무기 중 하나(50%). 공격·HP 등 수치는 70~120% 변동.</li>
         <li>보석·스킬·속성 피해는 하나하나 50% 확률로 유지, 같은 종류는 1개만 남음, 보석·스킬 각각 최대 8개.</li>
         <li>재료를 넣으면 재료의 스킬 4개 중 1개가 반드시 붙음. 무기에 이미 있는 스킬과 덜 겹치는 재료를 자동으로 고릅니다.</li>
+        <li>융합속성은 켠 것 중 조건을 채운 무기에 표시만 해요. 조건은 정복 설명을 기준으로 "표에 표시된 보석을 모두 가짐"으로 추정했고, 가치·확률 계산에는 넣지 않았습니다.</li>
+        <li>속성 피해 몫은 입력한 수치(T·P 등 단위 포함) 비율대로 나눕니다. 수치를 안 넣으면 똑같이 나눠요.</li>
         <li>추가 속성(명중·회피·치명타·방어)과 특수 저항도 속성처럼 50% 유지·70~120% 변동, 1포인트당 10으로 계산합니다.</li>
         <li>무기 가치 = 보석·스킬 개당 3,000 + 추가 속성·저항 + 나머지(공격·HP·속성 피해). 나머지 중 속성 피해 비중은 아래 값으로 가정합니다.</li>
       </ul>
@@ -147,6 +184,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
     <details id="formBox" open>
       <summary id="formTitle">무기 추가</summary>
+      <div class="synbar" id="synBar" hidden></div>
       <p class="note" style="margin:0 0 10px">게임 무기 화면 순서대로 위에서부터 채우면 돼요. 없는 항목은 비워 두세요.</p>
       <div class="grid2">
         <div><label for="fName">이름</label><input id="fName" type="text" placeholder="예: 참백도" style="width:100%" autocomplete="off"></div>
@@ -161,6 +199,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <p class="sec">추가 속성 · 특수 속성 · 특수 저항</p>
       <div class="nums" id="fNums"></div>
       <div class="calc" id="fCalc"></div>
+
       <div class="row" style="margin-top:12px">
         <label><input type="checkbox" id="fRank"> 이번 달 랭킹 무기 (재료 불가)</label>
       </div>
@@ -173,6 +212,21 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <details>
       <summary>합성 재료 보유 개수</summary>
       <div class="mats" id="mats"></div>
+    </details>
+
+    <details id="fuBox">
+      <summary>융합속성 <span class="note" id="fuCnt" style="margin-left:8px"></span></summary>
+      <p class="note">가지고 있는 융합속성을 눌러 켜 주세요. 켠 융합속성 중 조건(표에 표시된 보석을 무기가 모두 가짐)을 채운 무기에 ◆로 표시돼요.</p>
+      <div class="chips" id="fuList"></div>
+      <div id="fuHit" class="note" style="margin-top:10px"></div>
+    </details>
+
+    <details id="icBox">
+      <summary>아이콘 사진 바꾸기</summary>
+      <p class="note">원하는 그림으로 아이콘을 바꿀 수 있어요. 넣은 사진은 이 기기 브라우저에만 저장되고, 공유 글에도 들어가지 않아요.</p>
+      <input id="icQ" type="text" placeholder="이름 검색 (예: 천둥, 화염 저항, 낫)" style="width:100%" autocomplete="off">
+      <div class="icl" id="icList"></div>
+      <input id="icFile" type="file" accept="image/*" hidden>
     </details>
 
     <details>
@@ -195,17 +249,23 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 {
 const GEMS=[["명중","#5fe0e0"],["치명타","#b98cff"],["회피","#ffb347"],["방어","#6be38a"],["냉기 피해","#5b9dff"],["화염 피해","#ff6b6b"],["번개 피해","#ffd84a"],["암흑 피해","#ff7ad9"],["냉기 저항","#a9d6ff"],["화염 저항","#ffaaaa"],["번개 저항","#ffe9a0"],["암흑 저항","#ffb6ec"]];
 const SKILLS={"공격형":["파부침주","기절","피닉스의 피","반월참","둔화","스킬 봉인","광폭","회오리","출혈","생사의 문","전쟁 강타","회전 베기","천둥의 일격","메테오","난무","돌진","도발","방어 파괴 일격","행운의 일격","처형","언데드 소환"],"능력치·보조":["방어 토템","부활","탐욕","흡혈","속박 토템","회피","반사","치명타","회복","회피 토템","철벽 방어","천신 강림","공격력","방어","치유 토템","명중 토템","치명타 토템","HP 토템","재생","HP","공격력 토템","명중","약화 토템","막기","막기 토템","냉기 수호"],"화염":["화염 지배","화염 노바","화염 토템","화염 폭풍"],"냉기":["냉기 토템","냉기 노바","아이스 실드","냉기 지배"],"번개":["번개 노바","연쇄 번개","번개 토템","번개 지배"],"암흑":["암흑 속박","암흑 노바","암흑 토템","암흑 지배"],"기타":["미확인 스킬"]};
+const FUS={"원소마스터":"#ffc93c","비법 융합":"#ffc93c","신성한 가호":"#ffc93c","원소 합류":"#ffc93c","전쟁군주":"#ffc93c","정복":"#c79bff","허리케인":"#c79bff","혹한의 번개":"#c79bff","도체":"#c79bff","파멸의 벼락":"#c79bff","절연체":"#c79bff","번개 섬광":"#c79bff","번개 포식":"#c79bff","팬텀":"#c79bff","격리":"#c79bff","폭풍의 눈":"#c79bff","금강불괴":"#c79bff","화산":"#c79bff","이클립스":"#c79bff","지옥불":"#c79bff","난기류":"#c79bff","대재앙":"#c79bff","우박":"#c79bff","얼음 화살":"#c79bff","천벌":"#c79bff","소멸의 그림자":"#c79bff","사악한 번개":"#c79bff","리치의 힘":"#c79bff","악몽":"#c79bff","암흑의 장막":"#c79bff","강인함":"#7fb8ff","흐름":"#7fb8ff","날카로운 눈빛":"#7fb8ff","정밀":"#7fb8ff","연옥":"#7fb8ff","화염 갑옷":"#7fb8ff","절대영도":"#7fb8ff","얼음 보호막":"#7fb8ff","뇌신의 화신":"#7fb8ff","과부하":"#7fb8ff","혼돈":"#7fb8ff","환영 보법":"#7fb8ff","화염 숙련":"#7fb8ff","냉기 숙련":"#7fb8ff","번개 숙련":"#7fb8ff","암흑 숙련":"#7fb8ff","암흑의 심장":"#7fb8ff","번개의 심장":"#7fb8ff","냉기의 심장":"#7fb8ff","화염의 심장":"#7fb8ff"};
+const FUG={"원소마스터": ["화염 피해", "냉기 피해", "번개 피해", "암흑 피해"], "비법 융합": ["화염 피해", "냉기 피해", "번개 피해", "암흑 피해"], "신성한 가호": ["화염 저항", "냉기 저항", "번개 저항", "암흑 저항"], "원소 합류": ["화염 저항", "냉기 저항", "번개 저항", "암흑 저항"], "정복": ["방어", "회피", "치명타", "명중"], "전쟁군주": ["방어", "회피", "치명타", "명중"], "허리케인": ["방어", "냉기 저항", "번개 피해"], "혹한의 번개": ["방어", "냉기 저항", "번개 피해"], "도체": ["방어", "번개 저항", "암흑 저항"], "파멸의 벼락": ["방어", "번개 저항", "암흑 저항"], "절연체": ["방어", "회피", "번개 저항"], "번개 섬광": ["방어", "회피", "번개 저항"], "번개 포식": ["회피", "번개 저항", "암흑 피해"], "팬텀": ["회피", "번개 저항", "암흑 피해"], "격리": ["회피", "화염 저항", "냉기 저항"], "폭풍의 눈": ["회피", "화염 저항", "냉기 저항"], "금강불괴": ["회피", "치명타", "화염 저항"], "화산": ["회피", "치명타", "화염 저항"], "이클립스": ["치명타", "화염 저항", "냉기 피해"], "지옥불": ["치명타", "화염 저항", "냉기 피해"], "난기류": ["치명타", "화염 피해", "냉기 피해"], "대재앙": ["치명타", "화염 피해", "냉기 피해"], "우박": ["치명타", "명중", "냉기 피해"], "얼음 화살": ["치명타", "명중", "냉기 피해"], "천벌": ["명중", "화염 피해", "암흑 저항"], "소멸의 그림자": ["명중", "화염 피해", "암흑 저항"], "사악한 번개": ["명중", "번개 피해", "암흑 피해"], "리치의 힘": ["명중", "번개 피해", "암흑 피해"], "악몽": ["방어", "명중", "암흑 피해"], "암흑의 장막": ["방어", "명중", "암흑 피해"], "강인함": ["방어"], "흐름": ["회피"], "날카로운 눈빛": ["치명타"], "정밀": ["명중"], "연옥": ["화염 피해"], "화염 갑옷": ["화염 저항"], "절대영도": ["냉기 피해"], "얼음 보호막": ["냉기 저항"], "뇌신의 화신": ["번개 피해"], "과부하": ["번개 저항"], "혼돈": ["암흑 피해"], "환영 보법": ["암흑 저항"], "화염 숙련": ["화염 피해", "화염 저항"], "냉기 숙련": ["냉기 피해", "냉기 저항"], "번개 숙련": ["번개 피해", "번개 저항"], "암흑 숙련": ["암흑 피해", "암흑 저항"], "암흑의 심장": ["암흑 피해", "암흑 저항"], "번개의 심장": ["번개 피해", "번개 저항"], "냉기의 심장": ["냉기 피해", "냉기 저항"], "화염의 심장": ["화염 피해", "화염 저항"]};
+const fusOf=x=>(st.fo||[]).filter(f=>FUG[f]&&FUG[f].every(g=>x.g.includes(g)));
 const DMG=[["냉기","#5b9dff"],["화염","#ff6b6b"],["번개","#ffd84a"],["암흑","#ff7ad9"]];
 const MATS=[["강력 건틀릿",["치명타","돌진","번개 노바","기절"]],["그림자 해골",["막기","치명타 토템","생사의 문","냉기 수호"]],["혹한의 숨결",["냉기 지배","반사","공격력 토템","전쟁 강타"]],["맹독 포자",["막기 토템","도발","피닉스의 피","언데드 소환"]],["야수왕의 갈기",["회피","회피 토템","회복","냉기 노바"]],["수확의 낫",["처형","치유 토템","연쇄 번개","반월참"]]];
-const W=(n,v,g,s,d,z,a)=>({id:Math.random().toString(36).slice(2),n,v,g,s,d,z,a,r:false});
+const FU0={"형제회의 검":["전쟁군주"],"질풍의 검":["소멸의 그림자"]};
+const W=(n,v,g,s,dv,z,a)=>({id:Math.random().toString(36).slice(2),n,v,g,s,d:dv.map(x=>x?1:0),dv,z,a,r:false});
+const UNIT={K:3,M:6,B:9,T:12,P:15,E:18,Z:21,Y:24};
+const pv=t=>{const m=String(t||"").trim().toUpperCase().match(/^([\d.]+)\s*([A-Z]?)$/);if(!m)return NaN;const e=m[2]?UNIT[m[2]]:0;return e===undefined?NaN:parseFloat(m[1])*10**e};
 const ADD=["명중","회피","치명타","방어"];
-const SAMPLE=[W("형제회의 검",35167,["화염 저항","번개 저항"],["처형","방어 토템"],[0,1,0,0],[9, 234, 222, 0],[402, 26, 297, 0]),W("용담 은창",39036,["화염 피해","암흑 저항","번개 저항"],["미확인 스킬"],[1,1,1,1],[0, 0, 222, 222],[0, 238, 0, 0]),W("나이트메어의 가시",37960,["암흑 피해"],["피닉스의 피"],[1,1,1,1],[122, 0, 0, 0],[0, 0, 0, 0]),W("오만의 도끼",37227,[],[],[1,1,1,1],[0, 0, 65, 0],[0, 88, 437, 0]),W("스컬 크러셔",36358,[],["처형"],[1,1,1,1],[271, 156, 358, 19],[0, 0, 0, 0]),W("대하룡작도",35331,[],["둔화","반사","HP"],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 21]),W("썬더 수호자",35198,["회피","방어"],[],[1,1,1,0],[219, 0, 0, 0],[0, 222, 0, 258]),W("폭풍 전투도끼",35149,[],[],[1,1,1,1],[0, 0, 0, 0],[0, 246, 283, 97]),W("시카의 전투검",34361,[],["회피","철벽 방어","회오리"],[1,1,0,0],[0, 0, 0, 0],[0, 0, 0, 346]),W("대지 가르는 검",34109,["방어"],["방어 토템","천둥의 일격","난무"],[1,0,1,0],[0, 0, 0, 0],[0, 0, 72, 294]),W("고정도",34040,[],["스킬 봉인","탐욕"],[1,1,0,0],[0, 0, 0, 0],[427, 0, 333, 324]),W("자연의 사자",33353,["명중"],["천둥의 일격","파부침주","회복","치명타"],[0,1,0,0],[0, 0, 0, 0],[222, 0, 0, 0]),W("정도칠성",33197,[],["행운의 일격"],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 0]),W("마동검",33096,["암흑 피해","방어"],["언데드 소환"],[0,1,0,1],[0, 0, 0, 0],[0, 0, 0, 258]),W("질풍의 검",33094,["치명타"],["출혈"],[1,1,0,1],[0, 285, 0, 217],[294, 0, 282, 133]),W("물결의 검",33062,["치명타"],["반사"],[1,1,1,1],[0, 0, 0, 0],[0, 223, 339, 0]),W("전쟁신의 도끼",32350,["냉기 저항"],["피닉스의 피"],[1,0,1,1],[416, 0, 0, 0],[0, 0, 0, 248]),W("화룡 대검",32202,["번개 저항"],["회피 토템"],[1,1,1,1],[0, 0, 222, 0],[0, 0, 0, 0]),W("파괴자",31720,["번개 저항"],["부활","출혈","HP"],[0,1,0,1],[0, 0, 222, 0],[0, 297, 0, 91]),W("콜리시우스",31425,["암흑 피해"],["천둥의 일격"],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 0]),W("재판의 대검",31400,["방어","화염 피해"],[],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 258]),W("계약의 검",31349,["번개 피해"],[],[1,1,1,1],[82, 0, 0, 0],[0, 0, 0, 132]),W("아서왕의 검",31138,["화염 저항"],["광폭","방어"],[0,1,1,1],[0, 234, 0, 0],[0, 0, 322, 0]),W("청룡언월도",30959,["치명타"],["반월참"],[1,0,1,0],[0, 59, 228, 39],[0, 0, 246, 0]),W("요금 단검",30698,[],["치명타 토템","회피"],[1,0,1,0],[0, 42, 0, 253],[0, 0, 0, 0]),W("수호자의 양손도끼",30515,["번개 피해"],[],[1,0,1,1],[0, 0, 0, 0],[0, 454, 99, 84]),W("쇠지렛대",30472,[],[],[1,1,1,1],[0, 0, 0, 0],[0, 0, 0, 0]),W("사이버톤의 도끼",30336,["명중","냉기 피해"],["번개 토템"],[1,0,1,0],[0, 0, 0, 0],[222, 0, 0, 0]),W("창란성봉",30177,["명중"],["HP","천둥의 일격"],[1,0,0,0],[324, 132, 321, 0],[222, 140, 116, 0]),W("황혼의 메아리",30132,[],[],[1,1,0,1],[0, 0, 0, 0],[0, 0, 223, 0]),W("마검",30116,[],["스킬 봉인"],[0,1,0,1],[0, 0, 0, 0],[251, 0, 225, 0])];
+const SAMPLE=[W("형제회의 검",35167,["화염 저항","번개 저항"],["처형","방어 토템"],["", "31.2P", "", ""],[9, 234, 222, 0],[402, 26, 297, 0]),W("용담 은창",39036,["화염 피해","암흑 저항","번개 저항"],["미확인 스킬"],["7.7P", "3.3P", "18.8P", "25.7P"],[0, 0, 222, 222],[0, 238, 0, 0]),W("나이트메어의 가시",37960,["암흑 피해"],["피닉스의 피"],["18.8P", "836.1T", "11.1P", "12.8P"],[122, 0, 0, 0],[0, 0, 0, 0]),W("오만의 도끼",37227,[],[],["899.0T", "33.2P", "2.0P", "9.5P"],[0, 0, 65, 0],[0, 88, 437, 0]),W("스컬 크러셔",36358,[],["처형"],["29.5P", "6.9P", "3.3P", "14.0P"],[271, 156, 358, 19],[0, 0, 0, 0]),W("대하룡작도",35331,[],["둔화","반사","HP"],["4.9P", "2.8P", "1.3P", "24.7P"],[0, 0, 0, 0],[0, 0, 0, 21]),W("썬더 수호자",35198,["회피","방어"],[],["28.9P", "749.2T", "12.5P", ""],[219, 0, 0, 0],[0, 222, 0, 258]),W("폭풍 전투도끼",35149,[],[],["419.5T", "33.1P", "9.2P", "9.8P"],[0, 0, 0, 0],[0, 246, 283, 97]),W("시카의 전투검",34361,[],["회피","철벽 방어","회오리"],["25.6P", "8.6P", "", ""],[0, 0, 0, 0],[0, 0, 0, 346]),W("대지 가르는 검",34109,["방어"],["방어 토템","천둥의 일격","난무"],["9.4P", "", "23.0P", ""],[0, 0, 0, 0],[0, 0, 72, 294]),W("고정도",34040,[],["스킬 봉인","탐욕"],["4.1P", "14.3P", "", ""],[0, 0, 0, 0],[427, 0, 333, 324]),W("자연의 사자",33353,["명중"],["천둥의 일격","파부침주","회복","치명타"],["", "25.0P", "", ""],[0, 0, 0, 0],[222, 0, 0, 0]),W("정도칠성",33197,[],["행운의 일격"],["14.6P", "14.0P", "18.6P", "19.2P"],[0, 0, 0, 0],[0, 0, 0, 0]),W("마동검",33096,["암흑 피해","방어"],["언데드 소환"],["", "14.6P", "", "22.9P"],[0, 0, 0, 0],[0, 0, 0, 258]),W("질풍의 검",33094,["치명타"],["출혈"],["23.3P", "476.4T", "", "2.6P"],[0, 285, 0, 217],[294, 0, 282, 133]),W("물결의 검",33062,["치명타"],["반사"],["11.0P", "11.8P", "3.8P", "11.9P"],[0, 0, 0, 0],[0, 223, 339, 0]),W("전쟁신의 도끼",32350,["냉기 저항"],["피닉스의 피"],["3.5P", "", "15.2P", "12.7P"],[416, 0, 0, 0],[0, 0, 0, 248]),W("화룡 대검",32202,["번개 저항"],["회피 토템"],["37.3P", "8.1P", "7.5P", "629.3T"],[0, 0, 222, 0],[0, 0, 0, 0]),W("파괴자",31720,["번개 저항"],["부활","출혈","HP"],["", "2.6P", "", "13.6P"],[0, 0, 222, 0],[0, 297, 0, 91]),W("콜리시우스",31425,["암흑 피해"],["천둥의 일격"],["19.5P", "6.5P", "13.4P", "19.1P"],[0, 0, 0, 0],[0, 0, 0, 0]),W("재판의 대검",31400,["방어","화염 피해"],[],["5.8P", "17.3P", "6.9P", "25.3P"],[0, 0, 0, 0],[0, 0, 0, 258]),W("계약의 검",31349,["번개 피해"],[],["34.6P", "4.6P", "13.8P", "1.0P"],[82, 0, 0, 0],[0, 0, 0, 132]),W("아서왕의 검",31138,["화염 저항"],["광폭","방어"],["", "11.9P", "9.2P", "12.5P"],[0, 234, 0, 0],[0, 0, 322, 0]),W("청룡언월도",30959,["치명타"],["반월참"],["18.3P", "", "20.3P", ""],[0, 59, 228, 39],[0, 0, 246, 0]),W("요금 단검",30698,[],["치명타 토템","회피"],["17.5P", "", "13.3P", ""],[0, 42, 0, 253],[0, 0, 0, 0]),W("수호자의 양손도끼",30515,["번개 피해"],[],["11.3P", "", "23.6P", "4.4P"],[0, 0, 0, 0],[0, 454, 99, 84]),W("쇠지렛대",30472,[],[],["2.0P", "47.1P", "8.3P", "1.8P"],[0, 0, 0, 0],[0, 0, 0, 0]),W("사이버톤의 도끼",30336,["명중","냉기 피해"],["번개 토템"],["18.9P", "", "8.6P", ""],[0, 0, 0, 0],[222, 0, 0, 0]),W("창란성봉",30177,["명중"],["HP","천둥의 일격"],["4.9P", "", "", ""],[324, 132, 321, 0],[222, 140, 116, 0]),W("황혼의 메아리",30132,[],[],["36.1P", "899.0T", "", "10.7P"],[0, 0, 0, 0],[0, 0, 223, 0]),W("마검",30116,[],["스킬 봉인"],["", "4.3P", "", "26.6P"],[0, 0, 0, 0],[251, 0, 225, 0])];
 const hn=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return""}};
 const KEY="wm-forge-v2:";const UKEY="wm-forge-users";
 let nick="",st={w:[],m:[0,0,0,0,0,0],sample:false};
 const hm=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 const mark=(t,bad)=>{const s=$("saved");s.textContent=t;s.classList.toggle("bad",!!bad)};
-const save=()=>{if(!nick)return;try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
+const save=()=>{if(!nick)return;st.cfg={t:+$("target").value||50000,f:+$("frac").value,n:+$("sims").value||2000};try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
 const recent=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||"[]")}catch(e){return[]}};
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
@@ -214,7 +274,8 @@ function enter(n){
   try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
   if(hn()!==n)location.hash=encodeURIComponent(n);
   $("gate").hidden=true;$("app").hidden=false;$("who").textContent=`${n} 님의 무기`;document.title=`${n} · 무기마스터 합성 추천기`;
-  resetForm();drawList();drawMats();
+  if(st.cfg){$("target").value=st.cfg.t||50000;if(st.cfg.f>=0)$("frac").value=st.cfg.f;$("sims").value=st.cfg.n||2000}else{$("target").value=50000;$("frac").value=0.3;$("sims").value=2000}
+  resetForm();drawList();drawMats();drawFus();drawSyn();
   mark(st.w.length?`✓ 저장된 목록 불러옴 · 무기 ${st.w.length}개`:"아직 저장된 무기가 없어요");
   if(st.w.length)run();else{$("res").innerHTML=`<div class="empty">무기를 2개 이상 넣으면 추천이 나와요</div>`;$("resNote").textContent=""}
 }
@@ -229,12 +290,14 @@ const fmt=n=>Math.round(n).toLocaleString("ko-KR");
 const gemColor=Object.fromEntries(GEMS);
 
 /* ---------- form ---------- */
-let form={g:[],s:[],d:[0,0,0,0],edit:null};
+let form={g:[],s:[],d:[0,0,0,0],f:[],edit:null};
 
 const ADDC=["#5fe0e0","#ffb347","#b98cff","#6be38a"];
 $("fNums").innerHTML=ADD.map((n,i)=>`<div style="--c:${ADDC[i]}"><label for="a${i}">${n}</label><input id="a${i}" type="number" inputmode="numeric" min="0" placeholder="0"></div>`).join("")
- +DMG.map(([n,c],i)=>`<div style="--c:${c}"><label>${n} 피해</label><button type="button" class="tog" data-d="${i}">없음</button></div>`).join("")
+ +DMG.map(([n,c],i)=>`<div style="--c:${c}"><label for="v${i}">${n} 피해</label><input id="v${i}" type="text" placeholder="예: 24.4P" autocomplete="off"></div>`).join("")
  +DMG.map(([n,c],i)=>`<div style="--c:${c}"><label for="z${i}">${n} 저항</label><input id="z${i}" type="number" inputmode="numeric" min="0" placeholder="0"></div>`).join("");
+const getV=()=>[0,1,2,3].map(i=>$("v"+i).value.trim().toUpperCase());
+const setV=v=>[0,1,2,3].forEach(i=>$("v"+i).value=v&&v[i]?v[i]:"");
 const getA=()=>[0,1,2,3].map(i=>Math.max(0,+$("a"+i).value||0));
 const setA=a=>[0,1,2,3].forEach(i=>$("a"+i).value=a&&a[i]?a[i]:"");
 const getZ=()=>[0,1,2,3].map(i=>Math.max(0,+$("z"+i).value||0));
@@ -244,18 +307,37 @@ const skCol={};Object.entries(SKILLS).forEach(([k,a])=>a.forEach(x=>skCol[x]=SKC
 function drawPick(){
   const q=$("fSkillQ").value.trim().replace(/\s/g,"");
   const all=Object.values(SKILLS).flat().filter(x=>!q||x.replace(/\s/g,"").includes(q));
-  $("fSkillPick").innerHTML=all.map(x=>{const on=form.s.includes(x);return `<button type="button" class="chip${on?" on":""}" data-p="${x}" style="${on?`background:${skCol[x]}`:`border-color:${skCol[x]}55`}">${x}</button>`}).join("")||`<span class="note">맞는 스킬이 없어요</span>`;
+  $("fSkillPick").innerHTML=all.map(x=>{const on=form.s.includes(x);return `<button type="button" class="chip${on?" on":""}" data-p="${x}" style="${on?`background:${skCol[x]}`:`border-color:${skCol[x]}55`}">${skIcon(x,26)}${x}</button>`}).join("")||`<span class="note">맞는 스킬이 없어요</span>`;
 }
+/* ---------- icons (drawn here, simple shapes by type) ---------- */
+const IKEY="wm-forge-icons";let CI={};try{CI=JSON.parse(localStorage.getItem(IKEY)||"{}")||{}}catch(e){}
+const cimg=(k,sz)=>CI[k]&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(CI[k])?`<img class="ic" src="${CI[k]}" width="${sz}" height="${sz}" alt="">`:"";
+const gemIcon=(n,sz=22)=>cimg("g:"+n,sz)||gemIcon0(n,sz);
+const skIcon=(n,sz=22)=>cimg("s:"+n,sz)||skIcon0(n,sz);
+const matIcon=(i,sz=26)=>cimg("m:"+MATS[i][0],sz)||matIcon0(i,sz);
+const gemIcon0=(n,sz=22)=>{const i=GEMS.findIndex(g=>g[0]===n);const c=i>=0?GEMS[i][1]:"#999";let p;
+  if(i<4)p=`<path d="M5 9 L9 4 H15 L19 9 L12 20 Z" fill="${c}"/><path d="M5 9 H19 M9 4 L10.5 9 L12 20 L13.5 9 L15 4" stroke="#fff" stroke-opacity=".55" fill="none" stroke-width=".9"/>`;
+  else if(i<8)p=`<path d="M12 2 L17 12 L12 22 L7 12 Z" fill="${c}"/><path d="M12 2 L12 22 M7 12 L17 12" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>`;
+  else p=`<rect x="7" y="3" width="10" height="18" rx="1.5" fill="${c}"/><rect x="9" y="5" width="3" height="14" fill="#fff" opacity=".45"/>`;
+  return `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#120f22" stroke="#7a6a3a"/>${p}</svg>`};
+const GL={"shield": "<path fill=\"#fff\" d=\"M12 3 L19 6 V11 C19 16 15.5 19.5 12 21 C8.5 19.5 5 16 5 11 V6 Z\"/>", "shieldx": "<path fill=\"#fff\" d=\"M12 3 L19 6 V11 C19 16 15.5 19.5 12 21 C8.5 19.5 5 16 5 11 V6 Z\"/><path d=\"M8 8 L16 16\" stroke=\"#1b1730\" stroke-width=\"2.2\"/>", "cross": "<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5\"/>", "flame": "<path fill=\"#fff\" d=\"M12 3 C14 7 18 9 17 14 C16.5 18 14 20.5 12 20.5 C9 20.5 7 18 7 14.5 C7 11 10 10 10 7 C11 8 11.5 9 12 10 C13 8 13 5 12 3Z\"/>", "snow": "<path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5\"/>", "bolt": "<path fill=\"#fff\" d=\"M13.5 2 L5 13.5 H11 L10 22 L19 10 H13 Z\"/>", "moon": "<path fill=\"#fff\" d=\"M15 3 A9 9 0 1 0 21 15 A7 7 0 1 1 15 3 Z\"/>", "heart": "<path fill=\"#fff\" d=\"M12 20 C5 15 3 11.5 3 8.5 C3 6 5 4 7.5 4 C9.5 4 11 5.5 12 7 C13 5.5 14.5 4 16.5 4 C19 4 21 6 21 8.5 C21 11.5 19 15 12 20Z\"/>", "plus": "<path fill=\"#fff\" d=\"M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z\"/>", "skull": "<path fill=\"#fff\" d=\"M12 3C7.5 3 5 6.3 5 10c0 2.6 1.2 4.3 3 5.3V19h8v-3.7c1.8-1 3-2.7 3-5.3 0-3.7-2.5-7-7-7z\"/><circle cx=\"9.3\" cy=\"10.5\" r=\"1.8\" fill=\"#1b1730\"/><circle cx=\"14.7\" cy=\"10.5\" r=\"1.8\" fill=\"#1b1730\"/>", "sword": "<path fill=\"#fff\" d=\"M19.5 3 L21 4.5 L10.5 15 L9 13.5 Z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6.5 13.5l4 4M8.5 15.5 4 20\"/>", "star": "<path fill=\"#fff\" d=\"M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z\"/>", "burst": "<path fill=\"#fff\" d=\"M12 2l2 6 6-2-3 5.5 5 3.5-6.2.8L16 22l-4-4.5L8 22l.2-6.2L2 15l5-3.5L4 6l6 2z\"/>", "swirl": "<path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19 12a7 7 0 1 1-3-5.7M19 4v4h-4\"/>", "drop": "<path fill=\"#fff\" d=\"M12 3 C15 8 18 11 18 14.5 A6 6 0 0 1 6 14.5 C6 11 9 8 12 3Z\"/>", "glass": "<path fill=\"#fff\" d=\"M6 3h12v2.5l-4.5 6.5 4.5 6.5V21H6v-2.5l4.5-6.5L6 5.5z\"/>", "lock": "<rect fill=\"#fff\" x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/>", "dash": "<path fill=\"#fff\" d=\"M3 10h11V5l7 7-7 7v-5H3z\"/>", "up": "<path fill=\"#fff\" d=\"M12 3l7 8h-4.5v10h-5V11H5z\"/>", "down": "<path fill=\"#fff\" d=\"M12 21l7-8h-4.5V3h-5v10H5z\"/>", "coin": "<circle fill=\"#fff\" cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\" fill=\"none\" stroke=\"#1b1730\" stroke-width=\"1.8\"/>", "chain": "<rect fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" x=\"3\" y=\"8.5\" width=\"10\" height=\"7\" rx=\"3.5\"/><rect fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" x=\"11\" y=\"8.5\" width=\"10\" height=\"7\" rx=\"3.5\"/>", "wind": "<path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7\"/>", "bounce": "<path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 19 L12 7 L18 15\"/><path fill=\"#fff\" d=\"M15.5 16.5 L21 18.5 L20 12.5 Z\"/>", "meteor": "<circle fill=\"#fff\" cx=\"15\" cy=\"15\" r=\"5\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 3l8 8M7 3l6 6M3 7l6 6\"/>", "fist": "<path fill=\"#fff\" d=\"M6 9a2 2 0 0 1 2-2h8a3 3 0 0 1 3 3v5a5 5 0 0 1-5 5H10a4 4 0 0 1-4-4z\"/><path d=\"M10 7v4M13 7v4M16 7.5v3.5\" stroke=\"#1b1730\" stroke-width=\"1.6\"/>", "bang": "<rect fill=\"#fff\" x=\"10\" y=\"3\" width=\"4\" height=\"12\" rx=\"2\"/><circle fill=\"#fff\" cx=\"12\" cy=\"19\" r=\"2.2\"/>", "door": "<path fill=\"#fff\" d=\"M6 21V9a6 6 0 0 1 12 0v12z\"/><path d=\"M12 5v16\" stroke=\"#1b1730\" stroke-width=\"1.6\"/>", "wing": "<path fill=\"#fff\" d=\"M12 20 C9 15 4 13 2 8 C6 9 9 10 12 13 C15 10 18 9 22 8 C20 13 15 15 12 20Z\"/><circle fill=\"#fff\" cx=\"12\" cy=\"6\" r=\"2.5\"/>", "q": "<text x=\"12\" y=\"17.5\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#fff\">?</text>", "spore": "<circle fill=\"#fff\" cx=\"8\" cy=\"14\" r=\"4\"/><circle fill=\"#fff\" cx=\"15.5\" cy=\"10\" r=\"5\"/><circle fill=\"#fff\" cx=\"16\" cy=\"18\" r=\"2.5\"/>"};
+const SKG={"파부침주": "burst", "기절": "star", "피닉스의 피": "flame", "반월참": "moon", "둔화": "glass", "스킬 봉인": "lock", "광폭": "burst", "회오리": "swirl", "출혈": "drop", "생사의 문": "door", "전쟁 강타": "fist", "회전 베기": "swirl", "천둥의 일격": "bolt", "메테오": "meteor", "난무": "sword", "돌진": "dash", "도발": "bang", "방어 파괴 일격": "shieldx", "행운의 일격": "star", "처형": "sword", "언데드 소환": "skull", "방어 토템": "shield", "부활": "wing", "탐욕": "coin", "흡혈": "drop", "속박 토템": "chain", "회피": "wind", "반사": "bounce", "치명타": "star", "회복": "plus", "회피 토템": "wind", "철벽 방어": "shield", "천신 강림": "wing", "공격력": "sword", "방어": "shield", "치유 토템": "plus", "명중 토템": "cross", "치명타 토템": "star", "HP 토템": "heart", "재생": "plus", "HP": "heart", "공격력 토템": "sword", "명중": "cross", "약화 토템": "down", "막기": "shield", "막기 토템": "shield", "냉기 수호": "snow", "화염 지배": "flame", "화염 노바": "flame", "화염 토템": "flame", "화염 폭풍": "flame", "냉기 토템": "snow", "냉기 노바": "snow", "아이스 실드": "shield", "냉기 지배": "snow", "번개 노바": "bolt", "연쇄 번개": "bolt", "번개 토템": "bolt", "번개 지배": "bolt", "암흑 속박": "chain", "암흑 노바": "moon", "암흑 토템": "moon", "암흑 지배": "moon", "미확인 스킬": "q"};
+const skIcon0=(n,sz=22)=>{const c=skCol[n]||"#999";const t=/토템/.test(n),nv=/노바/.test(n);const g=GL[SKG[n]||"q"];
+  return `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="4.5" fill="${c}" stroke="#00000033"/><g transform="translate(12 ${t?13:12}) scale(${t?.68:.74}) translate(-12 -12)">${g}</g>${t?`<rect x="6.5" y="2.2" width="11" height="2.6" rx="1.3" fill="#fff"/>`:""}${nv?`<path d="M19.5 1.8 L22.2 4.5 L19.5 7.2 L16.8 4.5 Z" fill="#fff" stroke="#1b1730" stroke-width=".8"/>`:""}</svg>`};
+const MATC=["#ff8a4d","#9b8cff","#7fd4ff","#e05a9a","#e0b45a","#ff5a5a"];
+const MATG=["fist","skull","snow","spore","wind","moon"];
+const matIcon0=(i,sz=26)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="${MATC[i]}"/><g transform="translate(12 12) scale(.72) translate(-12 -12)">${GL[MATG[i]]}</g></svg>`;
 function calc(){
   const v=+$("fVal").value||0,a=getA().reduce((x,y)=>x+y,0)*10,z=getZ().reduce((x,y)=>x+y,0)*10,gs=(form.g.length+form.s.length)*3000,rest=v-a-z-gs;
   $("fCalc").innerHTML=v?`보석·스킬 <b>${fmt(gs)}</b> + 추가 속성 <b>${fmt(a)}</b> + 저항 <b>${fmt(z)}</b> → 공격·HP·속성 피해 몫 <b class="${rest<0?"warn":""}">${fmt(rest)}</b>${rest<0?` <span class="warn">· 합이 무기 가치보다 커요, 입력을 확인하세요</span>`:""}${v<30000?` <span class="warn">· 3만 미만은 전설이 아니라 합성 불가</span>`:""}`:"무기 가치를 넣으면 가치 구성이 여기에 계산돼요.";
 }
 function drawForm(){
-  $("fGems").innerHTML=GEMS.map(([n,c])=>{const on=form.g.includes(n);return `<button type="button" class="chip${on?" on":""}" data-g="${n}" style="${on?`background:${c}`:""}">${n}</button>`}).join("");
-  $("fSkills").innerHTML=form.s.length?form.s.map((n,i)=>`<button type="button" class="chip on" data-s="${i}" style="background:${skCol[n]||"#c8ff9f"}">${esc(n)} ✕</button>`).join(""):`<span class="note">아래에서 눌러 추가하세요</span>`;
+  $("fGems").innerHTML=GEMS.map(([n,c])=>{const on=form.g.includes(n);return `<button type="button" class="chip${on?" on":""}" data-g="${n}" style="${on?`background:${c}`:""}">${gemIcon(n,26)}${n}</button>`}).join("");
+  $("fSkills").innerHTML=form.s.length?form.s.map((n,i)=>`<button type="button" class="chip on" data-s="${i}" style="background:${skCol[n]||"#c8ff9f"}">${skIcon(n,26)}${esc(n)} ✕</button>`).join(""):`<span class="note">아래에서 눌러 추가하세요</span>`;
   document.querySelectorAll("#fNums .tog").forEach(b=>{const on=form.d[+b.dataset.d];b.classList.toggle("on",!!on);b.textContent=on?"있음":"없음"});
   $("gN").textContent=`${form.g.length}/8`;$("sN").textContent=`${form.s.length}/8`;
   drawPick();calc();
+
   $("formTitle").textContent=form.edit?"무기 수정":"무기 추가";
 }
 $("fGems").onclick=e=>{const n=e.target.dataset.g;if(!n)return;const i=form.g.indexOf(n);if(i>=0)form.g.splice(i,1);else if(form.g.length<8)form.g.push(n);drawForm()};
@@ -263,18 +345,60 @@ $("fSkills").onclick=e=>{const i=e.target.dataset.s;if(i===undefined)return;form
 $("fNums").onclick=e=>{const i=e.target.dataset.d;if(i===undefined)return;form.d[+i]=form.d[+i]?0:1;drawForm()};
 $("fNums").oninput=calc;$("fVal").oninput=calc;
 $("fSkillQ").oninput=drawPick;
+
 $("fSkillPick").onclick=e=>{const x=e.target.dataset.p;if(!x)return;const i=form.s.indexOf(x);if(i>=0)form.s.splice(i,1);else if(form.s.length<8)form.s.push(x);$("fSkillQ").value="";drawForm()};
 $("formBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.id!=="fSkillQ"){e.preventDefault();$("fSave").click()}});
-function resetForm(){form={g:[],s:[],d:[0,0,0,0],edit:null};setZ(null);setA(null);$("fName").value="";$("fVal").value="";$("fSkillQ").value="";$("fRank").checked=false;drawForm()}
-$("fCancel").onclick=resetForm;
+function resetForm(){form={g:[],s:[],d:[0,0,0,0],f:[],edit:null};setZ(null);setA(null);setV(null);$("fName").value="";$("fVal").value="";$("fSkillQ").value="";$("fRank").checked=false;drawForm()}
+$("fCancel").onclick=()=>{if(syn&&syn.keep){syn=null;$("sRes").hidden=true;$("synBar").hidden=true}resetForm()};
 $("fSave").onclick=()=>{
   const n=$("fName").value.trim(),v=+$("fVal").value;
   if(!n||!v){$("fName").focus();return}
-  const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:[...form.d],z:getZ(),a:getA(),r:$("fRank").checked};
+  const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:getV().map(x=>x?1:0),dv:getV(),z:getZ(),a:getA(),fu:[...form.f],r:$("fRank").checked};
   if(st.sample){st.sample=false}
   const i=st.w.findIndex(x=>x.id===obj.id);if(i>=0)st.w[i]=obj;else st.w.push(obj);
-  save();resetForm();drawList();$("fName").focus();
+  const wasSyn=!!(syn&&syn.keep===obj.id);applySyn(obj);
+  save();if(wasSyn)mark(`✓ 합성 반영·저장됨: ${obj.n} ${fmt(obj.v)}`);resetForm();drawList();drawFus();drawSyn();drawMats();if(wasSyn)run();$("fName").focus();
 };
+
+
+/* ---------- synthesis log ---------- */
+let syn=null;
+function drawSyn(){
+  const ok=[...st.w].filter(x=>x.v>=30000&&!x.r).sort((a,b)=>b.v-a.v);
+  const opt=ok.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})</option>`).join("");
+  const keepA=$("sA").value,keepB=$("sB").value,keepM=$("sM").value;
+  $("sA").innerHTML=`<option value="">선택</option>`+opt;$("sB").innerHTML=`<option value="">선택</option>`+opt;
+  $("sM").innerHTML=`<option value="-1">재료 없음</option>`+MATS.map(([n],i)=>`<option value="${i}" ${(st.m[i]||0)<1?"disabled":""}>${n} (${st.m[i]||0}개)</option>`).join("");
+  if(keepA)$("sA").value=keepA;if(keepB)$("sB").value=keepB;if(keepM)$("sM").value=keepM;
+  const h=st.h||[];$("hCnt").textContent=h.length?`${h.length}회`:"";
+  $("hList").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(r.t)} · ${esc(r.a)} + ${esc(r.b)}${r.m?` + ${esc(r.m)}`:""} → <b style="color:var(--gold)">${esc(r.k)} ${fmt(r.v)}</b> (전: ${fmt(r.va)} / ${fmt(r.vb)})</div>`).join(""):"아직 기록이 없어요.";
+}
+$("sGo").onclick=()=>{
+  const a=st.w.find(x=>x.id===$("sA").value),b=st.w.find(x=>x.id===$("sB").value);
+  if(!a||!b||a===b){$("sMsg").textContent="서로 다른 무기 2개를 골라 주세요.";return}
+  $("sMsg").textContent="";const mi=+$("sM").value;
+  syn={a:a.id,b:b.id,mi,keep:null,na:a.n,nb:b.n,va:a.v,vb:b.v};
+  $("sKeep").innerHTML=[a,b].map(x=>`<label class="chip" style="min-height:44px;padding:0 14px"><input type="radio" name="keep" value="${esc(x.id)}"> ${esc(x.n)} 남음</label>`).join("");
+  $("sLoseV").value="";$("sRes").hidden=false;$("sRes").scrollIntoView({block:"nearest"});
+};
+$("sCancel").onclick=()=>{syn=null;$("sRes").hidden=true;$("synBar").hidden=true;resetForm()};
+$("sNext").onclick=()=>{
+  const k=document.querySelector('input[name="keep"]:checked');if(!k){$("sMsg").textContent="남은 무기를 골라 주세요.";return}
+  syn.keep=k.value;syn.loseV=Math.max(0,+$("sLoseV").value||0);
+  const x=st.w.find(w=>w.id===syn.keep);
+  form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],f:[],edit:x.id};$("fName").value=x.n;$("fVal").value="";$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);setV(x.dv);
+  $("synBar").hidden=false;$("synBar").textContent=`합성 결과 입력 중: ${x.n}. 게임의 결과 무기 화면대로 고치고 저장하세요 (무기 가치는 새로 입력).`;
+  $("formBox").open=true;drawForm();$("formBox").scrollIntoView({block:"start"});$("fVal").focus();
+};
+function applySyn(saved){
+  if(!syn||saved.id!==syn.keep)return;
+  const a=st.w.find(x=>x.id===syn.a),b=st.w.find(x=>x.id===syn.b);const lose=syn.keep===syn.a?b:a;const before={va:syn.va,vb:syn.vb};
+  if(lose){Object.assign(lose,{n:lose.n.replace(/\(일반\)$/,"")+"(일반)",v:syn.loseV,g:[],s:[],d:[0,0,0,0],dv:["","","",""],z:[0,0,0,0],a:[0,0,0,0]})}
+  if(syn.mi>=0)st.m[syn.mi]=Math.max(0,(st.m[syn.mi]||0)-1);
+  const d=new Date();st.h=st.h||[];st.h.push({t:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,a:syn.na,b:syn.nb,m:syn.mi>=0?MATS[syn.mi][0]:"",k:saved.n,v:saved.v,va:syn.va,vb:syn.vb});
+  syn=null;$("sRes").hidden=true;$("synBar").hidden=true;$("sA").value="";$("sB").value="";$("sM").value="-1";
+  mark(`✓ 합성 반영: ${saved.n} ${fmt(saved.v)}`);
+}
 
 /* ---------- list ---------- */
 function drawList(){
@@ -283,27 +407,35 @@ function drawList(){
   $("list").innerHTML=w.length?w.map(x=>{
     const leg=x.v>=30000;
     return `<div class="w"><div><span class="wname">${esc(x.n)}</span>
-      <div>${x.g.map(g=>`<span class="tag g">${esc(g)}</span>`).join("")}${x.s.map(s=>`<span class="tag s">${esc(s)}</span>`).join("")}${(x.d||[]).map((f,i)=>f?`<span class="tag d">${DMG[i][0]}</span>`:"").join("")}${(x.a||[]).map((v,i)=>v?`<span class="tag">${ADD[i]} ${+v}</span>`:"").join("")}${(x.z||[]).map((v,i)=>v?`<span class="tag">${DMG[i][0]}저항 ${+v}</span>`:"").join("")}${x.r?`<span class="tag x">랭킹</span>`:""}${leg?"":`<span class="tag x">전설 아님</span>`}</div></div>
+      ${[
+        x.g.map(g=>`<span class="tag g">${gemIcon(g,20)}${esc(g)}</span>`).join(""),
+        x.s.map(s=>`<span class="tag s">${skIcon(s,20)}${esc(s)}</span>`).join(""),
+        (x.a||[]).map((v,i)=>v?`<span class="tag">${ADD[i]} ${+v}</span>`:"").join(""),
+        (x.d||[]).map((f,i)=>f?`<span class="tag d" style="color:${DMG[i][1]}">${DMG[i][0]} ${esc(x.dv&&x.dv[i]&&x.dv[i]!=="?"?x.dv[i]:"")}</span>`:"").join(""),
+        (x.z||[]).map((v,i)=>v?`<span class="tag" style="color:${DMG[i][1]}">${DMG[i][0]}저항 ${+v}</span>`:"").join(""),
+        fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}">◆ ${esc(f)}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
+      ].filter(Boolean).map(r=>`<div class="trow">${r}</div>`).join("")}</div>
       <div style="text-align:right"><div class="wval">${fmt(x.v)}</div><button class="small" data-e="${esc(x.id)}">수정</button> <button class="small" data-x="${esc(x.id)}">삭제</button></div></div>`}).join(""):`<div class="empty">아래에서 무기를 추가하세요<br><button class="small" id="demo" type="button" style="margin-top:10px">예시 무기 31개로 체험하기</button></div>`;
 }
 $("list").onclick=e=>{
-  if(e.target.id==="demo"){st={w:SAMPLE.map(x=>({...x})),m:[1,1,1,2,1,1],sample:true};save();drawList();drawMats();run();return}
+  if(e.target.id==="demo"){st={w:SAMPLE.map(x=>({...x})),m:[1,1,1,2,1,1],sample:true};save();drawList();drawFus();drawSyn();drawMats();run();return}
   const id=e.target.dataset.e||e.target.dataset.x;if(!id)return;
   const x=st.w.find(w=>w.id===id);if(!x)return;
-  if(e.target.dataset.x){st.w=st.w.filter(w=>w.id!==id);save();drawList();return}
-  form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],edit:id};$("fName").value=x.n;$("fVal").value=x.v;$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);$("formBox").open=true;drawForm();$("fName").focus();
+  if(e.target.dataset.x){st.w=st.w.filter(w=>w.id!==id);save();drawList();drawFus();drawSyn();return}
+  form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],f:[...(x.fu||[])],edit:id};$("fName").value=x.n;$("fVal").value=x.v;$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);setV(x.dv||(x.d||[]).map(f=>f?"?":""));$("formBox").open=true;drawForm();$("fName").focus();
 };
 
 /* ---------- materials ---------- */
-function drawMats(){$("mats").innerHTML=MATS.map(([n,s],i)=>`<div><label for="m${i}">${n}</label><br><input id="m${i}" type="number" min="0" value="${st.m[i]||0}"><div class="note">${s.join(", ")}</div></div>`).join("")}
-$("mats").oninput=e=>{const i=+e.target.id.slice(1);st.m[i]=Math.max(0,+e.target.value||0);save()};
+function drawMats(){$("mats").innerHTML=MATS.map(([n,s],i)=>`<div><label for="m${i}" class="mh">${matIcon(i)}${n}</label><input id="m${i}" type="number" min="0" value="${st.m[i]||0}"><div class="chips" style="margin-top:6px">${s.map(k=>`<span class="tag">${skIcon(k,20)}${k}</span>`).join("")}</div></div>`).join("")}
+$("mats").oninput=e=>{const i=+e.target.id.slice(1);st.m[i]=Math.max(0,+e.target.value||0);save();drawSyn()};
 
 /* ---------- simulation ---------- */
 const U=()=>0.7+Math.random()*0.5;
 function prep(x,f){
   const z=(x.z||[0,0,0,0]).concat(x.a||[0,0,0,0]).map(v=>10*(+v||0));
   const R=Math.max(0,x.v-3000*(x.g.length+x.s.length)-z.reduce((a,b)=>a+b,0));const d=x.d||[0,0,0,0];const nd=d.filter(Boolean).length;
-  const dmg=d.map(b=>b&&nd?f*R/nd:0);
+  const wv=d.map((b,i)=>b?pv(x.dv&&x.dv[i]):0);const okw=d.every((b,i)=>!b||(wv[i]>0));const sw=wv.reduce((p,q)=>p+(q||0),0);
+  const dmg=d.map((b,i)=>b&&nd?(okw&&sw>0?f*R*wv[i]/sw:f*R/nd):0);
   return {base:nd?R*(1-f):R,dmg,z,g:x.g,s:x.s};
 }
 function keep(a,b){const o=[];for(const x of a.concat(b))if(Math.random()<.5&&!o.includes(x))o.push(x);return o.slice(0,8)}
@@ -349,19 +481,47 @@ function drawRes(out,target,ok){
   $("resNote").textContent=`전설 무기 ${ok.length}개, 조합 ${out.length}개를 계산했어요. 지금 최고 무기 가치는 ${fmt(best)}입니다.`;
   $("res").innerHTML=top.map((r,i)=>`<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
     <div><div class="combo">${esc(r.a.n)}<span class="plus">+</span>${esc(r.b.n)}</div>
-      <div class="mat">${r.mi>=0?`재료: ${MATS[r.mi][0]}`:"재료 없음"}</div>
+      <div class="mat">${r.mi>=0?`<span class="mh">${matIcon(r.mi,20)}재료: ${MATS[r.mi][0]}</span>`:"재료 없음"}</div>
       <div class="bar"><i style="width:${(r.p/mx*100).toFixed(1)}%"></i></div>
       <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span></div></div>
-    <div class="right"><div class="big">${(r.p*100).toFixed(1)}%</div><div class="sub">목표 도달</div></div></div>`).join("");
+    <div class="right"><div class="big">${(r.p*100).toFixed(1)}%</div><div class="sub">목표 도달</div><button class="small" data-sa="${esc(r.a.id)}" data-sb="${esc(r.b.id)}" data-sm="${r.mi}" style="margin-top:6px">이 조합으로</button></div></div>`).join("");
 }
 $("run").onclick=run;
+$("res").onclick=e=>{const b=e.target.dataset;if(!b.sa)return;drawSyn();$("sA").value=b.sa;$("sB").value=b.sb;$("sM").value=b.sm;$("syn").scrollIntoView({block:"start"})};
 
 /* ---------- share ---------- */
-$("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,z,a,r})=>({n,v,g,s,d,z,a,r})),m:st.m});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
+$("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,dv,z,a,fu,r})=>({n,v,g,s,d,dv,z,a,fu,r})),m:st.m,fo:st.fo||[],h:st.h||[]});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("io").value);$("ioMsg").textContent="복사했어요."}catch(e){$("io").select();$("ioMsg").textContent="자동 복사가 막혔어요. 글을 길게 눌러 복사하세요."}};
-$("imp").onclick=()=>{try{const o=JSON.parse($("io").value);if(!Array.isArray(o.w))throw 0;st={w:o.w.filter(x=>x&&x.n&&+x.v).map(x=>({id:Math.random().toString(36).slice(2),n:String(x.n),v:+x.v,g:(x.g||[]).map(String).slice(0,8),s:(x.s||[]).map(String).slice(0,8),d:(x.d||[0,0,0,0]).map(v=>v?1:0),z:(x.z||[0,0,0,0]).map(v=>Math.max(0,+v||0)),a:(x.a||[0,0,0,0]).map(v=>Math.max(0,+v||0)),r:!!x.r})),m:Array.isArray(o.m)?o.m.map(v=>+v||0):st.m,sample:false};save();drawList();drawMats();$("ioMsg").textContent=`${st.w.length}개를 불러왔어요.`;run()}catch(e){$("ioMsg").textContent="글 형식이 맞지 않아요. '내 목록 글로 만들기'로 만든 글을 붙여 넣어 주세요."}};
-$("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sample:false};save();drawList();drawMats();$("res").innerHTML="";$("resNote").textContent="";$("clear").textContent="모두 지우기";delete $("clear").dataset.ok}else{$("clear").dataset.ok=1;$("clear").textContent="한 번 더 누르면 지워져요"}};
+$("imp").onclick=()=>{try{const o=JSON.parse($("io").value);if(!Array.isArray(o.w))throw 0;st={w:o.w.filter(x=>x&&x.n&&+x.v).map(x=>({id:Math.random().toString(36).slice(2),n:String(x.n),v:+x.v,g:(x.g||[]).map(String).slice(0,8),s:(x.s||[]).map(String).slice(0,8),d:(x.d||[0,0,0,0]).map(v=>v?1:0),dv:Array.isArray(x.dv)?x.dv.map(v=>String(v||'').slice(0,12)):undefined,z:(x.z||[0,0,0,0]).map(v=>Math.max(0,+v||0)),a:(x.a||[0,0,0,0]).map(v=>Math.max(0,+v||0)),fu:(x.fu||[]).map(String).filter(f=>FUS[f]),r:!!x.r})),m:Array.isArray(o.m)?o.m.map(v=>+v||0):st.m,fo:Array.isArray(o.fo)?o.fo.filter(f=>FUG[f]):[],h:Array.isArray(o.h)?o.h.slice(-200):[],sample:false};save();drawList();drawFus();drawSyn();drawMats();$("ioMsg").textContent=`${st.w.length}개를 불러왔어요.`;run()}catch(e){$("ioMsg").textContent="글 형식이 맞지 않아요. '내 목록 글로 만들기'로 만든 글을 붙여 넣어 주세요."}};
+$("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sample:false};save();drawList();drawFus();drawSyn();drawMats();$("res").innerHTML="";$("resNote").textContent="";$("clear").textContent="모두 지우기";delete $("clear").dataset.ok}else{$("clear").dataset.ok=1;$("clear").textContent="한 번 더 누르면 지워져요"}};
 
+let icTarget="";
+function drawIcons(){
+  const q=$("icQ").value.trim().replace(/\s/g,"");
+  const items=[...GEMS.map(([n])=>["g:"+n,n+" 보석",gemIcon(n,28)]),...Object.values(SKILLS).flat().map(n=>["s:"+n,n,skIcon(n,28)]),...MATS.map(([n],i)=>["m:"+n,n,matIcon(i,28)])].filter(x=>!q||x[1].replace(/\s/g,"").includes(q));
+  $("icList").innerHTML=items.map(([k,n,ic])=>`<div>${ic}<span>${esc(n)}</span><button class="small" data-k="${esc(k)}">사진</button>${CI[k]?`<button class="small" data-r="${esc(k)}">원래대로</button>`:""}</div>`).join("")||`<span class="note">맞는 항목이 없어요</span>`;
+}
+function drawFus(){
+  const on=st.fo||[];
+  $("fuCnt").textContent=on.length?`${on.length}개 켬`:"";
+  $("fuList").innerHTML=Object.keys(FUS).map(f=>{const o=on.includes(f);return `<button type="button" class="chip${o?" on":""}" data-fu="${f}" title="${FUG[f].join(", ")}" style="${o?`background:${FUS[f]}`:`border-color:${FUS[f]}66;color:${FUS[f]}`}">${f}</button>`}).join("");
+  const hits=on.map(f=>[f,st.w.filter(x=>FUG[f].every(g=>x.g.includes(g))).map(x=>x.n)]).filter(r=>r[1].length);
+  $("fuHit").innerHTML=on.length?(hits.length?hits.map(([f,ns])=>`<div><b style="color:${FUS[f]}">◆ ${f}</b> (${FUG[f].join("·")} 보석): ${ns.map(esc).join(", ")}</div>`).join(""):"켠 융합속성의 조건을 채운 무기가 아직 없어요."):"";
+}
+$("fuList").onclick=e=>{const f=e.target.dataset.fu;if(!f)return;st.fo=st.fo||[];const i=st.fo.indexOf(f);if(i>=0)st.fo.splice(i,1);else st.fo.push(f);save();drawFus();drawList()};
+function redrawAll(){drawForm();drawList();drawMats();drawIcons();if($("res").querySelector(".card"))run()}
+$("icQ").oninput=drawIcons;
+$("icBox").addEventListener("toggle",()=>{if($("icBox").open)drawIcons()});
+$("icList").onclick=e=>{const k=e.target.dataset.k,r=e.target.dataset.r;
+  if(r){delete CI[r];try{localStorage.setItem(IKEY,JSON.stringify(CI))}catch(x){}redrawAll();return}
+  if(k){icTarget=k;$("icFile").value="";$("icFile").click()}};
+$("icFile").onchange=()=>{const f=$("icFile").files[0];if(!f||!icTarget)return;
+  const im=new Image();const u=URL.createObjectURL(f);
+  im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,64,64);URL.revokeObjectURL(u);
+    CI[icTarget]=c.toDataURL("image/png");try{localStorage.setItem(IKEY,JSON.stringify(CI));mark("✓ 아이콘 사진을 저장했어요")}catch(x){mark("⚠ 저장 공간이 부족해서 아이콘을 저장하지 못했어요",true)}redrawAll()};
+  im.onerror=()=>{URL.revokeObjectURL(u);mark("⚠ 이 파일은 사진으로 읽을 수 없어요",true)};im.src=u};
+$("saveBtn").onclick=()=>save();
+["target","frac","sims"].forEach(id=>$(id).addEventListener("change",save));
 $("gForm").onsubmit=e=>{e.preventDefault();enter($("gNick").value)};
 $("gRecent").onclick=e=>{const n=e.target.dataset.n;if(n)enter(n)};
 $("swap").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);showGate()};
