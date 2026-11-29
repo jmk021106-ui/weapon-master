@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>무기마스터 합성 추천기</title>
+<script data-goatcounter="https://mandu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -112,6 +113,7 @@ img.ic{border-radius:5px;object-fit:cover}
       <button class="go" type="submit">입장</button>
     </form>
     <div id="gRecent" style="margin-top:14px"></div>
+    <p class="note" style="margin-top:14px;font-size:12px">입장 시 닉네임과 접속 기록이 관리자에게 남습니다.</p>
   </div>
 </section>
 <div id="app" hidden>
@@ -295,8 +297,10 @@ const hm=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}
 const mark=(t,bad)=>{const s=$("saved");s.textContent=t;s.classList.toggle("bad",!!bad)};
 const save=()=>{if(!nick)return;st.cfg={t:+$("target").value||50000,n:+$("sims").value||2000,ta:$("tA").value.trim(),th:$("tH").value.trim()};try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
 const recent=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||"[]")}catch(e){return[]}};
+function gcLog(n){let t=0;const f=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"입장/"+n,title:"입장: "+n,event:true})}catch(e){}}else if(t++<20)setTimeout(f,500)};f()}
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
+  gcLog(n);
   nick=n;st={w:[],m:[0,0,0,0,0,0],sample:false};
   try{const s=JSON.parse(localStorage.getItem(KEY+n)||"null");if(s&&Array.isArray(s.w))st=s}catch(e){}
   try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
