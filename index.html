@@ -56,7 +56,7 @@ h2{font-size:22px;margin-bottom:12px}
 @media(min-width:701px){.ov{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:88svh}}
 .shh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--panel);padding:4px 0 10px;z-index:1;font-size:18px}
 body.lock{overflow:hidden}
-.icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.icg>div{padding:4px;border-radius:8px;border:1px solid #555;background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px}.icg>div.on{border-color:#f5b82e}.icg img,.icg .ph{width:56px;height:56px;border-radius:8px;object-fit:cover}.icg span{font-size:11px;line-height:1.2;text-align:center;color:var(--mute)}.icg>div.on span{color:#f5d77a}
+.icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.icg>div{padding:4px;border-radius:8px;border:1px solid #555;background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px}.icg>div.on{border-color:#f5b82e}.icg img,.icg .ph{width:56px;height:56px;border-radius:8px;object-fit:cover}.icg span{font-size:11px;line-height:1.2;text-align:center;color:var(--mute)}.icg>div.on span{color:#f5d77a}.icg>div[data-sel]{cursor:pointer;position:relative}.icg>div.sel{outline:3px solid #ff6b6b;outline-offset:1px;background:#3a1630}.icg>div.sel::after{content:"✓";position:absolute;top:2px;right:5px;color:#ff6b6b;font-weight:700}button.del:not(:disabled){border-color:#ff6b6b;color:#ff8a8a}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 label{font-size:14px;color:var(--mute)}
@@ -214,7 +214,8 @@ img.ic{border-radius:5px;object-fit:cover}
       <p class="note">도감 캡처를 올리면 칸마다 이름을 읽어 내 무기 그림을 찾아 줘요. 아직 없는 무기 그림은 보관해 뒀다가 나중에 등록하면 바로 들어가요. 확인 후 <b>저장</b>을 눌러야 반영돼요.<br><b>기본값 지정</b>: 지금 그림 상태를 기억 · <b>되돌리기</b>: 기억한 상태로(없으면 마지막 저장 전으로) · <b>초기화</b>: 무기 그림과 보관 그림을 모두 지워 처음 상태로</p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="dgPick">도감 사진 올리기</button><button type="button" class="go" id="dgSave" disabled>저장</button><button type="button" id="dgCancel" disabled>취소</button></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="small" id="dgDef">기본값 지정</button><button type="button" class="small" id="dgUndo">되돌리기</button><button type="button" class="small" id="dgReset">초기화</button></div>
       <input id="dgFile" type="file" accept="image/*" multiple hidden>
-      <p class="note" id="dgMsg"></p><p class="note" id="dgSaved"></p>
+      <p class="note" id="dgMsg"></p>
+      <p class="sec" style="margin-top:14px">저장된 도감 그림 <span class="note" id="dgCnt"></span></p><p class="note" style="margin:0">그림을 눌러 고른 뒤 삭제를 누르면 그 그림은 완전히 지워져요.</p><div class="row seltb" style="gap:6px;margin:6px 0 8px"><button type="button" class="small" data-selall="dg">전체 선택</button><button type="button" class="small" data-selnone="dg">선택 해제</button><button type="button" class="small del" id="dgDel" disabled>선택 삭제</button></div><div class="icg" id="dgNow"></div>
       <div id="dgWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요. 노란 테두리는 내 무기, 회색은 보관해 둘 도감 그림이에요.</p><div id="dgGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px"></div></div>
       </div>
       <div class="icp" id="icp-gem" hidden>
@@ -223,7 +224,7 @@ img.ic{border-radius:5px;object-fit:cover}
       <input id="gemFile" type="file" accept="image/*" multiple hidden>
       <p class="note" id="gemMsg"></p>
       <div id="gemWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요.</p><div class="icg" id="gemGrid"></div></div>
-      <p class="sec" style="margin-top:14px">지금 보석 아이콘</p><div class="icg" id="gemNow"></div>
+      <p class="sec" style="margin-top:14px">지금 보석 아이콘</p><p class="note" style="margin:0">아이콘을 눌러 고른 뒤 삭제를 누르면 처음 아이콘으로 돌아가요.</p><div class="row seltb" style="gap:6px;margin:6px 0 8px"><button type="button" class="small" data-selall="gem">전체 선택</button><button type="button" class="small" data-selnone="gem">선택 해제</button><button type="button" class="small del" id="gemDel" disabled>선택 삭제</button></div><div class="icg" id="gemNow"></div>
       </div>
       <div class="icp" id="icp-sk" hidden>
       <p class="note">게임의 스킬 화면(강화 &gt; 스킬)을 캡처해서 올리면 칸마다 이름을 읽어 스킬 아이콘을 바꿔 줘요. 화면을 내려 가며 찍은 여러 장을 같이 골라도 돼요. 확인 후 <b>저장</b>을 눌러야 반영돼요.</p>
@@ -231,16 +232,26 @@ img.ic{border-radius:5px;object-fit:cover}
       <input id="skFile" type="file" accept="image/*" multiple hidden>
       <p class="note" id="skMsg"></p>
       <div id="skWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요.</p><div class="icg" id="skGrid"></div></div>
-      <p class="sec" style="margin-top:14px">지금 스킬 아이콘</p><div class="icg" id="skNow"></div>
+      <p class="sec" style="margin-top:14px">지금 스킬 아이콘</p><p class="note" style="margin:0">아이콘을 눌러 고른 뒤 삭제를 누르면 처음 아이콘으로 돌아가요.</p><div class="row seltb" style="gap:6px;margin:6px 0 8px"><button type="button" class="small" data-selall="sk">전체 선택</button><button type="button" class="small" data-selnone="sk">선택 해제</button><button type="button" class="small del" id="skDel" disabled>선택 삭제</button></div><div class="icg" id="skNow"></div>
       </div>
       <div class="icp" id="icp-mat" hidden>
-      <p class="note">합성 재료 아이콘을 원하는 그림으로 바꿀 수 있어요. 넣은 사진은 이 기기 브라우저에만 저장돼요.</p>
-      <div class="icl" id="icList"></div>
+      <p class="note">게임의 합성 재료 선택 화면(재료를 가운데에 놓고 "선택" 버튼이 보이는 화면)을 캡처해 올리면, 가운데 재료의 이름을 읽어 아이콘을 바꿔요. 재료마다 한 장씩, 여러 장을 같이 골라도 돼요. 확인 후 <b>저장</b>을 눌러야 반영돼요. 아래에서 고른 뒤 삭제를 누르면 처음 아이콘으로 돌아가요.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-ip="mat">합성 재료 화면 사진 올리기</button><button type="button" class="go" id="matSave" disabled>저장</button><button type="button" id="matCancel" disabled>취소</button><button type="button" class="small" id="matReset">원래대로</button></div>
+      <input id="matFile" type="file" accept="image/*" multiple hidden>
+      <p class="note" id="matMsg"></p>
+      <div id="matWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요.</p><div class="icg" id="matGrid"></div></div>
+      <p class="sec" style="margin-top:14px">지금 합성 재료 아이콘</p>
+      <div class="row seltb" style="gap:6px;margin:6px 0 8px"><button type="button" class="small" data-selall="mat">전체 선택</button><button type="button" class="small" data-selnone="mat">선택 해제</button><button type="button" class="small del" id="matDel" disabled>선택 삭제</button></div><div class="icg" id="icList"></div>
       <input id="icFile" type="file" accept="image/*" hidden>
       </div>
       <div class="icp" id="icp-fu" hidden>
-      <p class="note">융합속성마다 원하는 그림을 넣을 수 있어요. 게임의 융합속성 아이콘을 잘라서 넣으면 돼요. 넣은 사진은 이 기기 브라우저에만 저장돼요.</p>
-      <div class="icl" id="fuIcList"></div>
+      <p class="note">게임의 특성 › 융합 속성 목록 화면을 캡처해 올리면 이름을 읽어 아이콘을 바꿔요. 페이지(1/4~4/4)마다 찍은 여러 장을 같이 골라도 돼요. 확인 후 <b>저장</b>을 눌러야 반영돼요. 아래에서 고른 뒤 삭제를 누르면 빈 아이콘으로 돌아가요.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-ip="fu">융합속성 화면 사진 올리기</button><button type="button" class="go" id="fuSave" disabled>저장</button><button type="button" id="fuCancel" disabled>취소</button><button type="button" class="small" id="fuReset">원래대로</button></div>
+      <input id="fuFile" type="file" accept="image/*" multiple hidden>
+      <p class="note" id="fuMsg"></p>
+      <div id="fuWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요.</p><div class="icg" id="fuGrid"></div></div>
+      <p class="sec" style="margin-top:14px">지금 융합속성 아이콘</p>
+      <div class="row seltb" style="gap:6px;margin:6px 0 8px"><button type="button" class="small" data-selall="fu">전체 선택</button><button type="button" class="small" data-selnone="fu">선택 해제</button><button type="button" class="small del" id="fuDel" disabled>선택 삭제</button></div><div class="icg" id="fuIcList"></div>
       </div>
       </details>
       <details><summary><i>🔗</i>목록 공유·불러오기</summary>
@@ -432,6 +443,9 @@ function drawPick(){
   $("fSkillPick").innerHTML=all.map(x=>{const on=form.s.includes(x);return `<button type="button" class="chip${on?" on":""}" data-p="${x}" style="${on?`background:${skCol[x]}`:`border-color:${skCol[x]}55`}">${skIcon(x,26)}${x}</button>`}).join("")||`<span class="note">맞는 스킬이 없어요</span>`;
 }
 /* ---------- icons (drawn here, simple shapes by type) ---------- */
+const NKEY="wm-forge-nopic";let NOPIC=new Set();try{NOPIC=new Set(JSON.parse(localStorage.getItem(NKEY)||"[]"))}catch(e){}
+const saveNOPIC=()=>{try{localStorage.setItem(NKEY,JSON.stringify([...NOPIC]))}catch(e){}};
+const SEL={dg:new Set(),gem:new Set(),sk:new Set(),mat:new Set(),fu:new Set()};
 const DKEY="wm-forge-dogam";let DGS={};try{DGS=JSON.parse(localStorage.getItem(DKEY)||"{}")||{}}catch(e){DGS={}}
 const IKEY="wm-forge-icons";let CI={};try{CI=JSON.parse(localStorage.getItem(IKEY)||"{}")||{}}catch(e){}
 const cimg=(k,sz)=>CI[k]&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(CI[k])?`<img class="ic" src="${CI[k]}" width="${sz}" height="${sz}" alt="">`:"";
@@ -544,7 +558,7 @@ function drawList(){if(typeof fillPics==="function")fillPics();if(typeof drawFix
   $("list").innerHTML=w.length?w.map(x=>{
     const leg=x.v>=30000;
     const fs=fusOf(x);
-    return `<div class="w"><div class="wl">${wIcon(x.n,40)||'<span class="noimg"></span>'}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${fs.length?` · <span style="color:${FUS[fs[0]]}">◆ ${esc(fs.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
+    return `<div class="w"><div class="wl">${wIcon(x.n,40)||'<span class="noimg"></span>'}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${(x.fu||[]).length?` · <span style="color:${FUS[x.fu[0]]||"#fff"}">융합 ${esc(x.fu.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
       <div class="wval">${fmt(x.v)}</div><div class="det">
       ${[
         (x.atk||x.hp||x.sp)?`${x.atk?`<span class="tag">공격 ${esc(x.atk)}</span>`:""}${x.hp?`<span class="tag">HP ${esc(x.hp)}</span>`:""}${x.sp?`<span class="tag">공속 ${esc(String(x.sp))}</span>`:""}`:"",
@@ -553,7 +567,7 @@ function drawList(){if(typeof fillPics==="function")fillPics();if(typeof drawFix
         (x.a||[]).map((v,i)=>v?`<span class="tag">${ADD[i]} ${+v}</span>`:"").join(""),
         (x.d||[]).map((f,i)=>f?`<span class="tag d" style="color:${DMG[i][1]}">${DMG[i][0]} ${esc(x.dv&&x.dv[i]&&x.dv[i]!=="?"?x.dv[i]:"")}</span>`:"").join(""),
         (x.z||[]).map((v,i)=>v?`<span class="tag" style="color:${DMG[i][1]}">${DMG[i][0]}저항 ${+v}</span>`:"").join(""),
-        (x.fu||[]).map(f=>`<span class="tag" style="color:${FUS[f]||"#fff"}">${fuIcon(f,18)}융합 ${esc(f)}</span>`).join("")+fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}" title="${fmt(fusEval(x,f).val)} / 기준 ${fmt(FUC[f][0])}">◆ ${esc(f)}${fusEval(x,f).est?" (추정)":""}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
+        (x.fu||[]).map(f=>`<span class="tag" style="color:${FUS[f]||"#fff"}">${fuIcon(f,18)}융합 ${esc(f)}</span>`).join("")+fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}" title="${fmt(fusEval(x,f).val)} / 기준 ${fmt(FUC[f][0])}">조건 충족: ${esc(f)}${fusEval(x,f).est?" (추정)":""}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
       ].filter(Boolean).map(r=>`<div class="trow">${r}</div>`).join("")}<div class="row" style="margin-top:8px;gap:6px"><button class="small" data-e="${esc(x.id)}">수정</button><button class="small" data-x="${esc(x.id)}">삭제</button></div></div></div>`}).join(""):q?`<div class="empty">"${esc(q)}" 무기가 없어요</div>`:`<div class="empty">"＋ 무기 추가" 버튼으로 무기를 넣어 주세요<br><button class="small" id="demo" type="button" style="margin-top:10px">예시 무기 31개로 체험하기</button></div>`;
 }
 $("list").onclick=e=>{
@@ -676,11 +690,11 @@ let icTarget="";
 const wKey=n=>"w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim();
 const wIcon=(n,s)=>CI[wKey(n)]?`<img src="${CI[wKey(n)]}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
 const fuIcon=(f,sz=20)=>CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
-function drawFuIcons(){if(!$("fuIcList"))return;$("fuIcList").innerHTML=Object.keys(FUS).map(f=>`<div>${CI["f:"+f]?fuIcon(f,28):`<i style="display:inline-block;flex:none;width:28px;height:28px;border-radius:6px;background:${FUS[f]}33;border:1px solid ${FUS[f]}"></i>`}<span style="color:${FUS[f]}">${esc(f)}</span><button class="small" data-k="f:${esc(f)}">사진</button>${CI["f:"+f]?`<button class="small" data-r="f:${esc(f)}">원래대로</button>`:""}</div>`).join("")}
+function drawFuIcons(){if(!$("fuIcList"))return;$("fuIcList").innerHTML=Object.keys(FUS).map(f=>`<div data-sel="fu|f:${esc(f)}" class="${CI["f:"+f]?"on ":""}${SEL.fu.has("f:"+f)?"sel":""}">${CI["f:"+f]?fuIcon(f,56):`<i class="ph" style="display:block;background:${FUS[f]}22;border:1px dashed ${FUS[f]}"></i>`}<span style="color:${FUS[f]}">${esc(f)}</span></div>`).join("");selTb("fu")}
 function drawIcons(){drawFuIcons();
   const q="";
   const items=[...MATS.map(([n],i)=>["m:"+n,n,matIcon(i,28)])].filter(x=>!q||x[1].replace(/\s/g,"").includes(q));
-  $("icList").innerHTML=items.map(([k,n,ic])=>`<div>${ic}<span>${esc(n)}</span><button class="small" data-k="${esc(k)}">사진</button>${CI[k]?`<button class="small" data-r="${esc(k)}">원래대로</button>`:""}</div>`).join("")||`<span class="note">맞는 항목이 없어요</span>`;
+  $("icList").innerHTML=items.map(([k,n,ic])=>`<div data-sel="mat|${esc(k)}" class="${CI[k]?"on ":""}${SEL.mat.has(k)?"sel":""}">${matIcon(MATS.findIndex(m=>m[0]===n),56)}<span>${esc(n)}</span></div>`).join("");selTb("mat");
 }
 function drawFus(){
   const on=st.fo||[];
@@ -691,14 +705,14 @@ function drawFus(){
   $("fuHit").innerHTML=on.length?(hits.length?hits.map(([f,ns])=>`<div><b style="color:${FUS[f]}">◆ ${f}</b> (${FUC[f][1]} ${FUG[f].join("·")} > ${fmt(FUC[f][0])}): ${ns.map(esc).join(", ")}</div>`).join(""):"켠 융합속성의 조건을 채운 무기가 아직 없어요.")+(unk.length?`<div style="margin-top:6px">조건 종류를 모르는 융합속성: ${unk.join(", ")}</div>`:""):"";
 }
 $("fuList").onclick=e=>{const f=e.target.dataset.fu;if(!f)return;st.fo=st.fo||[];const i=st.fo.indexOf(f);if(i>=0)st.fo.splice(i,1);else st.fo.push(f);save();drawFus();drawList()};
-function redrawAll(){drawForm();drawList();drawMats();drawIcons();if($("res").querySelector(".card"))run()}
+function redrawAll(){drawForm();drawList();drawMats();drawIcons();drawFus();if($("res").querySelector(".card"))run()}
 
 $("icBox").addEventListener("toggle",()=>{if($("icBox").open){drawIcons();drawDgW();drawDgCnt();drawIcNow("gem");drawIcNow("sk")}});
 $("fixBox").addEventListener("toggle",()=>{if($("fixBox").open)drawFix()});
 $("icTabs").onclick=e=>{const t=e.target.dataset.p;if(!t)return;[...$("icTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.p===t));["dg","gem","sk","mat","fu"].forEach(k=>$("icp-"+k).hidden=k!==t);if(t==="gem"||t==="sk")drawIcNow(t)};
-const ICV={gem:()=>GEMS.map(([n])=>[n,"g:"+n,n.replace(/\s/g,"")+"보석"]),sk:()=>Object.values(SKILLS).flat().map(n=>[n,"s:"+n,n])};
-const ICP={gem:[],sk:[]};
-function drawIcNow(t){$(t+"Now").innerHTML=ICV[t]().map(([n,k])=>`<div class="${CI[k]?"on":""}">${t==="gem"?gemIcon(n,56):skIcon(n,56)}<span>${esc(n)}</span></div>`).join("")}
+const ICV={mat:()=>MATS.map(([n])=>[n,"m:"+n,n]),fu:()=>Object.keys(FUS).map(f=>[f,"f:"+f,f]),gem:()=>GEMS.map(([n])=>[n,"g:"+n,n.replace(/\s/g,"")+"보석"]),sk:()=>Object.values(SKILLS).flat().map(n=>[n,"s:"+n,n])};
+const ICP={gem:[],sk:[],mat:[],fu:[]};
+function drawIcNow(t){$(t+"Now").innerHTML=ICV[t]().map(([n,k])=>`<div data-sel="${t}|${esc(k)}" class="${CI[k]?"on ":""}${SEL[t].has(k)?"sel":""}">${t==="gem"?gemIcon(n,56):skIcon(n,56)}<span>${esc(n)}</span></div>`).join("");selTb(t)}
 function drawIcP(t){const P=ICP[t];$(t+"Wrap").style.display=P.length?"block":"none";$(t+"Save").disabled=$(t+"Cancel").disabled=!P.length;$(t+"Save").textContent=P.length?`저장 (${P.filter(x=>x.k).length}개)`:"저장";
   P.sort((a,b)=>(!a.k)-(!b.k)||(a.n||"").localeCompare(b.n||"","ko"));
   $(t+"Grid").innerHTML=P.map(x=>`<div class="${x.k?"on":""}"><img src="${x.img}"><span>${x.k?esc(x.n):"못 읽음"+(x.txt?": "+esc(x.txt):"")}</span></div>`).join("")}
@@ -719,7 +733,32 @@ function cellIcon(im,b){const s=b.w,cx=b.x+b.w/2,cy=b.y-b.w*.86,c=document.creat
 function cellLabel(im,b){const x=b.x-b.w*.3,y=b.y-b.w*.34,w=b.w*1.6,h=b.w*.31,S=2,c=document.createElement("canvas");c.width=Math.round(w*S);c.height=Math.round(h*S);
   const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;
   for(let i=0;i<d.length;i+=4){const v=Math.min(d[i],d[i+1],d[i+2])>150?0:255;d[i]=d[i+1]=d[i+2]=v}g.putImageData(id,0,0);return c}
-async function icRead(t){const fs=[...$(t+"File").files];if(!fs.length)return;const voc=ICV[t]();let found=0,hit=0;
+function binCanvas(im,x,y,w,h,th){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])>th?0:255;d[i]=d[i+1]=d[i+2]=v}g.putImageData(id,0,0);return c}
+function findBtn(im){const sc=Math.min(1,540/im.width),W=Math.round(im.width*sc),H=Math.round(im.height*sc),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
+  const m=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];if(b>190&&r>60&&r<130&&gg>70&&gg<140)m[i]=1}
+  const lab=new Int32Array(W*H),q=new Int32Array(W*H);let id=0,best=null;
+  for(let p=0;p<W*H;p++){if(!m[p]||lab[p])continue;id++;let qh=0,qt=0,x0=W,y0=H,x1=0,y1=0;q[qt++]=p;lab[p]=id;
+    while(qh<qt){const v=q[qh++],x=v%W,y=(v-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(const n of [v-1,v+1,v-W,v+W]){if(n<0||n>=W*H||lab[n]||!m[n])continue;if((n===v-1&&x===0)||(n===v+1&&x===W-1))continue;lab[n]=id;q[qt++]=n}}
+    const w=x1-x0+1,h=y1-y0+1;if(w>W*.12&&w<W*.25&&h>W*.04&&h<W*.1&&(!best||w*h>best.w*best.h))best={x:x0/sc,y:y0/sc,w:w/sc,h:h/sc}}
+  return best}
+function ocrWords(r){let ws=r.data.words||[];if(!ws.length)(r.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(w=>ws.push(w)))));return ws.filter(w=>w.bbox&&String(w.text||"").trim())}
+function icMatch(t,tx){const voc=ICV[t]();let best=null,bs=0;for(const v of voc){const s=simName(tx,v[2]);if(s>bs){bs=s;best=v}}return [best,bs]}
+async function icRead2(t){const fs=[...$(t+"File").files];if(!fs.length)return;let found=0,hit=0;
+  try{$(t+"Msg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCR();
+    for(let f=0;f<fs.length;f++){$(t+"Msg").textContent=`사진 ${f+1}/${fs.length} 읽는 중…`;const im=await loadImg(fs[f]),W=im.width,P=ICP[t];
+      if(t==="mat"){const b=findBtn(im);if(!b)continue;found++;let txt="";try{txt=(await ocr.recognize(binCanvas(im,0,b.y-W*.62,W,W*.30,170))).data.text}catch(e){}
+        let best=null,bs=0;for(const line of txt.split(/\n/)){const [v,s]=icMatch(t,line.replace(/\s+/g," ").trim());if(s>bs){bs=s;best=v}}
+        const s=b.w*1.15,cx=b.x+b.w/2,cy=b.y-b.w*1.06,c=document.createElement("canvas");c.width=c.height=96;c.getContext("2d").drawImage(im,cx-s/2,cy-s/2,s,s,0,0,96,96);const img=c.toDataURL("image/jpeg",.85);
+        if(bs>=.5){const e=P.findIndex(x=>x.k===best[1]),ent={img,k:best[1],n:best[0],txt:best[0]};if(e>=0)P[e]=ent;else P.push(ent);hit++}else P.push({img,k:null,n:"",txt:""})}
+      else{let r=null;try{try{await ocr.setParameters({tessedit_pageseg_mode:"11"})}catch(e){}r=await ocr.recognize(binCanvas(im,0,0,W,im.height,170),{},{text:true,blocks:true})}finally{try{await ocr.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}}
+        const ws=ocrWords(r).map(w=>({t:w.text.trim(),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1})).sort((a,b)=>a.y0-b.y0||a.x0-b.x0);
+        const ph=[];for(const w of ws){const cy=(w.y0+w.y1)/2,l=ph.find(p=>Math.abs(p.cy-cy)<(w.y1-w.y0)*.6&&w.x0-p.x1<W*.035&&w.x0>=p.x0);if(l){l.t+=w.t;l.x1=Math.max(l.x1,w.x1);l.y0=Math.min(l.y0,w.y0);l.y1=Math.max(l.y1,w.y1)}else ph.push({t:w.t,x0:w.x0,x1:w.x1,y0:w.y0,y1:w.y1,cy})}
+        for(const p of ph){const tx=p.t.replace(/[^가-힣]/g,"");if(tx.length<2)continue;const [v,s]=icMatch(t,tx);if(s<.6||Math.abs(tx.length-dgClean(v[2]).length)>2)continue;found++;
+          const cx=(p.x0+p.x1)/2-W*.136,cy=(p.y0+p.y1)/2,sz=W*.075,c=document.createElement("canvas");c.width=c.height=96;c.getContext("2d").drawImage(im,cx-sz/2,cy-sz/2,sz,sz,0,0,96,96);const img=c.toDataURL("image/jpeg",.85);
+          const e=P.findIndex(x=>x.k===v[1]),ent={img,k:v[1],n:v[0],txt:v[0]};if(e>=0)P[e]=ent;else P.push(ent);hit++}}}
+    drawIcP(t);$(t+"Msg").textContent=found?`${t==="mat"?"사진":"칸"} ${found}개를 읽었어요. 아이콘 ${hit}개를 찾았어요. 확인하고 저장을 눌러 주세요.`:(t==="mat"?"재료 선택 화면을 찾지 못했어요. 가운데 재료와 \"선택\" 버튼이 보이게 캡처해 주세요.":"융합속성 이름을 찾지 못했어요. 융합 속성 목록이 보이게 캡처해 주세요.");
+  }catch(e){$(t+"Msg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}}
+async function icRead(t){if(t==="mat"||t==="fu")return icRead2(t);const fs=[...$(t+"File").files];if(!fs.length)return;const voc=ICV[t]();let found=0,hit=0;
   try{$(t+"Msg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCR();
     for(let f=0;f<fs.length;f++){$(t+"Msg").textContent=`사진 ${f+1}/${fs.length} 읽는 중…`;const im=await loadImg(fs[f]),cs=findCells(im);found+=cs.length;if(!cs.length)continue;
       let txts=null;try{txts=await ocrStack(ocr,im,cs.map(b=>({b})),x=>cellLabel(im,x.b))}catch(e){}
@@ -728,13 +767,13 @@ async function icRead(t){const fs=[...$(t+"File").files];if(!fs.length)return;co
         const img=cellIcon(im,b),P=ICP[t];if(bs>=.5){const e=P.findIndex(x=>x.k===best[1]);const ent={img,k:best[1],n:best[0],txt:tx};if(e>=0)P[e]=ent;else P.push(ent);hit++}else P.push({img,k:null,n:"",txt:dgClean(tx)})})}
     drawIcP(t);$(t+"Msg").textContent=found?`칸 ${found}개를 읽었어요. 아이콘 ${hit}개를 찾았어요. 확인하고 저장을 눌러 주세요.`:"칸을 찾지 못했어요. 강화 화면의 아이콘 목록이 나오게 캡처해 주세요.";
   }catch(e){$(t+"Msg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}}
-["gem","sk"].forEach(t=>{
+["gem","sk","mat","fu"].forEach(t=>{
   $(t+"File").onchange=()=>icRead(t);
   $(t+"Save").onclick=()=>{const P=ICP[t].filter(x=>x.k);if(!P.length)return;const bk={};P.forEach(x=>{bk[x.k]=CI[x.k];CI[x.k]=x.img});if(!saveCI()){P.forEach(x=>{if(bk[x.k])CI[x.k]=bk[x.k];else delete CI[x.k]});$(t+"Msg").textContent="저장 공간이 부족해서 저장하지 못했어요.";return}
-    ICP[t]=[];drawIcP(t);drawIcNow(t);refreshAll();if(typeof drawForm==="function")drawForm();$(t+"Msg").textContent=`아이콘 ${P.length}개를 저장했어요.`};
+    ICP[t]=[];drawIcP(t);selDraw[t]();refreshAll();if(t==="fu")drawFus();if(typeof drawForm==="function")drawForm();$(t+"Msg").textContent=`아이콘 ${P.length}개를 저장했어요.`};
   $(t+"Cancel").onclick=()=>{ICP[t]=[];drawIcP(t);$(t+"Msg").textContent="올린 사진을 저장하지 않고 닫았어요."};
   $(t+"Reset").onclick=()=>{const b=$(t+"Reset");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="한 번 더 누르면 원래대로";setTimeout(()=>{delete b.dataset.ok;b.textContent="원래대로"},4000);return}
-    delete b.dataset.ok;b.textContent="원래대로";const pre=t==="gem"?"g:":"s:";for(const k of Object.keys(CI))if(k.startsWith(pre))delete CI[k];saveCI();drawIcNow(t);refreshAll();if(typeof drawForm==="function")drawForm();$(t+"Msg").textContent="기본 아이콘으로 되돌렸어요."}});
+    delete b.dataset.ok;b.textContent="원래대로";const pre={gem:"g:",sk:"s:",mat:"m:",fu:"f:"}[t];for(const k of Object.keys(CI))if(k.startsWith(pre))delete CI[k];saveCI();selDraw[t]();refreshAll();if(t==="fu")drawFus();if(typeof drawForm==="function")drawForm();$(t+"Msg").textContent=t==="fu"?"빈 아이콘으로 되돌렸어요.":"기본 아이콘으로 되돌렸어요."}});
 document.addEventListener("click",e=>{const t=e.target.dataset&&e.target.dataset.ip;if(t){$(t+"File").value="";$(t+"File").click()}});
 let DGT=[],OCRW=null,WF=false;
 function drawDgW(){}
@@ -772,9 +811,14 @@ const dgClean=s=>String(s||"").replace(/[^가-힣A-Za-z0-9]/g,"");
 function saveDGS(){try{localStorage.setItem(DKEY,JSON.stringify(DGS));return true}catch(e){return false}}
 function keepDG(name,img){const c=dgClean(name);if(c.length<2)return;for(const k of Object.keys(DGS))if(k!==c&&simName(k,c)>=.85)delete DGS[k];DGS[c]=img}
 function dgFind(n){let best=null,bs=0;const c=dgClean(n);if(DGS[c])return DGS[c];for(const k in DGS){const v=simName(k,c);if(v>bs){bs=v;best=k}}return bs>=.6?DGS[best]:null}
-function fillPics(){let k=0;for(const x of st.w){const key=wKey(x.n);if(CI[key])continue;const im=dgFind(key.slice(2));if(im){CI[key]=im;k++}}if(k)saveCI();return k}
-function drawDgCnt(){const ks=Object.keys(DGS).sort((a,b)=>a.localeCompare(b,"ko")),n=ks.length;const own=new Map(st.w.map(x=>[dgClean(wKey(x.n).slice(2)),wKey(x.n).slice(2)]));const dn=k=>own.get(k)||k.replace(/의(?=[가-힣])/g,"의 ");
-  $("dgSaved").innerHTML=n?`<details style="margin-top:6px"><summary class="note" style="min-height:36px">보관한 도감 그림 ${n}개 보기 (가나다순)</summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:6px 0 10px">${ks.map(k=>`<div style="padding:4px;border-radius:8px;border:1px solid ${own.has(k)?"#f5b82e":"#555"};background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px"><img src="${DGS[k]}" style="width:60px;height:60px;border-radius:6px"><span style="font-size:11px;line-height:1.2;color:${own.has(k)?"#f5d77a":"#999"};text-align:center">${esc(dn(k))}</span></div>`).join("")}</div><button type="button" class="small" id="dgClr">보관 그림 지우기</button></details>`:""}
+function fillPics(){let k=0;for(const x of st.w){const key=wKey(x.n);if(CI[key]||NOPIC.has(dgClean(key.slice(2))))continue;const im=dgFind(key.slice(2));if(im){CI[key]=im;k++}}if(k)saveCI();return k}
+function dgItems(){const own=new Map(st.w.map(x=>[dgClean(wKey(x.n).slice(2)),wKey(x.n).slice(2)]));const m=new Map();
+  for(const k of Object.keys(DGS))m.set(k,{k,n:own.get(k)||k.replace(/의(?=[가-힣])/g,"의 "),img:DGS[k],own:own.has(k)});
+  for(const [c,n] of own){if(!m.has(c)&&CI["w:"+n])m.set(c,{k:c,n,img:CI["w:"+n],own:true})}
+  return [...m.values()].sort((a,b)=>a.n.localeCompare(b.n,"ko"))}
+function drawDgCnt(){const L=dgItems();for(const k of [...SEL.dg])if(!L.some(x=>x.k===k))SEL.dg.delete(k);$("dgCnt").textContent=L.length?`${L.length}개 · 가나다순`:"없음";
+  $("dgNow").innerHTML=L.map(x=>`<div data-sel="dg|${esc(x.k)}" class="${x.own?"on ":""}${SEL.dg.has(x.k)?"sel":""}"><img src="${x.img}"><span>${esc(x.n)}</span></div>`).join("");selTb("dg")}
+
 async function ocrStack(ocr,im,ts,mk){
   const cs=ts.map(t=>mk?mk(t):cropLabel(im,t)),LW=Math.max(...cs.map(c=>c.width)),LH=Math.max(...cs.map(c=>c.height)),G=60;
   const cv=document.createElement("canvas");cv.width=LW+40;cv.height=cs.length*(LH+G);const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
@@ -802,7 +846,7 @@ const PKEY="wm-forge-picdef";let PUNDO=null;
 const picSnap=()=>({w:Object.fromEntries(Object.entries(CI).filter(([k])=>k.startsWith("w:"))),d:{...DGS}});
 function picRestore(s){for(const k of Object.keys(CI))if(k.startsWith("w:"))delete CI[k];Object.assign(CI,s.w||{});DGS={...(s.d||{})};saveCI();saveDGS();drawDgCnt();refreshAll()}
 $("dgSave").onclick=()=>{if(!DGT.length)return;PUNDO=picSnap();let a=0,k=0;
-  for(const t of DGT){if(t.n){CI["w:"+t.n]=t.img;keepDG(t.n,t.img);a++}else if(dgClean(t.txt).length>1){keepDG(t.txt,t.img);k++}}
+  for(const t of DGT){if(t.n){CI["w:"+t.n]=t.img;keepDG(t.n,t.img);NOPIC.delete(dgClean(t.n));a++}else if(dgClean(t.txt).length>1){keepDG(t.txt,t.img);NOPIC.delete(dgClean(t.txt));k++}}saveNOPIC();
   if(!saveCI()||!saveDGS()){picRestore(PUNDO);$("dgMsg").textContent="저장 공간이 부족해서 저장하지 못했어요.";return}
   DGT=[];drawDg();drawDgCnt();refreshAll();$("dgMsg").textContent=`저장했어요. 내 무기 ${a}개에 그림을 넣고 ${k}개는 보관했어요.`};
 $("dgCancel").onclick=()=>{DGT=[];drawDg();$("dgMsg").textContent="올린 사진을 저장하지 않고 닫았어요."};
@@ -812,9 +856,19 @@ $("dgUndo").onclick=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(PKEY)|
   if(PUNDO){picRestore(PUNDO);PUNDO=null;$("dgMsg").textContent="마지막 저장 전으로 되돌렸어요.";return}
   $("dgMsg").textContent="되돌릴 기본값이 없어요. 먼저 기본값 지정을 눌러 두세요."};
 $("dgReset").onclick=()=>{const b=$("dgReset");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="한 번 더 누르면 초기화";setTimeout(()=>{delete b.dataset.ok;b.textContent="초기화"},4000);return}
-  delete b.dataset.ok;b.textContent="초기화";PUNDO=picSnap();DGT=[];drawDg();picRestore({w:{},d:{}});$("dgMsg").textContent="무기 그림과 보관 그림을 모두 지워 처음 상태로 돌렸어요. 기본값을 지정해 뒀다면 되돌리기로 돌아갈 수 있어요."};
+  delete b.dataset.ok;b.textContent="초기화";PUNDO=picSnap();DGT=[];drawDg();NOPIC.clear();saveNOPIC();picRestore({w:{},d:{}});$("dgMsg").textContent="무기 그림과 보관 그림을 모두 지워 처음 상태로 돌렸어요. 기본값을 지정해 뒀다면 되돌리기로 돌아갈 수 있어요."};
 document.addEventListener("click",e=>{if(e.target.id==="dgClr"){if(e.target.dataset.ok){DGS={};saveDGS();drawDgCnt();$("dgMsg").textContent="보관한 도감 그림을 지웠어요. 이미 넣은 무기 그림은 그대로예요."}else{e.target.dataset.ok=1;e.target.textContent="한 번 더 누르면 지워요"}}});
-$("fuIcList").onclick=e=>$("icList").onclick(e);
+function selTb(t){const n=SEL[t].size,d=$(t+"Del");if(d){d.disabled=!n;d.textContent=n?`선택 삭제 (${n})`:"선택 삭제"}const pc=$(t+"Pic");if(pc)pc.disabled=n!==1}
+const selDraw={dg:()=>drawDgCnt(),gem:()=>drawIcNow("gem"),sk:()=>drawIcNow("sk"),mat:()=>drawIcons(),fu:()=>drawFuIcons()};
+const selAll={dg:()=>dgItems().map(x=>x.k),gem:()=>ICV.gem().map(v=>v[1]),sk:()=>ICV.sk().map(v=>v[1]),mat:()=>MATS.map(([n])=>"m:"+n),fu:()=>Object.keys(FUS).map(f=>"f:"+f)};
+document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("[data-sel]");if(s){const [t,k]=s.dataset.sel.split("|");SEL[t].has(k)?SEL[t].delete(k):SEL[t].add(k);selDraw[t]();return}
+  const a=e.target.dataset||{};if(a.selall){selAll[a.selall]().forEach(k=>SEL[a.selall].add(k));selDraw[a.selall]()}else if(a.selnone){SEL[a.selnone].clear();selDraw[a.selnone]()}});
+function delSel(t){const ks=[...SEL[t]];if(!ks.length)return;
+  if(t==="dg"){for(const k of ks){for(const d of Object.keys(DGS))if(d===k||simName(d,k)>=.85)delete DGS[d];for(const x of st.w){const n=wKey(x.n).slice(2);if(dgClean(n)===k)delete CI["w:"+n]}NOPIC.add(k)}saveDGS();saveNOPIC();saveCI()}
+  let real=ks.length;if(t!=="dg"){real=ks.filter(k=>CI[k]).length;for(const k of ks)delete CI[k];saveCI()}
+  SEL[t].clear();selDraw[t]();refreshAll();if(typeof drawForm==="function")drawForm();if(t==="fu")drawFus();
+  const m={dg:"dgMsg",gem:"gemMsg",sk:"skMsg",mat:"matMsg",fu:"fuMsg"}[t];const msg=t==="dg"?`도감 그림 ${ks.length}개를 지웠어요.`:t==="fu"?`${real}개를 빈 아이콘으로 되돌렸어요.`:`${real}개를 처음 아이콘으로 되돌렸어요.`;if(m)$(m).textContent=msg;else mark("✓ "+msg)}
+["dg","gem","sk","mat","fu"].forEach(t=>{$(t+"Del").onclick=()=>delSel(t)});
 $("icList").onclick=e=>{const k=e.target.dataset.k,r=e.target.dataset.r;
   if(r){delete CI[r];try{localStorage.setItem(IKEY,JSON.stringify(CI))}catch(x){}redrawAll();return}
   if(k){icTarget=k;$("icFile").value="";$("icFile").click()}};
