@@ -184,6 +184,11 @@ img.ic{border-radius:5px;object-fit:cover}
         <input id="sims" type="number" value="2000" step="500" min="200">
       </div>
       <p class="note" id="trMsg" style="margin:6px 0 0;color:var(--acc,#f5b82e)"></p>
+      <details style="margin-top:10px"><summary class="note" style="cursor:pointer">무기 수치 바로잡기 (공격력·HP가 이상하게 바뀌었을 때)</summary>
+        <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 모든 무기의 공격력·속성 피해·HP를 같은 비율로 바로잡아요.</p>
+        <div class="setgrid"><label for="fixW">무기</label><select id="fixW"></select><label for="fixA">지금 공격력</label><input id="fixA" type="text" placeholder="예: 40.1P" autocomplete="off"><label for="fixH">지금 HP</label><input id="fixH" type="text" placeholder="예: 103.6P" autocomplete="off"></div>
+        <button type="button" id="fixGo" class="ghost" style="margin-top:8px">바로잡기</button>
+      </details>
       <p class="sec" style="margin-top:16px">보석 레벨 <span class="note">강화 &gt; 보석의 레벨을 넣어 주세요</span></p>
       <div class="setgrid gemlv" id="gemLv"></div>
       <p class="note">확률은 게임 공식 수치가 아니라 위 규칙으로 돌린 추정치입니다. 같은 무기·설정이면 항상 같은 결과가 나오도록 고정해 두었어요.</p>
@@ -462,7 +467,7 @@ function applySyn(saved){
 }
 
 /* ---------- list ---------- */
-function drawList(){
+function drawList(){if(typeof drawFix==="function"&&document.getElementById("fixW"))drawFix();
   const w=[...st.w].sort((a,b)=>b.v-a.v);
   $("cnt").textContent=`${w.length}개${st.sample?" · 예시 데이터":""}`;
   $("list").innerHTML=w.length?w.map(x=>{
@@ -608,8 +613,10 @@ $("icFile").onchange=()=>{const f=$("icFile").files[0];if(!f||!icTarget)return;
 $("saveBtn").onclick=()=>save();
 let PREV={ta:0,th:0};
 const fmtS=v=>{if(!(v>0))return "";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(+(v/10**k[1]).toFixed(2))+k[0]:String(Math.round(v))};
+const hasU=s=>/^[\d.]+\s*[KMBTPEZY]$/i.test(String(s||"").trim());
 function rescale(){
-  const ta=pv($("tA").value),th=pv($("tH").value);const ra=PREV.ta>0&&ta>0?ta/PREV.ta:1,rh=PREV.th>0&&th>0?th/PREV.th:1;
+  const ta=pv($("tA").value),th=pv($("tH").value);let ra=PREV.ta>0&&ta>0&&hasU($("tA").value)?ta/PREV.ta:1,rh=PREV.th>0&&th>0&&hasU($("tH").value)?th/PREV.th:1;
+  if(ra<0.05||ra>20||rh<0.05||rh>20){$("trMsg").textContent="특성 값 변화가 너무 커서 무기 수치는 바꾸지 않았어요. 단위를 확인해 주세요.";if(hasU($("tA").value))PREV.ta=ta;if(hasU($("tH").value))PREV.th=th;return}
   if(Math.abs(ra-1)>1e-9||Math.abs(rh-1)>1e-9){let n=0;
     st.w.forEach(x=>{let ch=false;
       if(ra!==1){const a=pv(x.atk);if(a>0){x.atk=fmtS(a*ra);ch=true}if(Array.isArray(x.dv))x.dv=x.dv.map(t=>{const v=pv(t);if(v>0){ch=true;return fmtS(v*ra)}return t})}
@@ -617,9 +624,19 @@ function rescale(){
       if(ch)n++});
     $("trMsg").textContent=n?`특성 변화에 맞춰 무기 ${n}개의 공격력·속성 피해·HP를 같은 비율로 바꿨어요.`:"";
     drawList()}
-  if(ta>0)PREV.ta=ta;if(th>0)PREV.th=th;
+  if(ta>0&&hasU($("tA").value))PREV.ta=ta;if(th>0&&hasU($("tH").value))PREV.th=th;
 }
-$("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);
+function fixScale(){
+  const x=st.w.find(w=>w.id===$("fixW").value);if(!x){$("trMsg").textContent="무기를 골라 주세요.";return}
+  const na=pv($("fixA").value),nh=pv($("fixH").value),oa=pv(x.atk),oh=pv(x.hp);
+  if(!(hasU($("fixA").value)&&hasU($("fixH").value))){$("trMsg").textContent="공격력·HP를 단위까지 넣어 주세요.";return}
+  if(!(oa>0&&oh>0)){$("trMsg").textContent="고른 무기에 공격력·HP가 저장돼 있지 않아요.";return}
+  const ra=na/oa,rh=nh/oh;let n=0;
+  st.w.forEach(w=>{let ch=false;const a=pv(w.atk);if(a>0){w.atk=fmtS(a*ra);ch=true}if(Array.isArray(w.dv))w.dv=w.dv.map(t=>{const v=pv(t);if(v>0){ch=true;return fmtS(v*ra)}return t});const p=pv(w.hp);if(p>0){w.hp=fmtS(p*rh);ch=true}if(ch)n++});
+  $("trMsg").textContent=`무기 ${n}개의 공격력·속성 피해·HP를 바로잡았어요.`;$("fixA").value="";$("fixH").value="";save();drawList();
+}
+function drawFix(){$("fixW").innerHTML=`<option value="">무기 선택…</option>`+st.w.filter(w=>pv(w.atk)>0&&pv(w.hp)>0).map(w=>`<option value="${w.id}">${esc(w.n)}</option>`).join("")}
+$("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
 function chkUnit(el){const v=el.value.trim();const bad=v!==""&&/^[\d.,]+$/.test(v)&&+v.replace(/,/g,"")!==0;el.classList.toggle("nounit",bad);el.title=bad?"단위를 넣어주세요 (예: 11.2P)":"";
   let m=el.parentElement.querySelector(".unitmsg");if(bad&&!m){m=document.createElement("div");m.className="unitmsg";m.textContent="단위를 넣어주세요 (예: 11.2P)";el.insertAdjacentElement("afterend",m)}else if(!bad&&m)m.remove()}
