@@ -34,14 +34,14 @@ h2{font-size:22px;margin-bottom:12px}
 @media(max-width:700px){.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;max-width:none;border-top:1px solid var(--line);border-bottom:0;background:#16122a;padding:0 0 env(safe-area-inset-bottom)}.tabs button{border-bottom:0;border-top:3px solid transparent}.tabs button.on{border-top-color:var(--gold)}body{padding-bottom:70px}}
 .wrap{max-width:820px;margin:0 auto;padding:14px max(4vw,14px) 90px}
 .pane h2{font-size:20px;margin:6px 0 6px}
-.sorts{display:flex;gap:6px;margin:4px 0 12px}.sorts .chip{min-height:34px;padding:0 14px;font-size:14px}.sorts .chip.on{background:var(--gold);color:#2a1a00;font-weight:700}
+.sorts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.sorts .chip{white-space:nowrap}.sorts .chip{min-height:34px;padding:0 14px;font-size:14px}.sorts .chip.on{background:var(--gold);color:#2a1a00;font-weight:700}
 .card{cursor:pointer}.card .more{display:none}.card.open .more{display:block}.card .one{font-size:12px;color:var(--mute);margin-top:2px}.card.open .one{display:none}
 .card .go2{margin-top:10px;width:100%}
 .w{cursor:pointer;align-items:center}.w .det{display:none;grid-column:1/-1}.w.open .det{display:block}.w.open{background:var(--panel2);margin:0 -10px;padding:10px;border-radius:10px}
 .w .wsub{font-size:12px;color:var(--mute);margin-top:2px}.w .wl{display:flex;align-items:center;gap:10px}
 .w .wl img.ic{width:40px;height:40px;border-radius:9px}.w .noimg{width:40px;height:40px;border-radius:9px;background:var(--panel2);flex:none}
-.fab{position:fixed;right:max(4vw,16px);bottom:24px;z-index:6;border-radius:999px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-@media(max-width:700px){.fab{bottom:84px}}
+.whead{display:flex;justify-content:space-between;align-items:center;gap:10px}.fab{border-radius:999px!important}
+@media(max-width:700px){.fab{position:fixed;right:16px;bottom:84px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.45)}}
 .gp{font-size:13px;color:var(--mute);font-weight:700;margin:16px 2px 6px}
 .trait{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trait label{display:block;font-size:12px;margin-bottom:3px}.trait input{width:100%}
 .acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -56,6 +56,7 @@ h2{font-size:22px;margin-bottom:12px}
 @media(min-width:701px){.ov{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:88svh}}
 .shh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--panel);padding:4px 0 10px;z-index:1;font-size:18px}
 body.lock{overflow:hidden}
+.icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.icg>div{padding:4px;border-radius:8px;border:1px solid #555;background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px}.icg>div.on{border-color:#f5b82e}.icg img,.icg .ph{width:56px;height:56px;border-radius:8px;object-fit:cover}.icg span{font-size:11px;line-height:1.2;text-align:center;color:var(--mute)}.icg>div.on span{color:#f5d77a}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 label{font-size:14px;color:var(--mute)}
@@ -63,6 +64,7 @@ input[type=text],input[type=number],select,textarea{font:16px "Noto Sans KR",san
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 button{font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
 button.go{background:linear-gradient(180deg,#ffd45c,#f2a91f);color:#2a1a00;border:0;font-size:17px;padding:0 22px}
 button.small{min-height:34px;padding:0 10px;font-size:13px}
 .res{display:grid;gap:10px}
@@ -118,7 +120,7 @@ input.nounit{border-color:var(--bad)!important;box-shadow:0 0 0 2px rgba(255,107
 .ic{flex:none;vertical-align:middle}
 .chip,.tag,.mh{display:inline-flex;align-items:center;gap:5px}
 .mh{font-weight:700;color:var(--ink)}
-.icl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px;max-height:320px;overflow:auto}
+.icl{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;margin-top:8px;max-height:320px;overflow:auto}
 .icl div{display:flex;align-items:center;gap:6px;background:#16122a;border-radius:10px;padding:6px 8px;font-size:13px}
 .icl span{flex:1}
 img.ic{border-radius:5px;object-fit:cover}
@@ -177,16 +179,16 @@ img.ic{border-radius:5px;object-fit:cover}
   </section>
 
   <section class="pane" id="p-w" hidden>
-    <h2>내 무기 <span class="note" id="cnt"></span></h2>
+    <div class="whead"><h2>내 무기 <span class="note" id="cnt"></span></h2><button class="go fab" id="addW" type="button">＋ 무기 추가</button></div>
+    <div class="row" id="wFilt" style="gap:6px;margin-bottom:8px"></div>
     <input id="wQ" type="text" placeholder="무기 이름 검색" autocomplete="off" style="width:100%;margin-bottom:10px">
     <div class="list" id="list"></div>
-    <button class="go fab" id="addW" type="button">＋ 무기 추가</button>
   </section>
 
   <section class="pane" id="p-h" hidden>
     <h2>합성 기록 <span class="note" id="hCnt"></span></h2>
     <p class="note">추천 카드에서 "이 조합으로 합성"을 누르거나, 아래 버튼으로 직접 기록할 수 있어요. 기록하면 내 무기 목록이 합성 후 상태로 바뀌어요.</p>
-    <button class="go" id="synOpen" type="button" style="margin:4px 0 14px">합성 직접 기록하기</button>
+    <div class="row" style="margin:4px 0 14px;gap:8px"><button class="go" id="synOpen" type="button">합성 직접 기록하기</button><button type="button" id="synUndo" hidden>마지막 합성 취소</button></div><p class="note" id="synUndoMsg"></p>
     <div id="hList" class="note"></div>
   </section>
 
@@ -206,17 +208,40 @@ img.ic{border-radius:5px;object-fit:cover}
     </div>
     <p class="gp">꾸미기 · 데이터</p>
     <div class="acc">
-      <details id="icBox"><summary><i>🖼</i>무기 그림 넣기<small>도감 사진 올리면 자동</small></summary>
-      <p class="note">도감 화면 캡처를 올리면 칸마다 무기 이름을 읽어서, 내 무기와 이름이 같은 그림을 자동으로 넣어요. 여러 장을 한 번에 골라도 돼요. 처음 한 번은 글자 읽는 도구를 받느라 조금 걸려요.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="dgPick">도감 사진 올리기</button></div>
+      <details id="icBox"><summary><i>🖼</i>아이콘 변경<small>도감 · 보석 · 스킬 · 재료 · 융합</small></summary>
+      <div class="sorts" id="icTabs" style="margin-top:4px"><button type="button" class="chip on" data-p="dg">도감</button><button type="button" class="chip" data-p="gem">보석</button><button type="button" class="chip" data-p="sk">스킬</button><button type="button" class="chip" data-p="mat">합성재료</button><button type="button" class="chip" data-p="fu">융합속성</button></div>
+      <div class="icp" id="icp-dg">
+      <p class="note">도감 캡처를 올리면 칸마다 이름을 읽어 내 무기 그림을 찾아 줘요. 아직 없는 무기 그림은 보관해 뒀다가 나중에 등록하면 바로 들어가요. 확인 후 <b>저장</b>을 눌러야 반영돼요.<br><b>기본값 지정</b>: 지금 그림 상태를 기억 · <b>되돌리기</b>: 기억한 상태로(없으면 마지막 저장 전으로) · <b>초기화</b>: 무기 그림과 보관 그림을 모두 지워 처음 상태로</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="dgPick">도감 사진 올리기</button><button type="button" class="go" id="dgSave" disabled>저장</button><button type="button" id="dgCancel" disabled>취소</button></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="small" id="dgDef">기본값 지정</button><button type="button" class="small" id="dgUndo">되돌리기</button><button type="button" class="small" id="dgReset">초기화</button></div>
       <input id="dgFile" type="file" accept="image/*" multiple hidden>
-      <p class="note" id="dgMsg"></p>
-      <div id="dgWrap" style="display:none;margin-top:6px"><p class="note">잘못 들어갔거나 빠진 무기는 아래에서 무기를 고르고 그림을 누르면 바뀌어요.</p><select id="dgW" style="width:auto;min-width:160px;margin-bottom:8px"></select><div id="dgGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px"></div></div>
-      <p class="sec" style="margin-top:18px">보석·스킬 아이콘 직접 바꾸기</p>
-      <p class="note">원하는 그림으로 아이콘을 바꿀 수 있어요. 넣은 사진은 이 기기 브라우저에만 저장되고, 공유 글에도 들어가지 않아요.</p>
-      <input id="icQ" type="text" placeholder="이름 검색 (예: 천둥, 화염 저항, 낫)" style="width:100%" autocomplete="off">
+      <p class="note" id="dgMsg"></p><p class="note" id="dgSaved"></p>
+      <div id="dgWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요. 노란 테두리는 내 무기, 회색은 보관해 둘 도감 그림이에요.</p><div id="dgGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px"></div></div>
+      </div>
+      <div class="icp" id="icp-gem" hidden>
+      <p class="note">게임의 보석 화면(강화 &gt; 보석)을 캡처해서 올리면 칸마다 이름을 읽어 보석 아이콘을 바꿔 줘요. 화면을 내려 가며 찍은 여러 장을 같이 골라도 돼요. 확인 후 <b>저장</b>을 눌러야 반영돼요.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-ip="gem">보석 화면 사진 올리기</button><button type="button" class="go" id="gemSave" disabled>저장</button><button type="button" id="gemCancel" disabled>취소</button><button type="button" class="small" id="gemReset">원래대로</button></div>
+      <input id="gemFile" type="file" accept="image/*" multiple hidden>
+      <p class="note" id="gemMsg"></p>
+      <div id="gemWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요.</p><div class="icg" id="gemGrid"></div></div>
+      <p class="sec" style="margin-top:14px">지금 보석 아이콘</p><div class="icg" id="gemNow"></div>
+      </div>
+      <div class="icp" id="icp-sk" hidden>
+      <p class="note">게임의 스킬 화면(강화 &gt; 스킬)을 캡처해서 올리면 칸마다 이름을 읽어 스킬 아이콘을 바꿔 줘요. 화면을 내려 가며 찍은 여러 장을 같이 골라도 돼요. 확인 후 <b>저장</b>을 눌러야 반영돼요.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="ghost" data-ip="sk">스킬 화면 사진 올리기</button><button type="button" class="go" id="skSave" disabled>저장</button><button type="button" id="skCancel" disabled>취소</button><button type="button" class="small" id="skReset">원래대로</button></div>
+      <input id="skFile" type="file" accept="image/*" multiple hidden>
+      <p class="note" id="skMsg"></p>
+      <div id="skWrap" style="display:none;margin-top:6px"><p class="note">아직 저장되지 않았어요. 확인 후 저장을 누르세요.</p><div class="icg" id="skGrid"></div></div>
+      <p class="sec" style="margin-top:14px">지금 스킬 아이콘</p><div class="icg" id="skNow"></div>
+      </div>
+      <div class="icp" id="icp-mat" hidden>
+      <p class="note">합성 재료 아이콘을 원하는 그림으로 바꿀 수 있어요. 넣은 사진은 이 기기 브라우저에만 저장돼요.</p>
       <div class="icl" id="icList"></div>
       <input id="icFile" type="file" accept="image/*" hidden>
+      </div>
+      <div class="icp" id="icp-fu" hidden>
+      <p class="note">융합속성마다 원하는 그림을 넣을 수 있어요. 게임의 융합속성 아이콘을 잘라서 넣으면 돼요. 넣은 사진은 이 기기 브라우저에만 저장돼요.</p>
+      <div class="icl" id="fuIcList"></div>
+      </div>
       </details>
       <details><summary><i>🔗</i>목록 공유·불러오기</summary>
       <p class="note">아래 글을 복사해서 디스코드에 붙여 넣으면 다른 사람이 그대로 불러올 수 있어요.</p>
@@ -229,10 +254,10 @@ img.ic{border-radius:5px;object-fit:cover}
       </div>
       <p class="note" id="ioMsg"></p>
       </details>
-      <details><summary><i>🛠</i>무기 수치 바로잡기<small>공격력·HP가 이상할 때</small></summary>
+      <details id="fixBox"><summary><i>🛠</i>무기 수치 바로잡기<small>공격력·HP가 이상할 때</small></summary>
         <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 모든 무기의 공격력·속성 피해·HP를 같은 비율로 바로잡아요.</p>
-        <div class="setgrid"><label for="fixW">무기</label><select id="fixW"></select><label for="fixA">지금 공격력</label><input id="fixA" type="text" placeholder="예: 40.1P" autocomplete="off"><label for="fixH">지금 HP</label><input id="fixH" type="text" placeholder="예: 103.6P" autocomplete="off"></div>
-        <button type="button" id="fixGo" class="ghost" style="margin-top:8px">바로잡기</button>
+        <div class="setgrid" style="grid-template-columns:max-content minmax(0,260px)"><label for="fixW">무기</label><select id="fixW" style="width:100%;max-width:260px"></select><label for="fixA">지금 공격력</label><input id="fixA" type="text" placeholder="예: 40.1P" autocomplete="off"><label for="fixH">지금 HP</label><input id="fixH" type="text" placeholder="예: 103.6P" autocomplete="off"></div>
+        <p class="note" id="fixNote" style="color:var(--gold)"></p><button type="button" id="fixGo" class="ghost" style="margin-top:8px">바로잡기</button>
       
       </details>
       <details><summary><i>📖</i>계산 규칙</summary>
@@ -314,7 +339,7 @@ img.ic{border-radius:5px;object-fit:cover}
 {
 const GEMS=[["명중","#5fe0e0"],["치명타","#b98cff"],["회피","#ffb347"],["방어","#6be38a"],["냉기 피해","#5b9dff"],["화염 피해","#ff6b6b"],["번개 피해","#ffd84a"],["암흑 피해","#ff7ad9"],["냉기 저항","#a9d6ff"],["화염 저항","#ffaaaa"],["번개 저항","#ffe9a0"],["암흑 저항","#ffb6ec"]];
 const SKILLS={"공격형":["파부침주","기절","피닉스의 피","반월참","둔화","스킬 봉인","광폭","회오리","출혈","생사의 문","전쟁 강타","회전 베기","천둥의 일격","메테오","난무","돌진","도발","방어 파괴 일격","행운의 일격","처형","언데드 소환"],"능력치·보조":["방어 토템","부활","탐욕","흡혈","속박 토템","회피","반사","치명타","회복","회피 토템","철벽 방어","천신 강림","공격력","방어","치유 토템","명중 토템","치명타 토템","HP 토템","재생","HP","공격력 토템","명중","약화 토템","막기","막기 토템","냉기 수호"],"화염":["화염 지배","화염 노바","화염 토템","화염 폭풍"],"냉기":["냉기 토템","냉기 노바","아이스 실드","냉기 지배"],"번개":["번개 노바","연쇄 번개","번개 토템","번개 지배"],"암흑":["암흑 속박","암흑 노바","암흑 토템","암흑 지배"],"기타":["미확인 스킬"]};
-const FUS={"원소마스터":"#ffc93c","비법 융합":"#ffc93c","신성한 가호":"#ffc93c","원소 합류":"#ffc93c","전쟁군주":"#ffc93c","정복":"#c79bff","허리케인":"#c79bff","혹한의 번개":"#c79bff","도체":"#c79bff","파멸의 벼락":"#c79bff","절연체":"#c79bff","번개 섬광":"#c79bff","번개 포식":"#c79bff","팬텀":"#c79bff","격리":"#c79bff","폭풍의 눈":"#c79bff","금강불괴":"#c79bff","화산":"#c79bff","이클립스":"#c79bff","지옥불":"#c79bff","난기류":"#c79bff","대재앙":"#c79bff","우박":"#c79bff","얼음 화살":"#c79bff","천벌":"#c79bff","소멸의 그림자":"#c79bff","사악한 번개":"#c79bff","리치의 힘":"#c79bff","악몽":"#c79bff","암흑의 장막":"#c79bff","강인함":"#7fb8ff","흐름":"#7fb8ff","날카로운 눈빛":"#7fb8ff","정밀":"#7fb8ff","연옥":"#7fb8ff","화염 갑옷":"#7fb8ff","절대영도":"#7fb8ff","얼음 보호막":"#7fb8ff","뇌신의 화신":"#7fb8ff","과부하":"#7fb8ff","혼돈":"#7fb8ff","환영 보법":"#7fb8ff","화염 숙련":"#7fb8ff","냉기 숙련":"#7fb8ff","번개 숙련":"#7fb8ff","암흑 숙련":"#7fb8ff","암흑의 심장":"#7fb8ff","번개의 심장":"#7fb8ff","냉기의 심장":"#7fb8ff","화염의 심장":"#7fb8ff"};
+const FUS={"원소마스터":"#ffc93c","비법 융합":"#ffc93c","신성한 가호":"#ffc93c","원소 합류":"#ffc93c","전쟁군주":"#ffc93c","정복":"#ffc93c","허리케인":"#c79bff","혹한의 번개":"#c79bff","도체":"#c79bff","파멸의 벼락":"#c79bff","절연체":"#c79bff","번개 섬광":"#c79bff","번개 포식":"#c79bff","팬텀":"#c79bff","격리":"#c79bff","폭풍의 눈":"#c79bff","금강불괴":"#c79bff","화산":"#c79bff","이클립스":"#c79bff","지옥불":"#c79bff","난기류":"#c79bff","대재앙":"#c79bff","우박":"#c79bff","얼음 화살":"#c79bff","천벌":"#c79bff","소멸의 그림자":"#c79bff","사악한 번개":"#c79bff","리치의 힘":"#c79bff","악몽":"#c79bff","암흑의 장막":"#c79bff","강인함":"#7fb8ff","흐름":"#7fb8ff","날카로운 눈빛":"#7fb8ff","정밀":"#7fb8ff","연옥":"#7fb8ff","화염 갑옷":"#7fb8ff","절대영도":"#7fb8ff","얼음 보호막":"#7fb8ff","뇌신의 화신":"#7fb8ff","과부하":"#7fb8ff","혼돈":"#7fb8ff","환영 보법":"#7fb8ff","화염 숙련":"#7fb8ff","냉기 숙련":"#7fb8ff","번개 숙련":"#7fb8ff","암흑 숙련":"#7fb8ff","암흑의 심장":"#7fb8ff","번개의 심장":"#7fb8ff","냉기의 심장":"#7fb8ff","화염의 심장":"#7fb8ff"};
 const FUG={"원소마스터": ["화염 피해", "냉기 피해", "번개 피해", "암흑 피해"], "비법 융합": ["화염 피해", "냉기 피해", "번개 피해", "암흑 피해"], "신성한 가호": ["화염 저항", "냉기 저항", "번개 저항", "암흑 저항"], "원소 합류": ["화염 저항", "냉기 저항", "번개 저항", "암흑 저항"], "정복": ["방어", "회피", "치명타", "명중"], "전쟁군주": ["방어", "회피", "치명타", "명중"], "허리케인": ["방어", "냉기 저항", "번개 피해"], "혹한의 번개": ["방어", "냉기 저항", "번개 피해"], "도체": ["방어", "번개 저항", "암흑 저항"], "파멸의 벼락": ["방어", "번개 저항", "암흑 저항"], "절연체": ["방어", "회피", "번개 저항"], "번개 섬광": ["방어", "회피", "번개 저항"], "번개 포식": ["회피", "번개 저항", "암흑 피해"], "팬텀": ["회피", "번개 저항", "암흑 피해"], "격리": ["회피", "화염 저항", "냉기 저항"], "폭풍의 눈": ["회피", "화염 저항", "냉기 저항"], "금강불괴": ["회피", "치명타", "화염 저항"], "화산": ["회피", "치명타", "화염 저항"], "이클립스": ["치명타", "화염 저항", "냉기 피해"], "지옥불": ["치명타", "화염 저항", "냉기 피해"], "난기류": ["치명타", "화염 피해", "냉기 피해"], "대재앙": ["치명타", "화염 피해", "냉기 피해"], "우박": ["치명타", "명중", "냉기 피해"], "얼음 화살": ["치명타", "명중", "냉기 피해"], "천벌": ["명중", "화염 피해", "암흑 저항"], "소멸의 그림자": ["명중", "화염 피해", "암흑 저항"], "사악한 번개": ["명중", "번개 피해", "암흑 피해"], "리치의 힘": ["명중", "번개 피해", "암흑 피해"], "악몽": ["방어", "명중", "암흑 피해"], "암흑의 장막": ["방어", "명중", "암흑 피해"], "강인함": ["방어"], "흐름": ["회피"], "날카로운 눈빛": ["치명타"], "정밀": ["명중"], "연옥": ["화염 피해"], "화염 갑옷": ["화염 저항"], "절대영도": ["냉기 피해"], "얼음 보호막": ["냉기 저항"], "뇌신의 화신": ["번개 피해"], "과부하": ["번개 저항"], "혼돈": ["암흑 피해"], "환영 보법": ["암흑 저항"], "화염 숙련": ["화염 피해", "화염 저항"], "냉기 숙련": ["냉기 피해", "냉기 저항"], "번개 숙련": ["번개 피해", "번개 저항"], "암흑 숙련": ["암흑 피해", "암흑 저항"], "암흑의 심장": ["암흑 피해", "암흑 저항"], "번개의 심장": ["번개 피해", "번개 저항"], "냉기의 심장": ["냉기 피해", "냉기 저항"], "화염의 심장": ["화염 피해", "화염 저항"]};
 const FUC={"원소마스터": [10000, "속성"], "비법 융합": [10000, "보석"], "신성한 가호": [10000, ""], "원소 합류": [10000, ""], "정복": [10000, "보석"], "전쟁군주": [10000, "속성"], "허리케인": [7500, "속성"], "혹한의 번개": [7500, "보석"], "도체": [7500, ""], "파멸의 벼락": [7500, ""], "절연체": [7500, "속성"], "번개 섬광": [7500, "보석"], "번개 포식": [7500, "속성"], "팬텀": [7500, "보석"], "격리": [7500, "속성"], "폭풍의 눈": [7500, "보석"], "금강불괴": [7500, "속성"], "화산": [7500, "보석"], "이클립스": [7500, "속성"], "지옥불": [7500, "보석"], "난기류": [7500, "속성"], "대재앙": [7500, "속성"], "우박": [7500, "속성"], "얼음 화살": [7500, "보석"], "천벌": [7500, "보석"], "소멸의 그림자": [7500, "속성"], "사악한 번개": [7500, "속성"], "리치의 힘": [7500, "보석"], "악몽": [7500, "속성"], "암흑의 장막": [7500, "보석"], "화염 숙련": [6000, "속성"], "냉기 숙련": [6000, "속성"], "번개 숙련": [6000, "속성"], "암흑 숙련": [6000, "속성"], "암흑의 심장": [6000, "보석"], "번개의 심장": [6000, "보석"], "냉기의 심장": [6000, "보석"], "화염의 심장": [6000, "보석"], "강인함": [6000, "속보"], "흐름": [6000, "속보"], "날카로운 눈빛": [6000, "속보"], "정밀": [6000, "속보"], "연옥": [6000, "속보"], "화염 갑옷": [6000, "속보"], "절대영도": [6000, "속보"], "얼음 보호막": [6000, "속보"], "뇌신의 화신": [6000, "속보"], "과부하": [6000, "속보"], "혼돈": [6000, "속보"], "환영 보법": [6000, "속보"]};
 const ATTR_IX={"명중":["a",0],"회피":["a",1],"치명타":["a",2],"방어":["a",3],"냉기 저항":["z",0],"화염 저항":["z",1],"번개 저항":["z",2],"암흑 저항":["z",3],"냉기 피해":["d",0],"화염 피해":["d",1],"번개 피해":["d",2],"암흑 피해":["d",3]};
@@ -407,6 +432,7 @@ function drawPick(){
   $("fSkillPick").innerHTML=all.map(x=>{const on=form.s.includes(x);return `<button type="button" class="chip${on?" on":""}" data-p="${x}" style="${on?`background:${skCol[x]}`:`border-color:${skCol[x]}55`}">${skIcon(x,26)}${x}</button>`}).join("")||`<span class="note">맞는 스킬이 없어요</span>`;
 }
 /* ---------- icons (drawn here, simple shapes by type) ---------- */
+const DKEY="wm-forge-dogam";let DGS={};try{DGS=JSON.parse(localStorage.getItem(DKEY)||"{}")||{}}catch(e){DGS={}}
 const IKEY="wm-forge-icons";let CI={};try{CI=JSON.parse(localStorage.getItem(IKEY)||"{}")||{}}catch(e){}
 const cimg=(k,sz)=>CI[k]&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(CI[k])?`<img class="ic" src="${CI[k]}" width="${sz}" height="${sz}" alt="">`:"";
 const gemIcon=(n,sz=22)=>cimg("g:"+n,sz)||gemIcon0(n,sz);
@@ -440,7 +466,7 @@ function drawForm(){
   $("fSkills").innerHTML=form.s.length?form.s.map((n,i)=>`<button type="button" class="chip on" data-s="${i}" style="background:${skCol[n]||"#c8ff9f"}">${skIcon(n,26)}${esc(n)} ✕</button>`).join(""):`<span class="note">아래에서 눌러 추가하세요</span>`;
   document.querySelectorAll("#fNums .tog").forEach(b=>{const on=form.d[+b.dataset.d];b.classList.toggle("on",!!on);b.textContent=on?"있음":"없음"});
   $("gN").textContent=`${form.g.length}/8`;$("sN").textContent=`${form.s.length}/8`;
-  $("fFu").innerHTML=form.f.length?form.f.map((n,i)=>`<button type="button" class="chip on" data-fu="${i}" style="color:${FUS[n]||"#fff"}">${esc(n)} ✕</button>`).join(""):`<span class="note">없음</span>`;
+  $("fFu").innerHTML=form.f.length?form.f.map((n,i)=>`<button type="button" class="chip on" data-fu="${i}" style="color:${FUS[n]||"#fff"}">${fuIcon(n,20)}${esc(n)} ✕</button>`).join(""):`<span class="note">없음</span>`;
   $("fFuAdd").innerHTML=`<option value="">융합속성 추가…</option>`+Object.keys(FUS).filter(n=>!form.f.includes(n)).map(n=>`<option>${esc(n)}</option>`).join("");
   drawPick();calc();
 
@@ -463,8 +489,8 @@ $("fSave").onclick=()=>{
   if(!n||!v){$("fMsg").textContent="이름과 무기 가치는 꼭 넣어 주세요.";$(n?"fVal":"fName").focus();return}
   const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:getV().map(x=>x?1:0),dv:getV(),z:getZ(),a:getA(),atk:$("fAtk").value.trim(),hp:$("fHp").value.trim(),sp:+$("fSp").value>0?+$("fSp").value:"",fu:[...form.f],r:$("fRank").checked};
   if(st.sample){st.sample=false}
-  const i=st.w.findIndex(x=>x.id===obj.id);if(i>=0)st.w[i]=obj;else st.w.push(obj);
-  const wasSyn=!!(syn&&syn.keep===obj.id);applySyn(obj);
+  const wasSyn=!!(syn&&syn.keep===obj.id);if(!wasSyn)delete st.u;else st.u={w:JSON.parse(JSON.stringify(st.w)),m:[...st.m],h:JSON.parse(JSON.stringify(st.h||[]))};
+  const i=st.w.findIndex(x=>x.id===obj.id);if(i>=0)st.w[i]=obj;else st.w.push(obj);applySyn(obj);
   save();if(wasSyn)mark(`✓ 합성 반영·저장됨: ${obj.n} ${fmt(obj.v)}`);resetForm();drawList();drawFus();drawSyn();drawMats();if(wasSyn){tab("rec");run()}
   if(wasEdit||wasSyn){closeSh("shForm")}else{$("fMsg").textContent=`✓ ${n} 저장했어요. 다음 무기를 넣거나 닫기를 누르세요.`;$("fName").focus()}
 };
@@ -479,7 +505,7 @@ function drawSyn(){
   $("sA").innerHTML=`<option value="">선택</option>`+opt;$("sB").innerHTML=`<option value="">선택</option>`+opt;
   $("sM").innerHTML=`<option value="-1">재료 없음</option>`+MATS.map(([n],i)=>`<option value="${i}" ${(st.m[i]||0)<1?"disabled":""}>${n} (${st.m[i]||0}개)</option>`).join("");
   if(keepA)$("sA").value=keepA;if(keepB)$("sB").value=keepB;if(keepM)$("sM").value=keepM;
-  const h=st.h||[];$("hCnt").textContent=h.length?`${h.length}회`:"";
+  const h=st.h||[];$("hCnt").textContent=h.length?`${h.length}회`:"";$("synUndo").hidden=!st.u;
   $("hList").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(r.t)} · ${esc(r.a)} + ${esc(r.b)}${r.m?` + ${esc(r.m)}`:""} → <b style="color:var(--gold)">${esc(r.k)} ${fmt(r.v)}</b> (전: ${fmt(r.va)} / ${fmt(r.vb)})</div>`).join(""):"아직 기록이 없어요.";
 }
 $("sGo").onclick=()=>{
@@ -510,13 +536,15 @@ function applySyn(saved){
 }
 
 /* ---------- list ---------- */
-function drawList(){if(typeof drawFix==="function"&&document.getElementById("fixW"))drawFix();
-  const q=($("wQ").value||"").trim(),w=[...st.w].filter(x=>!q||x.n.includes(q)).sort((a,b)=>b.v-a.v);
+function drawList(){if(typeof fillPics==="function")fillPics();if(typeof drawFix==="function"&&document.getElementById("fixW"))drawFix();
+  const miss=x=>x.v>=30000&&(!x.atk||!x.hp),nm=st.w.filter(miss).length;if(WF&&!nm)WF=false;
+  $("wFilt").innerHTML=nm?`<button type="button" class="chip" id="wMiss" style="${WF?"background:var(--gold);color:#2a1a00;font-weight:700":"color:var(--gold)"}">⚠ 공격력·HP 빈 무기 ${nm}개${WF?" · 전체 보기":" · 모아 보기"}</button>`:"";
+  const q=($("wQ").value||"").trim(),w=[...st.w].filter(x=>(!q||x.n.includes(q))&&(!WF||miss(x))).sort((a,b)=>b.v-a.v);
   $("cnt").textContent=`${w.length}개${st.sample?" · 예시 데이터":""}`;
   $("list").innerHTML=w.length?w.map(x=>{
     const leg=x.v>=30000;
     const fs=fusOf(x);
-    return `<div class="w"><div class="wl">${wIcon(x.n,40)||'<span class="noimg"></span>'}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${fs.length?` · <span style="color:${FUS[fs[0]]}">◆ ${esc(fs.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
+    return `<div class="w"><div class="wl">${wIcon(x.n,40)||'<span class="noimg"></span>'}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${fs.length?` · <span style="color:${FUS[fs[0]]}">◆ ${esc(fs.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
       <div class="wval">${fmt(x.v)}</div><div class="det">
       ${[
         (x.atk||x.hp||x.sp)?`${x.atk?`<span class="tag">공격 ${esc(x.atk)}</span>`:""}${x.hp?`<span class="tag">HP ${esc(x.hp)}</span>`:""}${x.sp?`<span class="tag">공속 ${esc(String(x.sp))}</span>`:""}`:"",
@@ -525,14 +553,14 @@ function drawList(){if(typeof drawFix==="function"&&document.getElementById("fix
         (x.a||[]).map((v,i)=>v?`<span class="tag">${ADD[i]} ${+v}</span>`:"").join(""),
         (x.d||[]).map((f,i)=>f?`<span class="tag d" style="color:${DMG[i][1]}">${DMG[i][0]} ${esc(x.dv&&x.dv[i]&&x.dv[i]!=="?"?x.dv[i]:"")}</span>`:"").join(""),
         (x.z||[]).map((v,i)=>v?`<span class="tag" style="color:${DMG[i][1]}">${DMG[i][0]}저항 ${+v}</span>`:"").join(""),
-        (x.fu||[]).map(f=>`<span class="tag" style="color:${FUS[f]||"#fff"}">융합 ${esc(f)}</span>`).join("")+fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}" title="${fmt(fusEval(x,f).val)} / 기준 ${fmt(FUC[f][0])}">◆ ${esc(f)}${fusEval(x,f).est?" (추정)":""}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
+        (x.fu||[]).map(f=>`<span class="tag" style="color:${FUS[f]||"#fff"}">${fuIcon(f,18)}융합 ${esc(f)}</span>`).join("")+fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}" title="${fmt(fusEval(x,f).val)} / 기준 ${fmt(FUC[f][0])}">◆ ${esc(f)}${fusEval(x,f).est?" (추정)":""}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
       ].filter(Boolean).map(r=>`<div class="trow">${r}</div>`).join("")}<div class="row" style="margin-top:8px;gap:6px"><button class="small" data-e="${esc(x.id)}">수정</button><button class="small" data-x="${esc(x.id)}">삭제</button></div></div></div>`}).join(""):q?`<div class="empty">"${esc(q)}" 무기가 없어요</div>`:`<div class="empty">"＋ 무기 추가" 버튼으로 무기를 넣어 주세요<br><button class="small" id="demo" type="button" style="margin-top:10px">예시 무기 31개로 체험하기</button></div>`;
 }
 $("list").onclick=e=>{
   if(e.target.id==="demo"){st={w:SAMPLE.map(x=>({...x})),m:[1,1,1,2,1,1],sample:true};save();drawList();drawFus();drawSyn();drawMats();run();return}
   const id=e.target.dataset.e||e.target.dataset.x;if(!id){const r=e.target.closest(".w");if(r)r.classList.toggle("open");return}
   const x=st.w.find(w=>w.id===id);if(!x)return;
-  if(e.target.dataset.x){st.w=st.w.filter(w=>w.id!==id);save();drawList();drawFus();drawSyn();return}
+  if(e.target.dataset.x){delete st.u;st.w=st.w.filter(w=>w.id!==id);save();drawList();drawFus();drawSyn();return}
   form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],f:[...(x.fu||[])],edit:id};$("fName").value=x.n;$("fVal").value=x.v;$("fAtk").value=x.atk||"";$("fHp").value=x.hp||"";$("fSp").value=x.sp||"";$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);setV(x.dv||(x.d||[]).map(f=>f?"?":""));$("fMsg").textContent="";openSh("shForm");drawForm();$("fName").focus();
 };
 
@@ -631,9 +659,12 @@ function closeSh(id){$(id).hidden=true;if(!document.querySelector(".ov:not([hidd
 document.addEventListener("click",e=>{const c=e.target.dataset&&e.target.dataset.close;if(c)closeSh(c);else if(e.target.classList&&e.target.classList.contains("ov"))closeSh(e.target.id)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".ov:not([hidden])").forEach(o=>closeSh(o.id))});
 $("sorts").onclick=e=>{const s=e.target.dataset.s;if(!s)return;$("resSort").value=s;[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s===s));if(LAST)drawRes(...LAST)};
+$("synUndo").onclick=()=>{const b=$("synUndo");if(!st.u)return;if(!b.dataset.ok){b.dataset.ok=1;const l=(st.h||[]).slice(-1)[0];b.textContent="한 번 더 누르면 취소";$("synUndoMsg").textContent=l?`취소하면 "${l.a} + ${l.b} → ${l.k}" 합성 전 목록으로 돌아가요.`:"";setTimeout(()=>{delete b.dataset.ok;b.textContent="마지막 합성 취소"},5000);return}
+  delete b.dataset.ok;b.textContent="마지막 합성 취소";st.w=st.u.w;st.m=st.u.m;st.h=st.u.h;delete st.u;save();drawList();drawFus();drawSyn();drawMats();run();$("synUndoMsg").textContent="마지막 합성을 취소하고 합성 전 목록으로 되돌렸어요."};
 $("synOpen").onclick=()=>{drawSyn();$("sRes").hidden=true;$("sMsg").textContent="";openSh("shSyn")};
 $("addW").onclick=()=>{if(!(syn&&syn.keep))resetForm();$("fMsg").textContent="";openSh("shForm");$("fName").focus()};
 $("wQ").oninput=()=>drawList();
+$("wFilt").onclick=e=>{if(e.target.id==="wMiss"){WF=!WF;drawList()}};
 
 /* ---------- share ---------- */
 $("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,dv,z,a,atk,hp,sp,fu,r})=>({n,v,g,s,d,dv,z,a,atk,hp,sp,fu,r})),m:st.m,fo:st.fo||[],h:st.h||[]});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
@@ -644,26 +675,69 @@ $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sampl
 let icTarget="";
 const wKey=n=>"w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim();
 const wIcon=(n,s)=>CI[wKey(n)]?`<img src="${CI[wKey(n)]}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
-function drawIcons(){
-  const q=$("icQ").value.trim().replace(/\s/g,"");
-  const wn=[...new Set(st.w.map(x=>wKey(x.n).slice(2)))];
-  const items=[...wn.map(n=>["w:"+n,n,CI["w:"+n]?`<img src="${CI["w:"+n]}" style="width:28px;height:28px;border-radius:6px">`:`<span style="display:inline-block;width:28px;height:28px;border-radius:6px;border:1px dashed var(--mut)"></span>`]),...GEMS.map(([n])=>["g:"+n,n+" 보석",gemIcon(n,28)]),...Object.values(SKILLS).flat().map(n=>["s:"+n,n,skIcon(n,28)]),...MATS.map(([n],i)=>["m:"+n,n,matIcon(i,28)])].filter(x=>!q||x[1].replace(/\s/g,"").includes(q));
+const fuIcon=(f,sz=20)=>CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
+function drawFuIcons(){if(!$("fuIcList"))return;$("fuIcList").innerHTML=Object.keys(FUS).map(f=>`<div>${CI["f:"+f]?fuIcon(f,28):`<i style="display:inline-block;flex:none;width:28px;height:28px;border-radius:6px;background:${FUS[f]}33;border:1px solid ${FUS[f]}"></i>`}<span style="color:${FUS[f]}">${esc(f)}</span><button class="small" data-k="f:${esc(f)}">사진</button>${CI["f:"+f]?`<button class="small" data-r="f:${esc(f)}">원래대로</button>`:""}</div>`).join("")}
+function drawIcons(){drawFuIcons();
+  const q="";
+  const items=[...MATS.map(([n],i)=>["m:"+n,n,matIcon(i,28)])].filter(x=>!q||x[1].replace(/\s/g,"").includes(q));
   $("icList").innerHTML=items.map(([k,n,ic])=>`<div>${ic}<span>${esc(n)}</span><button class="small" data-k="${esc(k)}">사진</button>${CI[k]?`<button class="small" data-r="${esc(k)}">원래대로</button>`:""}</div>`).join("")||`<span class="note">맞는 항목이 없어요</span>`;
 }
 function drawFus(){
   const on=st.fo||[];
   $("fuCnt").textContent=on.length?`${on.length}개 켬`:"";
-  $("fuList").innerHTML=Object.keys(FUS).map(f=>{const o=on.includes(f);return `<button type="button" class="chip${o?" on":""}" data-fu="${f}" title="${(FUC[f]||[])[1]||"조건 미상"} ${FUG[f].join(", ")} > ${fmt((FUC[f]||[0])[0])}" style="${o?`background:${FUS[f]}`:`border-color:${FUS[f]}66;color:${FUS[f]}`}">${f}</button>`}).join("");
+  $("fuList").innerHTML=Object.keys(FUS).map(f=>{const o=on.includes(f);return `<button type="button" class="chip${o?" on":""}" data-fu="${f}" title="${(FUC[f]||[])[1]||"조건 미상"} ${FUG[f].join(", ")} > ${fmt((FUC[f]||[0])[0])}" style="${o?`background:${FUS[f]}`:`border-color:${FUS[f]}66;color:${FUS[f]}`}">${fuIcon(f,22)}${f}</button>`}).join("");
   const hits=on.map(f=>[f,st.w.filter(x=>fusEval(x,f).ok).map(x=>`${x.n} ${fmt(fusEval(x,f).val)}${fusEval(x,f).est?'≈':''}`)]).filter(r=>r[1].length);
   const unk=on.filter(f=>!(FUC[f]||[])[1]);
   $("fuHit").innerHTML=on.length?(hits.length?hits.map(([f,ns])=>`<div><b style="color:${FUS[f]}">◆ ${f}</b> (${FUC[f][1]} ${FUG[f].join("·")} > ${fmt(FUC[f][0])}): ${ns.map(esc).join(", ")}</div>`).join(""):"켠 융합속성의 조건을 채운 무기가 아직 없어요.")+(unk.length?`<div style="margin-top:6px">조건 종류를 모르는 융합속성: ${unk.join(", ")}</div>`:""):"";
 }
 $("fuList").onclick=e=>{const f=e.target.dataset.fu;if(!f)return;st.fo=st.fo||[];const i=st.fo.indexOf(f);if(i>=0)st.fo.splice(i,1);else st.fo.push(f);save();drawFus();drawList()};
 function redrawAll(){drawForm();drawList();drawMats();drawIcons();if($("res").querySelector(".card"))run()}
-$("icQ").oninput=drawIcons;
-$("icBox").addEventListener("toggle",()=>{if($("icBox").open){drawIcons();drawDgW()}});
-let DGT=[],OCRW=null;
-function drawDgW(){const v=$("dgW").value;const wn=[...new Set(st.w.map(x=>wKey(x.n).slice(2)))];$("dgW").innerHTML=`<option value="">무기 선택…</option>`+wn.map(n=>`<option${n===v?" selected":""}>${esc(n)}</option>`).join("")}
+
+$("icBox").addEventListener("toggle",()=>{if($("icBox").open){drawIcons();drawDgW();drawDgCnt();drawIcNow("gem");drawIcNow("sk")}});
+$("fixBox").addEventListener("toggle",()=>{if($("fixBox").open)drawFix()});
+$("icTabs").onclick=e=>{const t=e.target.dataset.p;if(!t)return;[...$("icTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.p===t));["dg","gem","sk","mat","fu"].forEach(k=>$("icp-"+k).hidden=k!==t);if(t==="gem"||t==="sk")drawIcNow(t)};
+const ICV={gem:()=>GEMS.map(([n])=>[n,"g:"+n,n.replace(/\s/g,"")+"보석"]),sk:()=>Object.values(SKILLS).flat().map(n=>[n,"s:"+n,n])};
+const ICP={gem:[],sk:[]};
+function drawIcNow(t){$(t+"Now").innerHTML=ICV[t]().map(([n,k])=>`<div class="${CI[k]?"on":""}">${t==="gem"?gemIcon(n,56):skIcon(n,56)}<span>${esc(n)}</span></div>`).join("")}
+function drawIcP(t){const P=ICP[t];$(t+"Wrap").style.display=P.length?"block":"none";$(t+"Save").disabled=$(t+"Cancel").disabled=!P.length;$(t+"Save").textContent=P.length?`저장 (${P.filter(x=>x.k).length}개)`:"저장";
+  P.sort((a,b)=>(!a.k)-(!b.k)||(a.n||"").localeCompare(b.n||"","ko"));
+  $(t+"Grid").innerHTML=P.map(x=>`<div class="${x.k?"on":""}"><img src="${x.img}"><span>${x.k?esc(x.n):"못 읽음"+(x.txt?": "+esc(x.txt):"")}</span></div>`).join("")}
+function findCells(im){const sc=Math.min(1,540/im.width),W=Math.round(im.width*sc),H=Math.round(im.height*sc);
+  const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
+  const m=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];if(r>90&&r<200&&gg>190&&b<100)m[i]=1}
+  const lab=new Int32Array(W*H),q=new Int32Array(W*H),bars=[];let id=0;
+  for(let p=0;p<W*H;p++){if(!m[p]||lab[p])continue;id++;let qh=0,qt=0,x0=W,y0=H,x1=0,y1=0;q[qt++]=p;lab[p]=id;
+    while(qh<qt){const v=q[qh++],x=v%W,y=(v-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const n of [v-1,v+1,v-W,v+W]){if(n<0||n>=W*H||lab[n]||!m[n])continue;if((n===v-1&&x===0)||(n===v+1&&x===W-1))continue;lab[n]=id;q[qt++]=n}}
+    const w=x1-x0+1,h=y1-y0+1;if(h>W*.025&&h<W*.042&&w>=h*.5&&w<W*.22)bars.push({x:x0,y:y0,w,h})}
+  if(!bars.length)return [];
+  const cl=(vals,tol)=>{const s=[...vals].sort((a,b)=>a-b),out=[];for(const v of s){const l=out[out.length-1];if(l&&v-l.v[l.v.length-1]<=tol)l.v.push(v);else out.push({v:[v]})}return out.map(o=>({c:o.v.reduce((a,b)=>a+b,0)/o.v.length,n:o.v.length}))};
+  const bw=Math.max(...bars.map(b=>b.w));const cols=cl(bars.map(b=>b.x),W*.015).filter(o=>o.n>=2||bars.length<4).map(o=>o.c);
+  const ok=bars.filter(b=>cols.some(cx=>Math.abs(cx-b.x)<=W*.015));const rows=cl(ok.map(b=>b.y),W*.02).map(o=>o.c);
+  const out=[];for(const ry of rows)for(const cx of cols)out.push({x:cx/sc,y:ry/sc,w:bw/sc});return out}
+function cellIcon(im,b){const s=b.w,cx=b.x+b.w/2,cy=b.y-b.w*.86,c=document.createElement("canvas");c.width=c.height=96;c.getContext("2d").drawImage(im,cx-s/2,cy-s/2,s,s,0,0,96,96);return c.toDataURL("image/jpeg",.85)}
+function cellLabel(im,b){const x=b.x-b.w*.3,y=b.y-b.w*.34,w=b.w*1.6,h=b.w*.31,S=2,c=document.createElement("canvas");c.width=Math.round(w*S);c.height=Math.round(h*S);
+  const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;
+  for(let i=0;i<d.length;i+=4){const v=Math.min(d[i],d[i+1],d[i+2])>150?0:255;d[i]=d[i+1]=d[i+2]=v}g.putImageData(id,0,0);return c}
+async function icRead(t){const fs=[...$(t+"File").files];if(!fs.length)return;const voc=ICV[t]();let found=0,hit=0;
+  try{$(t+"Msg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCR();
+    for(let f=0;f<fs.length;f++){$(t+"Msg").textContent=`사진 ${f+1}/${fs.length} 읽는 중…`;const im=await loadImg(fs[f]),cs=findCells(im);found+=cs.length;if(!cs.length)continue;
+      let txts=null;try{txts=await ocrStack(ocr,im,cs.map(b=>({b})),x=>cellLabel(im,x.b))}catch(e){}
+      if(!txts){txts=[];for(const b of cs){let s="";try{s=(await ocr.recognize(cellLabel(im,b))).data.text}catch(e){}txts.push(s)}}
+      cs.forEach((b,i)=>{const tx=(txts[i]||"").replace(/\s+/g," ").trim();if(dgClean(tx).length<1)return;let best=null,bs=0;for(const v of voc){const s=simName(tx.replace(/보석/g,""),v[2].replace(/보석$/,""));if(s>bs){bs=s;best=v}}
+        const img=cellIcon(im,b),P=ICP[t];if(bs>=.5){const e=P.findIndex(x=>x.k===best[1]);const ent={img,k:best[1],n:best[0],txt:tx};if(e>=0)P[e]=ent;else P.push(ent);hit++}else P.push({img,k:null,n:"",txt:dgClean(tx)})})}
+    drawIcP(t);$(t+"Msg").textContent=found?`칸 ${found}개를 읽었어요. 아이콘 ${hit}개를 찾았어요. 확인하고 저장을 눌러 주세요.`:"칸을 찾지 못했어요. 강화 화면의 아이콘 목록이 나오게 캡처해 주세요.";
+  }catch(e){$(t+"Msg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}}
+["gem","sk"].forEach(t=>{
+  $(t+"File").onchange=()=>icRead(t);
+  $(t+"Save").onclick=()=>{const P=ICP[t].filter(x=>x.k);if(!P.length)return;const bk={};P.forEach(x=>{bk[x.k]=CI[x.k];CI[x.k]=x.img});if(!saveCI()){P.forEach(x=>{if(bk[x.k])CI[x.k]=bk[x.k];else delete CI[x.k]});$(t+"Msg").textContent="저장 공간이 부족해서 저장하지 못했어요.";return}
+    ICP[t]=[];drawIcP(t);drawIcNow(t);refreshAll();if(typeof drawForm==="function")drawForm();$(t+"Msg").textContent=`아이콘 ${P.length}개를 저장했어요.`};
+  $(t+"Cancel").onclick=()=>{ICP[t]=[];drawIcP(t);$(t+"Msg").textContent="올린 사진을 저장하지 않고 닫았어요."};
+  $(t+"Reset").onclick=()=>{const b=$(t+"Reset");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="한 번 더 누르면 원래대로";setTimeout(()=>{delete b.dataset.ok;b.textContent="원래대로"},4000);return}
+    delete b.dataset.ok;b.textContent="원래대로";const pre=t==="gem"?"g:":"s:";for(const k of Object.keys(CI))if(k.startsWith(pre))delete CI[k];saveCI();drawIcNow(t);refreshAll();if(typeof drawForm==="function")drawForm();$(t+"Msg").textContent="기본 아이콘으로 되돌렸어요."}});
+document.addEventListener("click",e=>{const t=e.target.dataset&&e.target.dataset.ip;if(t){$(t+"File").value="";$(t+"File").click()}});
+let DGT=[],OCRW=null,WF=false;
+function drawDgW(){}
 function loadImg(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(f)})}
 function findTiles(im){const sc=Math.min(1,540/im.width),W=Math.round(im.width*sc),H=Math.round(im.height*sc);
   const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
@@ -675,7 +749,7 @@ function findTiles(im){const sc=Math.min(1,540/im.width),W=Math.round(im.width*s
       for(const n of [v-1,v+1,v-W,v+W]){if(n<0||n>=W*H||lab[n]||!k[n])continue;if((n===v-1&&x===0)||(n===v+1&&x===W-1))continue;lab[n]=id;q[qt++]=n}}
     const w=x1-x0+1,h=y1-y0+1;if(w>W*.12&&w<W*.32&&h/w>1.2&&h/w<1.6)out.push({x:x0/sc,y:y0/sc,w:w/sc,h:h/sc})}
   return out.sort((a,b)=>Math.abs(a.y-b.y)>a.h/3?a.y-b.y:a.x-b.x)}
-function cropArt(im,t){const s=t.w*.82,c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(im,t.x+t.w/2-s/2,t.y+t.h*.37-s/2,s,s,0,0,128,128);return c.toDataURL("image/png")}
+function cropArt(im,t){const s=t.w*.82,c=document.createElement("canvas");c.width=c.height=128;c.getContext("2d").drawImage(im,t.x+t.w/2-s/2,t.y+t.h*.37-s/2,s,s,0,0,128,128);return c.toDataURL("image/jpeg",.85)}
 function cropLabel(im,t){const x=t.x+t.w*.09,y=t.y+t.h*.765,w=t.w*.82,h=t.h*.20,S=3,c=document.createElement("canvas");c.width=Math.round(w*S);c.height=Math.round(h*S);
   const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;
   for(let i=0;i<d.length;i+=4){const v=d[i]>185?0:255;d[i]=d[i+1]=d[i+2]=v}
@@ -688,22 +762,59 @@ function loadScript(u){return new Promise((ok,no)=>{const s=document.createEleme
 async function getOCR(){if(OCRW)return OCRW;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor");try{await w.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}OCRW=w;return OCRW}
 function saveCI(){try{localStorage.setItem(IKEY,JSON.stringify(CI));return true}catch(x){$("dgMsg").textContent="저장 공간이 부족해요. 아이콘 몇 개를 기본으로 되돌린 뒤 다시 해 주세요.";return false}}
 function refreshAll(){drawIcons();drawList();if($("res").querySelector(".card")&&typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}
-function drawDg(){$("dgWrap").style.display=DGT.length?"block":"none";
-  $("dgGrid").innerHTML=DGT.map((t,i)=>`<button type="button" data-i="${i}" style="padding:4px;border-radius:8px;border:1px solid ${t.n?"#f5b82e":"#555"};background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer"><img src="${t.img}" data-i="${i}" style="width:60px;height:60px;border-radius:6px"><span data-i="${i}" style="font-size:11px;line-height:1.2;color:${t.n?"#f5d77a":"#999"}">${t.n?esc(t.n):"내 무기 아님"}</span></button>`).join("")}
+function drawDg(){$("dgWrap").style.display=DGT.length?"block":"none";$("dgSave").disabled=$("dgCancel").disabled=!DGT.length;$("dgSave").textContent=DGT.length?`저장 (${DGT.length}개)`:"저장";
+  const dgN=t=>t.n||t.txt||"",ko=(a,b)=>{const x=dgN(a),y=dgN(b);return (!x)-(!y)||x.localeCompare(y,"ko")};DGT.sort(ko);
+  $("dgGrid").innerHTML=DGT.map((t,i)=>`<div style="padding:4px;border-radius:8px;border:1px solid ${t.n?"#f5b82e":"#555"};background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px"><img src="${t.img}" style="width:60px;height:60px;border-radius:6px"><span style="font-size:11px;line-height:1.2;color:${t.n?"#f5d77a":"#999"}">${t.n?esc(t.n):dgClean(t.txt).length>1?esc(t.txt):"이름 못 읽음"}</span></div>`).join("")}
 $("dgPick").onclick=()=>{$("dgFile").value="";$("dgFile").click()};
+function prettyName(t){const k=String(t||"").replace(/[^가-힣A-Za-z0-9\s]/g,"").trim().split(/\s+/).filter(Boolean);if(!k.length)return "";
+  if(k.filter(x=>x.length===1).length*2>=k.length)return k.join("").replace(/의(?=[가-힣])/g,"의 ");return k.join(" ")}
+const dgClean=s=>String(s||"").replace(/[^가-힣A-Za-z0-9]/g,"");
+function saveDGS(){try{localStorage.setItem(DKEY,JSON.stringify(DGS));return true}catch(e){return false}}
+function keepDG(name,img){const c=dgClean(name);if(c.length<2)return;for(const k of Object.keys(DGS))if(k!==c&&simName(k,c)>=.85)delete DGS[k];DGS[c]=img}
+function dgFind(n){let best=null,bs=0;const c=dgClean(n);if(DGS[c])return DGS[c];for(const k in DGS){const v=simName(k,c);if(v>bs){bs=v;best=k}}return bs>=.6?DGS[best]:null}
+function fillPics(){let k=0;for(const x of st.w){const key=wKey(x.n);if(CI[key])continue;const im=dgFind(key.slice(2));if(im){CI[key]=im;k++}}if(k)saveCI();return k}
+function drawDgCnt(){const ks=Object.keys(DGS).sort((a,b)=>a.localeCompare(b,"ko")),n=ks.length;const own=new Map(st.w.map(x=>[dgClean(wKey(x.n).slice(2)),wKey(x.n).slice(2)]));const dn=k=>own.get(k)||k.replace(/의(?=[가-힣])/g,"의 ");
+  $("dgSaved").innerHTML=n?`<details style="margin-top:6px"><summary class="note" style="min-height:36px">보관한 도감 그림 ${n}개 보기 (가나다순)</summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:6px 0 10px">${ks.map(k=>`<div style="padding:4px;border-radius:8px;border:1px solid ${own.has(k)?"#f5b82e":"#555"};background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px"><img src="${DGS[k]}" style="width:60px;height:60px;border-radius:6px"><span style="font-size:11px;line-height:1.2;color:${own.has(k)?"#f5d77a":"#999"};text-align:center">${esc(dn(k))}</span></div>`).join("")}</div><button type="button" class="small" id="dgClr">보관 그림 지우기</button></details>`:""}
+async function ocrStack(ocr,im,ts,mk){
+  const cs=ts.map(t=>mk?mk(t):cropLabel(im,t)),LW=Math.max(...cs.map(c=>c.width)),LH=Math.max(...cs.map(c=>c.height)),G=60;
+  const cv=document.createElement("canvas");cv.width=LW+40;cv.height=cs.length*(LH+G);const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);
+  cs.forEach((c,i)=>g.drawImage(c,20,i*(LH+G)));
+  const r=await ocr.recognize(cv,{},{text:true,blocks:true});let lines=r.data.lines||[];
+  if(!lines.length)(r.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>lines.push(l))));
+  if(!lines.length)return null;
+  const out=ts.map(()=>[]);for(const l of lines){if(!l.bbox)continue;const s=Math.floor((l.bbox.y0+l.bbox.y1)/2/(LH+G));if(s>=0&&s<out.length)out[s].push([l.bbox.y0,l.text])}
+  return out.map(a=>a.sort((p,q)=>p[0]-q[0]).map(p=>p[1]).join(" ").trim())}
 $("dgFile").onchange=async()=>{const fs=[...$("dgFile").files];if(!fs.length)return;drawDgW();
-  const names=[...new Set(st.w.map(x=>wKey(x.n).slice(2)))];let found=0,hit=0;
-  try{$("dgMsg").textContent="글자 읽는 도구를 준비하고 있어요…";const ocr=await getOCR();
-    for(let f=0;f<fs.length;f++){const im=await loadImg(fs[f]),ts=findTiles(im);found+=ts.length;
-      for(let i=0;i<ts.length;i++){$("dgMsg").textContent=`사진 ${f+1}/${fs.length} · 칸 ${i+1}/${ts.length} 읽는 중…`;
-        let txt="";try{txt=(await ocr.recognize(cropLabel(im,ts[i]))).data.text.trim()}catch(e){}
-        let best=null,bs=0;for(const n of names){const v=simName(txt,n);if(v>bs){bs=v;best=n}}
-        const n=bs>=.55?best:null,img=cropArt(im,ts[i]);DGT.push({img,n,txt});if(n){CI["w:"+n]=img;hit++}}}
-    saveCI();drawDg();refreshAll();
-    $("dgMsg").textContent=found?`칸 ${found}개를 찾았고, 내 무기 ${hit}개에 그림을 넣었어요.`:"도감 칸을 찾지 못했어요. 도감 화면 전체가 나오게 캡처해 주세요.";
+  const names=[...new Set(st.w.map(x=>wKey(x.n).slice(2)))];let found=0,hit=0,kept=0;
+  try{$("dgMsg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCR();
+    for(let f=0;f<fs.length;f++){$("dgMsg").textContent=`사진 ${f+1}/${fs.length} 읽는 중…`;
+      const im=await loadImg(fs[f]),ts=findTiles(im);found+=ts.length;if(!ts.length)continue;
+      let txts=null;try{txts=await ocrStack(ocr,im,ts)}catch(e){}
+      if(!txts){txts=[];for(let i=0;i<ts.length;i++){$("dgMsg").textContent=`사진 ${f+1}/${fs.length} · 칸 ${i+1}/${ts.length} 읽는 중…`;let t="";try{t=(await ocr.recognize(cropLabel(im,ts[i]))).data.text.trim()}catch(e){}txts.push(t)}}
+      for(let i=0;i<ts.length;i++){const txt=txts[i]||"";let best=null,bs=0;for(const n of names){const v=simName(txt,n);if(v>bs){bs=v;best=n}}
+        const n=bs>=.55?best:null,img=cropArt(im,ts[i]);const ex=DGT.findIndex(t=>(n&&t.n===n)||(!n&&dgClean(txt).length>1&&dgClean(t.txt)===dgClean(txt)));
+        const ent={img,n,txt:n||prettyName(txt)};if(ex>=0)DGT[ex]=ent;else DGT.push(ent);
+        if(n)hit++;else if(dgClean(txt).length>1)kept++}}
+    drawDg();
+    $("dgMsg").textContent=found?`칸 ${found}개를 읽었어요. 내 무기 ${hit}개, 보관할 그림 ${kept}개예요. 확인하고 저장을 눌러 주세요.`:"도감 칸을 찾지 못했어요. 도감 화면 전체가 나오게 캡처해 주세요.";
   }catch(e){$("dgMsg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}};
-$("dgGrid").onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const n=$("dgW").value;if(!n){$("dgMsg").textContent="위에서 무기를 먼저 고른 뒤 그림을 눌러 주세요.";return}
-  DGT.forEach(t=>{if(t.n===n)t.n=null});DGT[i].n=n;CI["w:"+n]=DGT[i].img;if(!saveCI())return;drawDg();refreshAll();$("dgMsg").textContent=`${n} 그림을 바꿨어요.`};
+const PKEY="wm-forge-picdef";let PUNDO=null;
+const picSnap=()=>({w:Object.fromEntries(Object.entries(CI).filter(([k])=>k.startsWith("w:"))),d:{...DGS}});
+function picRestore(s){for(const k of Object.keys(CI))if(k.startsWith("w:"))delete CI[k];Object.assign(CI,s.w||{});DGS={...(s.d||{})};saveCI();saveDGS();drawDgCnt();refreshAll()}
+$("dgSave").onclick=()=>{if(!DGT.length)return;PUNDO=picSnap();let a=0,k=0;
+  for(const t of DGT){if(t.n){CI["w:"+t.n]=t.img;keepDG(t.n,t.img);a++}else if(dgClean(t.txt).length>1){keepDG(t.txt,t.img);k++}}
+  if(!saveCI()||!saveDGS()){picRestore(PUNDO);$("dgMsg").textContent="저장 공간이 부족해서 저장하지 못했어요.";return}
+  DGT=[];drawDg();drawDgCnt();refreshAll();$("dgMsg").textContent=`저장했어요. 내 무기 ${a}개에 그림을 넣고 ${k}개는 보관했어요.`};
+$("dgCancel").onclick=()=>{DGT=[];drawDg();$("dgMsg").textContent="올린 사진을 저장하지 않고 닫았어요."};
+$("dgDef").onclick=()=>{try{localStorage.setItem(PKEY,JSON.stringify(picSnap()));$("dgMsg").textContent="지금 무기 그림 상태를 기본값으로 지정했어요. 되돌리기를 누르면 이 상태로 돌아가요."}catch(e){$("dgMsg").textContent="저장 공간이 부족해서 기본값을 지정하지 못했어요."}};
+$("dgUndo").onclick=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(PKEY)||"null")}catch(e){}
+  if(s){picRestore(s);DGT=[];drawDg();$("dgMsg").textContent="기본값으로 되돌렸어요.";return}
+  if(PUNDO){picRestore(PUNDO);PUNDO=null;$("dgMsg").textContent="마지막 저장 전으로 되돌렸어요.";return}
+  $("dgMsg").textContent="되돌릴 기본값이 없어요. 먼저 기본값 지정을 눌러 두세요."};
+$("dgReset").onclick=()=>{const b=$("dgReset");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="한 번 더 누르면 초기화";setTimeout(()=>{delete b.dataset.ok;b.textContent="초기화"},4000);return}
+  delete b.dataset.ok;b.textContent="초기화";PUNDO=picSnap();DGT=[];drawDg();picRestore({w:{},d:{}});$("dgMsg").textContent="무기 그림과 보관 그림을 모두 지워 처음 상태로 돌렸어요. 기본값을 지정해 뒀다면 되돌리기로 돌아갈 수 있어요."};
+document.addEventListener("click",e=>{if(e.target.id==="dgClr"){if(e.target.dataset.ok){DGS={};saveDGS();drawDgCnt();$("dgMsg").textContent="보관한 도감 그림을 지웠어요. 이미 넣은 무기 그림은 그대로예요."}else{e.target.dataset.ok=1;e.target.textContent="한 번 더 누르면 지워요"}}});
+$("fuIcList").onclick=e=>$("icList").onclick(e);
 $("icList").onclick=e=>{const k=e.target.dataset.k,r=e.target.dataset.r;
   if(r){delete CI[r];try{localStorage.setItem(IKEY,JSON.stringify(CI))}catch(x){}redrawAll();return}
   if(k){icTarget=k;$("icFile").value="";$("icFile").click()}};
@@ -737,7 +848,9 @@ function fixScale(){
   st.w.forEach(w=>{let ch=false;const a=pv(w.atk);if(a>0){w.atk=fmtS(a*ra);ch=true}if(Array.isArray(w.dv))w.dv=w.dv.map(t=>{const v=pv(t);if(v>0){ch=true;return fmtS(v*ra)}return t});const p=pv(w.hp);if(p>0){w.hp=fmtS(p*rh);ch=true}if(ch)n++});
   $("trMsg").textContent=`무기 ${n}개의 공격력·속성 피해·HP를 바로잡았어요.`;$("fixA").value="";$("fixH").value="";save();drawList();
 }
-function drawFix(){$("fixW").innerHTML=`<option value="">무기 선택…</option>`+st.w.filter(w=>pv(w.atk)>0&&pv(w.hp)>0).map(w=>`<option value="${w.id}">${esc(w.n)}</option>`).join("")}
+function drawFix(){const ok=w=>pv(w.atk)>0&&pv(w.hp)>0,v=$("fixW").value,L=[...st.w].sort((a,b)=>ok(b)-ok(a)||b.v-a.v);
+  $("fixW").innerHTML=(L.length?`<option value="">무기 선택…</option>`:`<option value="">등록한 무기가 없어요</option>`)+L.map(w=>`<option value="${w.id}"${ok(w)?"":" disabled"}>${esc(w.n)}${ok(w)?"":" (공격력·HP 없음)"}</option>`).join("");if(v)$("fixW").value=v;
+  const n=st.w.filter(ok).length;if($("fixNote"))$("fixNote").textContent=st.w.length&&!n?"공격력·HP가 모두 들어간 무기가 있어야 바로잡을 수 있어요. 내 무기에서 무기 하나에 공격력과 HP(단위 포함, 예: 11.0P)를 먼저 넣어 주세요.":""}
 $("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
 function chkUnit(el){const v=el.value.trim();const bad=v!==""&&/^[\d.,]+$/.test(v)&&+v.replace(/,/g,"")!==0;el.classList.toggle("nounit",bad);el.title=bad?"단위를 넣어주세요 (예: 11.2P)":"";
