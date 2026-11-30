@@ -56,6 +56,15 @@ h2{font-size:22px;margin-bottom:12px}
 @media(min-width:701px){.ov{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:88svh}}
 .shh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--panel);padding:4px 0 10px;z-index:1;font-size:18px}
 body.lock{overflow:hidden}
+.fupill{display:inline-flex;align-items:center;gap:8px;background:#2b2445;border:0;border-radius:999px;padding:3px 14px 3px 3px;min-height:0;font:inherit;color:inherit;cursor:default;max-width:100%}
+button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box-shadow:0 0 0 2px var(--gold) inset}
+.fuic{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:#1c1733;box-shadow:0 0 0 2px #7f78a8 inset}
+.fuic img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.fun{font-weight:700;font-size:14px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.fux{color:var(--mute);font-size:12px;margin-left:2px}
+.fusec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px}.fuh{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}.fuh::before,.fuh::after{content:" ◇ ";opacity:.6}
+.fugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fugrid .fupill{width:100%}
+.fuwrap{display:flex;flex-wrap:wrap;gap:6px}
 .icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.icg>div{padding:4px;border-radius:8px;border:1px solid #555;background:#1b1630;display:flex;flex-direction:column;align-items:center;gap:3px}.icg>div.on{border-color:#f5b82e}.icg img,.icg .ph{width:56px;height:56px;border-radius:8px;object-fit:cover}.icg span{font-size:11px;line-height:1.2;text-align:center;color:var(--mute)}.icg>div.on span{color:#f5d77a}.icg>div[data-sel]{cursor:pointer;position:relative}.dgh{font-size:13px;font-weight:700;margin:12px 0 6px;color:var(--ink)}.dgh small{font-weight:400;color:var(--mute);margin-left:6px}.icg>div.sel{outline:3px solid #ff6b6b;outline-offset:1px;background:#3a1630}.icg>div.sel::after{content:"✓";position:absolute;top:2px;right:5px;color:#ff6b6b;font-weight:700}button.del:not(:disabled){border-color:#ff6b6b;color:#ff8a8a}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -480,7 +489,7 @@ function drawForm(){
   $("fSkills").innerHTML=form.s.length?form.s.map((n,i)=>`<button type="button" class="chip on" data-s="${i}" style="background:${skCol[n]||"#c8ff9f"}">${skIcon(n,26)}${esc(n)} ✕</button>`).join(""):`<span class="note">아래에서 눌러 추가하세요</span>`;
   document.querySelectorAll("#fNums .tog").forEach(b=>{const on=form.d[+b.dataset.d];b.classList.toggle("on",!!on);b.textContent=on?"있음":"없음"});
   $("gN").textContent=`${form.g.length}/8`;$("sN").textContent=`${form.s.length}/8`;
-  $("fFu").innerHTML=form.f.length?form.f.map((n,i)=>`<button type="button" class="chip on" data-fu="${i}" style="color:${FUS[n]||"#fff"}">${fuIcon(n,20)}${esc(n)} ✕</button>`).join(""):`<span class="note">없음</span>`;
+  $("fFu").className="fuwrap";$("fFu").innerHTML=form.f.length?form.f.map((n,i)=>fuPill(n,"rm",`data-fu="${i}"`,"button")).join(""):`<span class="note">없음</span>`;
   $("fFuAdd").innerHTML=`<option value="">융합속성 추가…</option>`+Object.keys(FUS).filter(n=>!form.f.includes(n)).map(n=>`<option>${esc(n)}</option>`).join("");
   drawPick();calc();
 
@@ -491,7 +500,7 @@ $("fSkills").onclick=e=>{const i=e.target.dataset.s;if(i===undefined)return;form
 $("fNums").onclick=e=>{const i=e.target.dataset.d;if(i===undefined)return;form.d[+i]=form.d[+i]?0:1;drawForm()};
 $("fNums").oninput=calc;$("fVal").oninput=calc;$("fAtk").oninput=calc;$("fHp").oninput=calc;$("fSp").oninput=calc;
 $("fSkillQ").oninput=drawPick;
-$("fFu").onclick=e=>{const i=e.target.dataset.fu;if(i===undefined)return;form.f.splice(+i,1);drawForm()};
+$("fFu").onclick=e=>{const i=(e.target.closest("[data-fu]")||{dataset:{}}).dataset.fu;if(i===undefined)return;form.f.splice(+i,1);drawForm()};
 $("fFuAdd").onchange=e=>{const n=e.target.value;if(n&&!form.f.includes(n))form.f.push(n);drawForm()};
 
 $("fSkillPick").onclick=e=>{const x=e.target.dataset.p;if(!x)return;const i=form.s.indexOf(x);if(i>=0)form.s.splice(i,1);else if(form.s.length<8)form.s.push(x);$("fSkillQ").value="";drawForm()};
@@ -567,8 +576,8 @@ function drawList(){if(typeof fillPics==="function")fillPics();if(typeof drawFix
         (x.a||[]).map((v,i)=>v?`<span class="tag">${ADD[i]} ${+v}</span>`:"").join(""),
         (x.d||[]).map((f,i)=>f?`<span class="tag d" style="color:${DMG[i][1]}">${DMG[i][0]} ${esc(x.dv&&x.dv[i]&&x.dv[i]!=="?"?x.dv[i]:"")}</span>`:"").join(""),
         (x.z||[]).map((v,i)=>v?`<span class="tag" style="color:${DMG[i][1]}">${DMG[i][0]}저항 ${+v}</span>`:"").join(""),
-        (x.fu||[]).map(f=>`<span class="tag" style="color:${FUS[f]||"#fff"}">${fuIcon(f,18)}융합 ${esc(f)}</span>`).join("")+fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}" title="${fmt(fusEval(x,f).val)} / 기준 ${fmt(FUC[f][0])}">조건 충족: ${esc(f)}${fusEval(x,f).est?" (추정)":""}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
-      ].filter(Boolean).map(r=>`<div class="trow">${r}</div>`).join("")}<div class="row" style="margin-top:8px;gap:6px"><button class="small" data-e="${esc(x.id)}">수정</button><button class="small" data-x="${esc(x.id)}">삭제</button></div></div></div>`}).join(""):q?`<div class="empty">"${esc(q)}" 무기가 없어요</div>`:`<div class="empty">"＋ 무기 추가" 버튼으로 무기를 넣어 주세요<br><button class="small" id="demo" type="button" style="margin-top:10px">예시 무기 31개로 체험하기</button></div>`;
+        "" +fusOf(x).map(f=>`<span class="tag" style="color:${FUS[f]}" title="${fmt(fusEval(x,f).val)} / 기준 ${fmt(FUC[f][0])}">조건 충족: ${esc(f)}${fusEval(x,f).est?" (추정)":""}</span>`).join("")+(x.r?`<span class="tag x">랭킹</span>`:"")+(leg?"":`<span class="tag x">전설 아님</span>`)
+      ].filter(Boolean).map(r=>`<div class="trow">${r}</div>`).join("")}${(x.fu||[]).length?`<div class="fusec"><div class="fuh">융합속성</div><div class="fugrid">${x.fu.map(f=>fuPill(f)).join("")}</div></div>`:""}<div class="row" style="margin-top:8px;gap:6px"><button class="small" data-e="${esc(x.id)}">수정</button><button class="small" data-x="${esc(x.id)}">삭제</button></div></div></div>`}).join(""):q?`<div class="empty">"${esc(q)}" 무기가 없어요</div>`:`<div class="empty">"＋ 무기 추가" 버튼으로 무기를 넣어 주세요<br><button class="small" id="demo" type="button" style="margin-top:10px">예시 무기 31개로 체험하기</button></div>`;
 }
 $("list").onclick=e=>{
   if(e.target.id==="demo"){st={w:SAMPLE.map(x=>({...x})),m:[1,1,1,2,1,1],sample:true};save();drawList();drawFus();drawSyn();drawMats();run();return}
@@ -689,6 +698,7 @@ $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sampl
 let icTarget="";
 const wKey=n=>"w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim();
 const wIcon=(n,s)=>CI[wKey(n)]?`<img src="${CI[wKey(n)]}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
+const fuPill=(f,extra="",attrs="",tag="span")=>`<${tag} class="fupill ${extra}" ${attrs}><span class="fuic" ${attrs}>${CI["f:"+f]?`<img src="${CI["f:"+f]}" alt="" ${attrs}>`:""}</span><span class="fun" style="color:${FUS[f]||"#fff"}" ${attrs}>${esc(f)}</span>${tag==="button"&&extra.includes("rm")?`<span class="fux" ${attrs}>✕</span>`:""}</${tag}>`;
 const fuIcon=(f,sz=20)=>CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
 function drawFuIcons(){if(!$("fuIcList"))return;$("fuIcList").innerHTML=Object.keys(FUS).map(f=>`<div data-sel="fu|f:${esc(f)}" class="${CI["f:"+f]?"on ":""}${SEL.fu.has("f:"+f)?"sel":""}">${CI["f:"+f]?fuIcon(f,56):`<i class="ph" style="display:block;background:${FUS[f]}22;border:1px dashed ${FUS[f]}"></i>`}<span style="color:${FUS[f]}">${esc(f)}</span></div>`).join("");selTb("fu")}
 function drawIcons(){drawFuIcons();
@@ -699,7 +709,7 @@ function drawIcons(){drawFuIcons();
 function drawFus(){
   const on=st.fo||[];
   $("fuCnt").textContent=on.length?`${on.length}개 켬`:"";
-  $("fuList").innerHTML=Object.keys(FUS).map(f=>{const o=on.includes(f);return `<button type="button" class="chip${o?" on":""}" data-fu="${f}" title="${(FUC[f]||[])[1]||"조건 미상"} ${FUG[f].join(", ")} > ${fmt((FUC[f]||[0])[0])}" style="${o?`background:${FUS[f]}`:`border-color:${FUS[f]}66;color:${FUS[f]}`}">${fuIcon(f,22)}${f}</button>`}).join("");
+  $("fuList").className="fuwrap";$("fuList").innerHTML=Object.keys(FUS).map(f=>{const o=on.includes(f);return fuPill(f,o?"on2":"off",`data-fu="${f}" title="${(FUC[f]||[])[1]||"조건 미상"} ${FUG[f].join(", ")} > ${fmt((FUC[f]||[0])[0])}"`,"button")}).join("");
   const hits=on.map(f=>[f,st.w.filter(x=>fusEval(x,f).ok).map(x=>`${x.n} ${fmt(fusEval(x,f).val)}${fusEval(x,f).est?'≈':''}`)]).filter(r=>r[1].length);
   const unk=on.filter(f=>!(FUC[f]||[])[1]);
   $("fuHit").innerHTML=on.length?(hits.length?hits.map(([f,ns])=>`<div><b style="color:${FUS[f]}">◆ ${f}</b> (${FUC[f][1]} ${FUG[f].join("·")} > ${fmt(FUC[f][0])}): ${ns.map(esc).join(", ")}</div>`).join(""):"켠 융합속성의 조건을 채운 무기가 아직 없어요.")+(unk.length?`<div style="margin-top:6px">조건 종류를 모르는 융합속성: ${unk.join(", ")}</div>`:""):"";
