@@ -1,0 +1,88 @@
+// 디스코드 VIP·VVIP 역할을 읽어서 codes.json(입장 명단)을 만들고,
+// 처음 등급을 받은 사람에게 봇이 개인 메시지로 입장 코드를 보냅니다.
+// 깃허브 Actions에서 1시간마다 실행됩니다. 비밀 값은 저장소 Secrets에 넣습니다.
+import { createHmac, createHash } from "node:crypto";
+import fs from "node:fs";
+
+const { DISCORD_TOKEN, GUILD_ID, VIP_ROLE_ID, VVIP_ROLE_ID, ADMIN_ROLE_ID, CODE_SALT, SITE_URL, DRY_RUN } = process.env;
+for (const [k, v] of Object.entries({ DISCORD_TOKEN, GUILD_ID, VIP_ROLE_ID, VVIP_ROLE_ID, CODE_SALT })) {
+  if (!v) { console.log(`설정 값 ${k} 이(가) 아직 없어서 이번에는 건너뛰어요. 저장소 Settings > Secrets and variables > Actions 에 넣어 주세요.`); process.exit(0); }
+}
+const API = process.env.DISCORD_API || "https://discord.com/api/v10";
+const HEAD = { Authorization: `Bot ${DISCORD_TOKEN}`, "Content-Type": "application/json", "User-Agent": "DiscordBot (weapon-master-sync, 1.0)" };
+const SITE = SITE_URL || "https://jmk021106-ui.github.io/weapon-master/";
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function api(path, opt = {}) {
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch(API + path, { ...opt, headers: HEAD });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await sleep(((j.retry_after || 1) + 0.2) * 1000); continue; }
+    if (!r.ok) { const t = await r.text(); const e = new Error(`${path} ${r.status} ${t}`); e.status = r.status; e.body = t; throw e; }
+    return r.status === 204 ? null : r.json();
+  }
+  throw new Error(`${path} 요청이 계속 제한돼요`);
+}
+
+// 사람마다 고정되는 코드: 디스코드 사용자 ID + 비밀 값으로 만듭니다 (WM-XXXX-XXXX).
+const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function codeFor(userId) {
+  const d = createHmac("sha256", CODE_SALT).update(String(userId)).digest();
+  let s = ""; for (let i = 0; i < 8; i++) s += ABC[d[i] % 32];
+  return `WM-${s.slice(0, 4)}-${s.slice(4)}`;
+}
+const norm = c => c.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const sha = s => createHash("sha256").update(s).digest("hex");
+const idKey = id => sha(CODE_SALT + ":id:" + id).slice(0, 24); // 공개 파일에 실제 ID를 남기지 않기 위함
+const mask = n => (n || "?").slice(0, 2) + "***";
+
+const members = [];
+let after = "0";
+for (;;) {
+  const batch = await api(`/guilds/${GUILD_ID}/members?limit=1000&after=${after}`);
+  members.push(...batch);
+  if (batch.length < 1000) break;
+  after = batch[batch.length - 1].user.id;
+}
+
+const codes = {}, tiers = new Map();
+for (const m of members) {
+  if (!m.user || m.user.bot) continue;
+  const roles = m.roles || [];
+  const tier = ADMIN_ROLE_ID && roles.includes(ADMIN_ROLE_ID) ? "ADMIN" : roles.includes(VVIP_ROLE_ID) ? "VVIP" : roles.includes(VIP_ROLE_ID) ? "VIP" : null;
+  if (!tier) continue;
+  codes[sha(norm(codeFor(m.user.id)))] = tier;
+  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username });
+}
+
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+const sent = readJson("sent.json", {});
+let dmOk = 0, dmFail = 0;
+for (const [id, { tier, name }] of tiers) {
+  const k = idKey(id);
+  if (sent[k] === tier) continue; // 이미 안내함 (같은 등급)
+  const first = !sent[k];
+  const text = first
+    ? `무기마스터 합성 추천기 입장 코드가 나왔어요.\n\n입장 코드: **${codeFor(id)}**\n등급: ${tier === "ADMIN" ? "관리자" : tier}\n사이트: ${SITE}\n\n코드는 바뀌지 않아요. 다른 사람에게 알려 주지 마세요. 디스코드 등급이 없어지면 코드도 자동으로 막혀요.`
+    : `무기마스터 합성 추천기 등급이 **${tier === "ADMIN" ? "관리자" : tier}**(으)로 바뀌었어요. 입장 코드는 그대로 쓰면 돼요.`;
+  if (DRY_RUN) { console.log(`[연습] ${mask(name)} 에게 보낼 메시지 (${tier})`); sent[k] = tier; continue; }
+  try {
+    const ch = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: id }) });
+    await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: text }) });
+    sent[k] = tier; dmOk++;
+  } catch (e) {
+    dmFail++;
+    console.log(`개인 메시지 실패: ${mask(name)} (${e.status || "?"}) - 서버 멤버의 개인 메시지 허용이 꺼져 있을 수 있어요. 다음 실행 때 다시 보내요.`);
+  }
+  await sleep(1200);
+}
+// 등급이 없어진 사람은 안내 기록도 지워서, 나중에 다시 등급을 받으면 다시 안내합니다.
+const keep = new Set([...tiers.keys()].map(idKey));
+for (const k of Object.keys(sent)) if (!keep.has(k)) delete sent[k];
+
+const sortObj = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+const prev = readJson("codes.json", { codes: {} });
+const changed = JSON.stringify(sortObj(prev.codes || {})) !== JSON.stringify(sortObj(codes));
+if (changed) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes) }, null, 1) + "\n");
+fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
+const cnt = t => [...tiers.values()].filter(x => x.tier === t).length;
+console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN")}명 · VVIP ${cnt("VVIP")}명 · VIP ${cnt("VIP")}명 · 명단 ${changed ? "바뀜" : "그대로"} · 메시지 성공 ${dmOk} / 실패 ${dmFail}`);
