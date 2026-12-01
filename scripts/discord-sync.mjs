@@ -1,7 +1,7 @@
 // 디스코드 VIP·VVIP 역할을 읽어서 codes.json(입장 명단)을 만들고,
 // 처음 등급을 받은 사람에게 봇이 개인 메시지로 입장 코드를 보냅니다.
 // 깃허브 Actions에서 1시간마다 실행됩니다. 비밀 값은 저장소 Secrets에 넣습니다.
-import { createHmac, createHash } from "node:crypto";
+import { createHmac, createHash, randomBytes, pbkdf2Sync, createCipheriv } from "node:crypto";
 import fs from "node:fs";
 
 const { DISCORD_TOKEN, GUILD_ID, VIP_ROLE_ID, VVIP_ROLE_ID, ADMIN_ROLE_ID, CODE_SALT, SITE_URL, DRY_RUN } = process.env;
@@ -51,7 +51,7 @@ for (const m of members) {
   const tier = ADMIN_ROLE_ID && roles.includes(ADMIN_ROLE_ID) ? "ADMIN" : roles.includes(VVIP_ROLE_ID) ? "VVIP" : roles.includes(VIP_ROLE_ID) ? "VIP" : null;
   if (!tier) continue;
   codes[sha(norm(codeFor(m.user.id)))] = tier;
-  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username });
+  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username });
 }
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
@@ -84,5 +84,20 @@ const prev = readJson("codes.json", { codes: {} });
 const changed = JSON.stringify(sortObj(prev.codes || {})) !== JSON.stringify(sortObj(codes));
 if (changed) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes) }, null, 1) + "\n");
 fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
+
+// 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
+const ORDER = { ADMIN: 0, VVIP: 1, VIP: 2 };
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id) }))
+  .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
+const plain = JSON.stringify(list);
+const ph = sha(CODE_SALT + ":members:" + plain);
+const prevM = readJson("members.enc.json", {});
+if (prevM.h !== ph) {
+  const gcm = (key, data) => { const iv = randomBytes(12); const c = createCipheriv("aes-256-gcm", key, iv); const ct = Buffer.concat([c.update(data), c.final(), c.getAuthTag()]); return { iv: iv.toString("base64"), ct: ct.toString("base64") }; };
+  const ck = randomBytes(32), salt = randomBytes(16);
+  const keys = list.filter(x => x.t === "ADMIN").map(x => gcm(pbkdf2Sync(norm(x.c), salt, 200000, 32, "sha256"), ck));
+  fs.writeFileSync("members.enc.json", JSON.stringify({ updated: new Date().toISOString(), h: ph, salt: salt.toString("base64"), it: 200000, keys, data: gcm(ck, Buffer.from(plain)) }) + "\n");
+  console.log(`멤버 코드표 갱신 (관리자 ${keys.length}명이 열 수 있음)`);
+}
 const cnt = t => [...tiers.values()].filter(x => x.tier === t).length;
 console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN")}명 · VVIP ${cnt("VVIP")}명 · VIP ${cnt("VIP")}명 · 명단 ${changed ? "바뀜" : "그대로"} · 메시지 성공 ${dmOk} / 실패 ${dmFail}`);

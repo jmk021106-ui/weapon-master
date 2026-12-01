@@ -56,7 +56,8 @@ h2{font-size:22px;margin-bottom:12px}
 @media(min-width:701px){.ov{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:88svh}}
 .shh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--panel);padding:4px 0 10px;z-index:1;font-size:18px}
 body.lock{overflow:hidden}
-.tierb{font:700 12px "Noto Sans KR",sans-serif;vertical-align:middle;border-radius:99px;padding:2px 9px;margin-left:6px}.tierb.VVIP{background:linear-gradient(90deg,#ffd45c,#ff9f3c);color:#2a1a00}.tierb.ADMIN{background:linear-gradient(90deg,#ff5a7a,#b05aff);color:#fff}.tierb.VIP{background:#3a2f63;color:#e8dcff;border:1px solid #7f78a8}
+.tierb{font:700 12px "Noto Sans KR",sans-serif;vertical-align:middle;border-radius:99px;padding:2px 9px;margin-left:6px}.tierb.VVIP{background:linear-gradient(90deg,#ffd45c,#ff9f3c);color:#2a1a00}.memrow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.memrow .mn{flex:1;min-width:0}.memrow .mn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.memrow .mn small{color:var(--mute);font-size:12px}.memrow code{font:700 15px ui-monospace,monospace;letter-spacing:.04em;color:var(--gold)}
+.tierb.ADMIN{background:linear-gradient(90deg,#ff5a7a,#b05aff);color:#fff}.tierb.VIP{background:#3a2f63;color:#e8dcff;border:1px solid #7f78a8}
 body[data-view="VIP"] .ocbox,body[data-view="VIP"] .vv{display:none!important}.vvnote{display:none}body[data-view="VIP"] .vvnote{display:block}
 .viewsw{display:inline-flex;gap:4px;background:#1b1631;border:1px solid var(--line);border-radius:99px;padding:3px;margin-left:8px;vertical-align:middle}.viewsw button{min-height:0;padding:3px 12px;border:0;border-radius:99px;font-size:12px;background:none;color:var(--mute)}.viewsw button.on{background:var(--gold);color:#2a1a00;font-weight:700}
 .fupill{display:inline-flex;align-items:center;gap:8px;background:#2b2445;border:0;border-radius:999px;padding:3px 14px 3px 3px;min-height:0;font:inherit;color:inherit;cursor:default;max-width:100%}
@@ -170,7 +171,7 @@ img.ic{border-radius:5px;object-fit:cover}
 <div id="app" hidden>
 <header class="top">
   <div class="t1"><h1>무기마스터 합성 추천기 <span id="tierBadge" class="tierb"></span></h1>
-    <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button></div></div>
+    <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button><button class="small" id="memBtn" type="button" hidden>멤버 코드</button></div></div>
   <div class="goal">
     <label for="target">목표 가치</label>
     <input id="target" type="number" value="50000" step="1000">
@@ -304,6 +305,13 @@ img.ic{border-radius:5px;object-fit:cover}
   </section>
 </main>
 
+<div class="ov" id="shMem" hidden><div class="sheet" role="dialog" aria-label="멤버 코드">
+  <div class="shh"><b>멤버 코드 <span class="note" id="memCnt"></span></b><button type="button" class="small x" data-close="shMem">닫기</button></div>
+  <input id="memQ" type="text" placeholder="이름 검색" autocomplete="off" style="width:100%;margin-bottom:8px">
+  <div class="sorts" id="memF"><button type="button" class="chip on" data-f="">전체</button><button type="button" class="chip" data-f="ADMIN">관리자</button><button type="button" class="chip" data-f="VVIP">VVIP</button><button type="button" class="chip" data-f="VIP">VIP</button></div>
+  <p class="note" id="memMsg"></p><div id="memList"></div>
+  <p class="note" style="margin-top:10px">디스코드 등급 동기화 때마다(1시간) 새로 바뀌어요. 관리자 코드로만 열리게 잠겨 있어요.</p>
+</div></div>
 <div class="ov" id="shSyn" hidden><div class="sheet" role="dialog" aria-label="합성 결과 기록">
   <div class="shh"><b>합성 결과 기록</b><button type="button" class="small x" data-close="shSyn">닫기</button></div>
   <div class="syn" id="syn">
@@ -426,12 +434,28 @@ async function checkTier(code){const c=normCode(code);if(c.length<6)return null;
   if(!j){try{const k=JSON.parse(localStorage.getItem(ACC_CACHE)||"null");if(k&&k.h===h&&k.tier&&Date.now()-k.t<864e5)return k.tier}catch(e){}return "ERR"}
   const tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
 let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&$("resSort").value==="w"){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}}
-function applyTier(t){TIER=t;document.body.dataset.tier=t||"";applyView();const b=$("tierBadge");if(b){b.textContent=t==="ADMIN"?"관리자":(t||"");b.className="tierb "+(t||"")}}
+function applyTier(t){TIER=t;if($("memBtn"))$("memBtn").hidden=t!=="ADMIN";document.body.dataset.tier=t||"";applyView();const b=$("tierBadge");if(b){b.textContent=t==="ADMIN"?"관리자":(t||"");b.className="tierb "+(t||"")}}
 const FULL=()=>document.body.dataset.view==="VVIP";
 const savedCode=()=>{try{return localStorage.getItem(ACC_KEY)||""}catch(e){return ""}};
 function drawCodeBox(){const c=savedCode();$("gCodeRow").hidden=!!c;$("gCodeSaved").hidden=!c;if(c)$("gCodeSaved").innerHTML=`입장 코드 저장됨 (${esc(c.slice(0,5))}••••) · <a href="#" id="gCodeChg" style="color:var(--gold)">코드 바꾸기</a>`}
 function lockOut(msg){try{localStorage.removeItem(ACC_KEY)}catch(e){}applyTier(null);history.replaceState(null,"",location.pathname+location.search);showGate();$("gMsg").textContent=msg}
 setInterval(async()=>{const c=savedCode();if(!c||$("app").hidden)return;const t=await checkTier(c);if(t==="ERR")return;if(!t)lockOut("이용 권한이 없어요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.");else if(t!==TIER)applyTier(t)},600000);
+let MEM=null,MEMF="";
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function loadMembers(){const urls=CODES_URLS.map(u=>u.replace("codes.json","members.enc.json"));let j=null;
+  for(const u of urls){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){j=await r.json();break}}catch(e){}}
+  if(!j||!j.data)throw new Error("none");
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(normCode(savedCode())),"PBKDF2",false,["deriveKey"]);
+  const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(j.salt),iterations:j.it||200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  let ck=null;for(const k of j.keys||[]){try{ck=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(k.iv)},kek,b64(k.ct));break}catch(e){}}
+  if(!ck)throw new Error("key");
+  const key=await crypto.subtle.importKey("raw",ck,"AES-GCM",false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(j.data.iv)},key,b64(j.data.ct));
+  return {list:JSON.parse(new TextDecoder().decode(pt)),updated:j.updated}}
+function drawMem(){if(!MEM)return;const q=$("memQ").value.trim().toLowerCase(),L=MEM.list.filter(x=>(!MEMF||x.t===MEMF)&&(!q||(x.n+" "+(x.u||"")).toLowerCase().includes(q)));
+  $("memCnt").textContent=`${MEM.list.length}명`;const lb=t=>t==="ADMIN"?"관리자":t;
+  $("memList").innerHTML=L.map(x=>`<div class="memrow"><span class="tierb ${x.t}">${lb(x.t)}</span><div class="mn"><b>${esc(x.n)}</b><small>@${esc(x.u||"")}</small></div><code>${esc(x.c)}</code><button type="button" class="small" data-cp="${esc(x.c)}">복사</button></div>`).join("")||'<p class="note">없어요</p>';
+  if(MEM.updated){const d=new Date(MEM.updated);$("memMsg").textContent=`마지막 갱신: ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}}
 function gcLog(n){let t=0;const f=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"입장/"+n+(TIER?" ("+TIER+")":""),title:"입장: "+n+(TIER?" ("+TIER+")":""),event:true})}catch(e){}}else if(t++<20)setTimeout(f,500)};f()}
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
@@ -1045,6 +1069,11 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
+$("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
+  try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
+$("memQ").oninput=drawMem;
+$("memF").onclick=e=>{const f=e.target.dataset.f;if(f===undefined)return;MEMF=f;[...$("memF").children].forEach(b=>b.classList.toggle("on",b.dataset.f===f));drawMem()};
+$("memList").onclick=async e=>{const c=e.target.dataset.cp;if(!c)return;try{await navigator.clipboard.writeText(c);e.target.textContent="복사됨";setTimeout(()=>e.target.textContent="복사",1200)}catch(x){}};
 $("gForm").onsubmit=e=>{e.preventDefault();tryEnter($("gNick").value)};
 document.addEventListener("click",e=>{const vb=e.target.closest&&e.target.closest("#viewSw button");if(vb&&TIER==="ADMIN"){VIEW=vb.dataset.v;applyView();return}});
 document.addEventListener("click",e=>{if(e.target.id==="gCodeChg"){e.preventDefault();try{localStorage.removeItem(ACC_KEY)}catch(x){}drawCodeBox();$("gCode").value="";$("gCode").focus()}});
