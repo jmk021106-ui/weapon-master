@@ -262,7 +262,7 @@ img.ic{border-radius:5px;object-fit:cover}
     </div>
     <p class="gp">꾸미기 · 데이터</p>
     <div class="acc">
-      <details id="icBox"><summary><i>🖼</i>아이콘 변경<small>도감 · 보석 · 스킬 · 재료 · 융합</small></summary>
+      <details id="icBox" class="vv"><summary><i>🖼</i>아이콘 변경<small>도감 · 보석 · 스킬 · 재료 · 융합</small></summary>
       <p class="note vvnote" style="color:var(--gold)">📷 사진 자동 인식은 VVIP 전용이에요. 이미 넣어 둔 그림은 그대로 보여요.</p><div class="sorts" id="icTabs" style="margin-top:4px"><button type="button" class="chip on" data-p="dg">도감</button><button type="button" class="chip" data-p="gem">보석</button><button type="button" class="chip" data-p="sk">스킬</button><button type="button" class="chip" data-p="mat">합성재료</button><button type="button" class="chip" data-p="fu">융합속성</button></div>
       <div class="icp" id="icp-dg">
       <p class="note">도감 캡처를 올리면 칸마다 이름을 읽어 내 무기 그림을 찾아 줘요. 아직 없는 무기 그림은 보관해 뒀다가 나중에 등록하면 바로 들어가요. 확인 후 <b>저장</b>을 눌러야 반영돼요.<br><b>기본값 지정</b>: 지금 그림 상태를 기억 · <b>되돌리기</b>: 기억한 상태로(없으면 마지막 저장 전으로) · <b>초기화</b>: 무기 그림과 보관 그림을 모두 지워 처음 상태로</p>
@@ -503,9 +503,9 @@ async function fetchCodes(){for(const u of CODES_URLS){try{const r=await fetch(u
 async function checkTier(code){const c=normCode(code);if(c.length<6)return null;const h=await sha256h(c);const j=await fetchCodes();
   if(!j){try{const k=JSON.parse(localStorage.getItem(ACC_CACHE)||"null");if(k&&k.h===h&&k.tier&&Date.now()-k.t<864e5)return k.tier}catch(e){}return "ERR"}
   const tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
-let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&$("resSort").value==="w"){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}}
+let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&$("resSort").value==="w"){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}setTimeout(()=>{try{if(!$("app").hidden){refreshAll();if(typeof drawBp==="function")drawBp();if(typeof drawFus==="function")drawFus();if(typeof drawForm==="function")drawForm()}}catch(e){}},0)}
 function applyTier(t){TIER=t;if(typeof drawBp==="function")setTimeout(drawBp,0);if($("memBtn"))$("memBtn").hidden=t!=="ADMIN";document.body.dataset.tier=t||"";applyView();const b=$("tierBadge");if(b){b.textContent=t==="ADMIN"?"관리자":(t||"");b.className="tierb "+(t||"")}}
-const FULL=()=>document.body.dataset.view==="VVIP";
+const FULL=()=>document.body.dataset.view==="VVIP";const PIC=()=>document.body.dataset.view!=="VIP";
 const savedCode=()=>{try{return localStorage.getItem(ACC_KEY)||""}catch(e){return ""}};
 function drawCodeBox(){const c=savedCode();$("gCodeRow").hidden=!!c;$("gCodeSaved").hidden=!c;if(c)$("gCodeSaved").innerHTML=`입장 코드 저장됨 (${esc(c.slice(0,5))}••••) · <a href="#" id="gCodeChg" style="color:var(--gold)">코드 바꾸기</a>`}
 function lockOut(msg){try{localStorage.removeItem(ACC_KEY)}catch(e){}applyTier(null);history.replaceState(null,"",location.pathname+location.search);showGate();$("gMsg").textContent=msg}
@@ -528,7 +528,7 @@ function drawMem(){if(!MEM)return;const q=$("memQ").value.trim().toLowerCase(),L
   if(MEM.updated){const d=new Date(MEM.updated);$("memMsg").textContent=`마지막 갱신: ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}}
 const BPT={a:"속성",g:"보석",s:"스킬",n:"없음"};
 const bpTargets=t=>t==="a"?[...GL_A,...GL_D,...GL_Z]:t==="g"?GL_ALL:t==="s"?Object.values(SKILLS).flat():[];
-function bpPic(n){const w=CI["w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim()];if(w)return w;const sp=typeof spic==="function"?spic(n):"";if(sp)return sp;const d=typeof DGS!=="undefined"?DGS[bpKey(n)]:null;return d||""}
+function bpPic(n){if(!PIC())return "";const w=CI["w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim()];if(w)return w;const sp=typeof spic==="function"?spic(n):"";if(sp)return sp;const d=typeof DGS!=="undefined"?DGS[bpKey(n)]:null;return d||""}
 let BPF="",BPSEL=null;
 function bpRows(){const L=bpList(),rows=L.map((e,i)=>({...e,i}));for(const x of st.w){const k=bpKey(x.n);if(k&&!rows.some(r=>bpKey(r.n)===k))rows.push({n:String(x.n).replace(/\s*\(일반\)\s*$/,""),t:"",k:"",i:-1})}return rows}
 const bpBV=r=>!r.t?'<span style="color:var(--mute)">아직 등록되지 않았어요</span>':r.t==="n"?"보너스 없음":r.t==="a"?`${esc(r.k)} 속성 <b>+50</b>`:r.t==="g"?`${esc(r.k)} 보석 <b>레벨 +3</b>`:`${esc(r.k)} 스킬 <b>레벨 +3</b>`;
@@ -597,7 +597,7 @@ const saveNOPIC=()=>{try{localStorage.setItem(NKEY,JSON.stringify([...NOPIC]))}c
 const SEL={dgp:new Set(),dg:new Set(),gem:new Set(),sk:new Set(),mat:new Set(),fu:new Set()};
 const DKEY="wm-forge-dogam";let DGS={};try{DGS=JSON.parse(localStorage.getItem(DKEY)||"{}")||{}}catch(e){DGS={}}
 const IKEY="wm-forge-icons";let CI={};try{CI=JSON.parse(localStorage.getItem(IKEY)||"{}")||{}}catch(e){}
-const cimg=(k,sz)=>CI[k]&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(CI[k])?`<img class="ic" src="${CI[k]}" width="${sz}" height="${sz}" alt="">`:"";
+const cimg=(k,sz)=>PIC()&&CI[k]&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(CI[k])?`<img class="ic" src="${CI[k]}" width="${sz}" height="${sz}" alt="">`:"";
 const gemIcon=(n,sz=22)=>cimg("g:"+n,sz)||gemIcon0(n,sz);
 const skIcon=(n,sz=22)=>cimg("s:"+n,sz)||skIcon0(n,sz);
 const matIcon=(i,sz=26)=>cimg("m:"+MATS[i][0],sz)||matIcon0(i,sz);
@@ -757,7 +757,7 @@ function drawList(){if(typeof fillPics==="function")fillPics();if($("bpBox")&&$(
   $("list").innerHTML=w.length?w.map(x=>{
     const leg=x.v>=30000;
     const fs=fusOf(x);
-    return `<div class="w"><div class="wl">${wIcon(x.n,40)||'<span class="noimg"></span>'}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${(x.fu||[]).length?` · <span style="color:${FUS[x.fu[0]]||"#fff"}">융합 ${esc(x.fu.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
+    return `<div class="w"><div class="wl">${wIcon(x.n,40)||(PIC()?'<span class="noimg"></span>':"")}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${(x.fu||[]).length?` · <span style="color:${FUS[x.fu[0]]||"#fff"}">융합 ${esc(x.fu.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
       <div class="wval">${fmt(x.v)}</div><div class="det">
       ${[
         (x.atk||x.hp||x.sp)?`${x.atk?`<span class="tag">공격 ${esc(x.atk)}</span>`:""}${x.hp?`<span class="tag">HP ${esc(x.hp)}</span>`:""}${x.sp?`<span class="tag">공속 ${esc(String(x.sp))}</span>`:""}`:"",
@@ -916,9 +916,9 @@ $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sampl
 let icTarget="";
 const wKey=n=>"w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim();
 let SPIC={};const spic=n=>SPIC[bpKey(n)]||"";
-const wIcon=(n,s)=>(CI[wKey(n)]||spic(n))?`<img src="${CI[wKey(n)]||spic(n)}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
-const fuPill=(f,extra="",attrs="",tag="span")=>`<${tag} class="fupill ${extra}" ${attrs}><span class="fuic" ${attrs}>${CI["f:"+f]?`<img src="${CI["f:"+f]}" alt="" ${attrs}>`:""}</span><span class="fun" style="color:${FUS[f]||"#fff"}" ${attrs}>${esc(f)}</span>${tag==="button"&&extra.includes("rm")?`<span class="fux" ${attrs}>✕</span>`:""}</${tag}>`;
-const fuIcon=(f,sz=20)=>CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
+const wIcon=(n,s)=>PIC()&&(CI[wKey(n)]||spic(n))?`<img src="${CI[wKey(n)]||spic(n)}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
+const fuPill=(f,extra="",attrs="",tag="span")=>`<${tag} class="fupill ${extra}" ${attrs}><span class="fuic" ${attrs}>${PIC()&&CI["f:"+f]?`<img src="${CI["f:"+f]}" alt="" ${attrs}>`:""}</span><span class="fun" style="color:${FUS[f]||"#fff"}" ${attrs}>${esc(f)}</span>${tag==="button"&&extra.includes("rm")?`<span class="fux" ${attrs}>✕</span>`:""}</${tag}>`;
+const fuIcon=(f,sz=20)=>PIC()&&CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
 function drawFuIcons(){if(!$("fuIcList"))return;$("fuIcList").innerHTML=Object.keys(FUS).map(f=>`<div data-sel="fu|f:${esc(f)}" class="${CI["f:"+f]?"on ":""}${SEL.fu.has("f:"+f)?"sel":""}">${CI["f:"+f]?fuIcon(f,56):`<i class="ph" style="display:block;background:${FUS[f]}22;border:1px dashed ${FUS[f]}"></i>`}<span style="color:${FUS[f]}">${esc(f)}</span></div>`).join("");selTb("fu")}
 function drawIcons(){drawFuIcons();
   const q="";
@@ -1205,7 +1205,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_N=8,MAN_V="24";
+const MAN_N=8,MAN_V="25";
 $("manBtn").onclick=()=>{const b=$("manImgs");if(!b.childElementCount)b.innerHTML=Array.from({length:MAN_N},(_,i)=>`<a href="manual/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${MAN_N}" src="manual/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
