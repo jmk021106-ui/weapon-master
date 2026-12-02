@@ -243,7 +243,6 @@ img.ic{border-radius:5px;object-fit:cover}
     <h2>합성 기록 <span class="note" id="hCnt"></span></h2>
     <p class="note">추천 카드에서 "이 조합으로 합성"을 누르거나, 아래 버튼으로 직접 기록할 수 있어요. 기록하면 내 무기 목록이 합성 후 상태로 바뀌어요.</p>
     <div class="row" style="margin:4px 0 14px;gap:8px"><button class="go" id="synOpen" type="button">합성 직접 기록하기</button><button type="button" id="synUndo" hidden>마지막 합성 취소</button></div><p class="note" id="synUndoMsg"></p>
-    <div id="hAcc" class="adm note" style="background:#16122a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px"></div>
     <div id="hList" class="note"></div>
   </section>
 
@@ -731,8 +730,7 @@ function drawSyn(){
   $("sM").innerHTML=`<option value="-1">재료 없음</option>`+MATS.map(([n],i)=>`<option value="${i}" ${(st.m[i]||0)<1?"disabled":""}>${n} (${st.m[i]||0}개)</option>`).join("");
   if(keepA)$("sA").value=keepA;if(keepB)$("sB").value=keepB;if(keepM)$("sM").value=keepM;
   const h=st.h||[];$("hCnt").textContent=h.length?`${h.length}회`:"";$("synUndo").hidden=!st.u;
-  $("hList").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(r.t)} · ${esc(r.a)} + ${esc(r.b)}${r.m?` + ${esc(r.m)}`:""} → <b style="color:var(--gold)">${esc(r.k)} ${fmt(r.v)}</b> (전: ${fmt(r.va)} / ${fmt(r.vb)})${r.pr?`<div class="adm" style="font-size:12px;color:#9fd6ff">예상 평균 ${fmt(r.pr.m)} (10~90%: ${fmt(r.pr.lo)}~${fmt(r.pr.hi)}) · 실제 ${r.v>=r.pr.m?"+":""}${((r.v/r.pr.m-1)*100).toFixed(1)}% ${r.v>=r.pr.lo&&r.v<=r.pr.hi?"✓ 범위 안":"✕ 범위 밖"}</div>`:""}</div>`).join(""):"아직 기록이 없어요.";
-  const pr=h.filter(r=>r.pr&&r.pr.m>0);$("hAcc").innerHTML=pr.length?`<b>예상 대비 실제 (관리자용)</b> · 기록 ${pr.length}회 · 평균 차이 ${(pr.reduce((s,r)=>s+Math.abs(r.v/r.pr.m-1),0)/pr.length*100).toFixed(1)}% · 10~90% 범위 안 ${pr.filter(r=>r.v>=r.pr.lo&&r.v<=r.pr.hi).length}/${pr.length}회 <span class="note">(잘 맞으면 약 80%가 범위 안)</span>`:'<b>예상 대비 실제 (관리자용)</b> · 이제부터 합성을 기록하면 예상과 실제를 비교해 보여 줘요.';
+  $("hList").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(r.t)} · ${esc(r.a)} + ${esc(r.b)}${r.m?` + ${esc(r.m)}`:""} → <b style="color:var(--gold)">${esc(r.k)} ${fmt(r.v)}</b> (전: ${fmt(r.va)} / ${fmt(r.vb)})</div>`).join(""):"아직 기록이 없어요.";
 }
 $("sGo").onclick=()=>{
   const a=st.w.find(x=>x.id===$("sA").value),b=st.w.find(x=>x.id===$("sB").value);
