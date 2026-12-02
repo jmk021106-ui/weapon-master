@@ -43,7 +43,7 @@ h2{font-size:22px;margin-bottom:12px}
 .whead{display:flex;justify-content:space-between;align-items:center;gap:10px}.fab{border-radius:999px!important}
 @media(max-width:700px){.fab{position:fixed;right:16px;bottom:84px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.45)}}
 .gp{font-size:13px;color:var(--mute);font-weight:700;margin:16px 2px 6px}
-.trait{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trait label{display:block;font-size:12px;margin-bottom:3px}.trait input{width:100%}.tlv{display:flex;align-items:center;gap:4px}.tlv span{font-size:12px;opacity:.7}.tlv #tL,.tlv #tLH{width:76px;flex:none;padding-left:8px;padding-right:4px;text-align:center}.tlv #tA,.tlv #tH{flex:1;min-width:0}
+.trait{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trait label{display:block;font-size:12px;margin-bottom:3px}.trait input{width:100%}.tlv{display:flex;align-items:center;gap:4px}.tlv span{font-size:12px;opacity:.7}.tlv #tL,.tlv #tLH{width:76px;flex:none;padding-left:8px;padding-right:4px;text-align:center}.tlv #tA,.tlv #tH{flex:1;min-width:0;background:transparent;border-color:transparent;color:var(--gold);font-weight:700;pointer-events:none;padding-left:4px}.tlv input.need{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .acc details{margin:0;border-bottom:1px solid var(--line);padding:0 14px}.acc details:last-child{border-bottom:0}
 .acc summary{list-style:none;gap:10px;min-height:56px}.acc summary::-webkit-details-marker{display:none}
@@ -236,8 +236,8 @@ img.ic{border-radius:5px;object-fit:cover}
 
   <section class="pane" id="p-set" hidden>
     <p class="gp">내 특성</p>
-    <div class="trait"><div><label for="tA">무기 공격력</label><div class="tlv"><span>Lv</span><input id="tL" type="number" min="1" max="3000" inputmode="numeric" placeholder="레벨" aria-label="무기 공격력 특성 레벨"><input id="tA" type="text" value="11.2P" autocomplete="off"></div></div><div><label for="tH">무기 HP</label><div class="tlv"><span>Lv</span><input id="tLH" type="number" min="1" max="3000" inputmode="numeric" placeholder="레벨" aria-label="무기 HP 특성 레벨"><input id="tH" type="text" value="41.3P" autocomplete="off"></div></div></div>
-    <p class="note" style="margin:6px 0 0">공격력·HP는 <b>레벨</b>만 넣어도 수치가 자동으로 채워져요.</p>
+    <div class="trait"><div><label for="tA">무기 공격력</label><div class="tlv"><span>Lv</span><input id="tL" type="number" min="1" max="3000" inputmode="numeric" placeholder="레벨" aria-label="무기 공격력 특성 레벨"><input id="tA" type="text" value="11.2P" autocomplete="off" readonly tabindex="-1" title="레벨을 넣으면 자동으로 바뀌어요"></div></div><div><label for="tH">무기 HP</label><div class="tlv"><span>Lv</span><input id="tLH" type="number" min="1" max="3000" inputmode="numeric" placeholder="레벨" aria-label="무기 HP 특성 레벨"><input id="tH" type="text" value="41.3P" autocomplete="off" readonly tabindex="-1" title="레벨을 넣으면 자동으로 바뀌어요"></div></div></div>
+    <p class="note" style="margin:6px 0 0">강화 › 특성의 <b>레벨</b>을 넣으면 수치가 자동으로 계산돼요.</p>
     <p class="note" style="margin:4px 0 0">단위는 대소문자를 구분해요.</p>
     <p class="note" id="trMsg" style="margin:6px 0 0;color:var(--acc,#f5b82e)"></p>
     <p class="gp">합성 계산</p>
@@ -1177,8 +1177,8 @@ function lvAtk(L){return 325.6e15*1.05**(L-739)}
 function fmt1(v){const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(v/10**k[1]).toFixed(1)+k[0]:String(Math.round(v))}
 function lvHp(L){return 852.4e15*1.05**(L-722)}
 function syncL(vid,lid,fn,r0,l0){const a=pv($(vid).value);if(!(a>0)){$(lid).value="";return}const L=l0+Math.log(a/r0)/Math.log(1.05),r=Math.round(L);$(lid).value=r>=1&&Math.abs(pv(fmt1(fn(r)))/a-1)<0.002?r:""}
-function syncTL(){syncL("tA","tL",lvAtk,325.6e15,739);syncL("tH","tLH",lvHp,852.4e15,722)}
-[["tL","tA",lvAtk],["tLH","tH",lvHp]].forEach(([lid,vid,fn])=>$(lid).addEventListener("change",()=>{const L=Math.round(+$(lid).value);if(!(L>=1&&L<=3000))return;$(lid).value=L;$(vid).value=fmt1(fn(L));rescale();save();calc()}));
+function syncTL(){syncL("tA","tL",lvAtk,325.6e15,739);syncL("tH","tLH",lvHp,852.4e15,722);["tL","tLH"].forEach(id=>$(id).classList.toggle("need",!$(id).value))}
+[["tL","tA",lvAtk],["tLH","tH",lvHp]].forEach(([lid,vid,fn])=>$(lid).addEventListener("change",()=>{const L=Math.round(+$(lid).value);if(!(L>=1&&L<=3000))return;$(lid).value=L;$(lid).classList.remove("need");$(vid).value=fmt1(fn(L));rescale();save();calc()}));
 $("tA").addEventListener("change",syncTL);$("tH").addEventListener("change",syncTL);
 $("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
@@ -1203,7 +1203,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_N=8,MAN_V="23";
+const MAN_N=8,MAN_V="24";
 $("manBtn").onclick=()=>{const b=$("manImgs");if(!b.childElementCount)b.innerHTML=Array.from({length:MAN_N},(_,i)=>`<a href="manual/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${MAN_N}" src="manual/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
