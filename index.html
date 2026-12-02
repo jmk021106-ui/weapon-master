@@ -876,7 +876,7 @@ function prevHTML(a,b){
   const fu=[...new Set([...(a.fu||[]),...(b.fu||[])])];
   if(!base.length&&!add.length&&!dmg.length&&!res.length&&!fu.length)return "";
   return `<div class="pv vv"><div class="pvt">◇ 합성 미리보기 ◇</div>${row("기본 속성",base)}${row("추가 속성",add)}${row("특수 속성",dmg)}${row("특수 저항",res)}${fu.length?`<div class="pvh">융합속성 (각각 사라질 수 있어요)</div><div class="pvr">${fu.map(f=>fuPill(f)).join("")}</div>`:""}<p class="pvn">보석으로 올라간 수치는 빼고 계산했어요. 보석이 남으면 그만큼 더 높게 나와요. 속성마다 아예 사라질 수도 있어요.</p></div>`}
-const pwF=v=>v>0?(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+"X":"—";
+const pwF=v=>v>0?fmt1(v*10**UNIT.X):"—";
 function drawRes(out,target,ok){
   LAST=[out,target,ok];const mode=$("resSort").value;
   const pwv=r=>r.pw>0?r.pw:-1;
