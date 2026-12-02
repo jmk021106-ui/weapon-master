@@ -458,7 +458,7 @@ const bpList=()=>(typeof TIER!=="undefined"&&TIER==="ADMIN"&&BPX)?BPX:BPG;
 const bpKey=n=>String(n||"").replace(/\s*\(일반\)\s*$/,"").replace(/[^가-힣A-Za-z0-9]/g,"");
 function bpOf(x){const k=bpKey(x&&x.n);if(!k)return null;return bpList().find(e=>bpKey(e.n)===k)||null}
 const bpGemAdd=(x,gn)=>{const b=bpOf(x);return b&&b.t==="g"&&b.k===gn?3:0};
-async function loadBP(){for(const u of BP_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list)){BPG=j.list;try{localStorage.setItem(BPK,JSON.stringify(BPG))}catch(e){}if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList();return}}}catch(e){}}}
+async function loadBP(){for(const u of BP_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list)){BPG=j.list;try{localStorage.setItem(BPK,JSON.stringify(BPG))}catch(e){}if(BPX&&BPX.every(e=>BPG.some(g=>bpKey(g.n)===bpKey(e.n)&&(g.t||"")===(e.t||"")&&(g.k||"")===(e.k||"")))){BPX=null;try{localStorage.removeItem(BPE)}catch(e){}}if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList();return}}}catch(e){}}}
 const fmtU=v=>{if(!(v>0))return "0";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(Math.floor(v/10**k[1]*10)/10)+k[0]:String(Math.floor(v))};
 const dmgBonus=(n,add=0)=>{const L=gemBonus(n,add);return L?pv($("tA").value)*L/750:0};
 function dvB(x,i){const raw=pv(x.dv&&x.dv[i]);if(!(raw>0))return raw;const gn=GL_D[i];return (x.g||[]).includes(gn)?Math.max(raw-dmgBonus(gn,bpGemAdd(x,gn)),1e-30):raw}
