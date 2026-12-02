@@ -1,0 +1,40 @@
+name: 디스코드 이미지 올리기
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "채널 ID"
+        required: true
+      files:
+        description: "올릴 파일 (쉼표로 구분, 저장소 경로)"
+        required: true
+      text:
+        description: "같이 보낼 글 (비워도 됨)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 디스코드에 올리기
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          CHANNEL: ${{ inputs.channel }}
+          FILES: ${{ inputs.files }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          set -e
+          [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]] || { echo "채널 ID 형식 오류"; exit 1; }
+          args=(); i=0
+          IFS=',' read -ra FS <<< "$FILES"
+          for f in "${FS[@]}"; do f="$(echo "$f" | xargs)"; [[ "$f" == announce/* && -f "$f" ]] || { echo "파일 없음: $f"; exit 1; }; args+=(-F "files[$i]=@$f"); i=$((i+1)); done
+          payload=$(jq -nc --arg c "$TEXT" '{content:$c}')
+          code=$(curl -s -o resp.json -w "%{http_code}" -H "Authorization: Bot $DISCORD_TOKEN" --form-string "payload_json=$payload" "${args[@]}" "https://discord.com/api/v10/channels/$CHANNEL/messages")
+          echo "HTTP $code"; jq -r '.id // .message // .' resp.json
+          [[ "$code" == 200 ]]
