@@ -478,6 +478,7 @@ const bpList=()=>(typeof TIER!=="undefined"&&TIER==="ADMIN"&&BPX)?BPX:BPG;
 const bpKey=n=>String(n||"").replace(/\s*\(일반\)\s*$/,"").replace(/[^가-힣A-Za-z0-9]/g,"");
 function bpOf(x){const k=bpKey(x&&x.n);if(!k)return null;return bpList().find(e=>bpKey(e.n)===k)||null}
 const bpGemAdd=(x,gn)=>{const b=bpOf(x);return b&&b.t==="g"&&b.k===gn?3:0};
+async function loadSPIC(){try{const r=await fetch("dogam/index.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const m={};for(const[n,f]of Object.entries(j.map||{}))m[bpKey(n)]="dogam/"+f+"?v="+(j.v||1);SPIC=m;if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList()}catch(e){}}
 async function loadBP(){for(const u of BP_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list)){BPG=j.list;try{localStorage.setItem(BPK,JSON.stringify(BPG))}catch(e){}if(BPX&&BPX.every(e=>BPG.some(g=>bpKey(g.n)===bpKey(e.n)&&(g.t||"")===(e.t||"")&&(g.k||"")===(e.k||"")))){BPX=null;try{localStorage.removeItem(BPE)}catch(e){}}if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList();return}}}catch(e){}}}
 const fmtU=v=>{if(!(v>0))return "0";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(Math.floor(v/10**k[1]*10)/10)+k[0]:String(Math.floor(v))};
 const dmgBonus=(n,add=0)=>{const L=gemBonus(n,add);return L?pv($("tA").value)*L/750:0};
@@ -527,7 +528,7 @@ function drawMem(){if(!MEM)return;const q=$("memQ").value.trim().toLowerCase(),L
   if(MEM.updated){const d=new Date(MEM.updated);$("memMsg").textContent=`마지막 갱신: ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}}
 const BPT={a:"속성",g:"보석",s:"스킬",n:"없음"};
 const bpTargets=t=>t==="a"?[...GL_A,...GL_D,...GL_Z]:t==="g"?GL_ALL:t==="s"?Object.values(SKILLS).flat():[];
-function bpPic(n){const w=CI["w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim()];if(w)return w;const d=typeof DGS!=="undefined"?DGS[bpKey(n)]:null;return d||""}
+function bpPic(n){const w=CI["w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim()];if(w)return w;const sp=typeof spic==="function"?spic(n):"";if(sp)return sp;const d=typeof DGS!=="undefined"?DGS[bpKey(n)]:null;return d||""}
 let BPF="",BPSEL=null;
 function bpRows(){const L=bpList(),rows=L.map((e,i)=>({...e,i}));for(const x of st.w){const k=bpKey(x.n);if(k&&!rows.some(r=>bpKey(r.n)===k))rows.push({n:String(x.n).replace(/\s*\(일반\)\s*$/,""),t:"",k:"",i:-1})}return rows}
 const bpBV=r=>!r.t?'<span style="color:var(--mute)">아직 등록되지 않았어요</span>':r.t==="n"?"보너스 없음":r.t==="a"?`${esc(r.k)} 속성 <b>+50</b>`:r.t==="g"?`${esc(r.k)} 보석 <b>레벨 +3</b>`:`${esc(r.k)} 스킬 <b>레벨 +3</b>`;
@@ -914,7 +915,8 @@ $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sampl
 
 let icTarget="";
 const wKey=n=>"w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim();
-const wIcon=(n,s)=>CI[wKey(n)]?`<img src="${CI[wKey(n)]}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
+let SPIC={};const spic=n=>SPIC[bpKey(n)]||"";
+const wIcon=(n,s)=>(CI[wKey(n)]||spic(n))?`<img src="${CI[wKey(n)]||spic(n)}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
 const fuPill=(f,extra="",attrs="",tag="span")=>`<${tag} class="fupill ${extra}" ${attrs}><span class="fuic" ${attrs}>${CI["f:"+f]?`<img src="${CI["f:"+f]}" alt="" ${attrs}>`:""}</span><span class="fun" style="color:${FUS[f]||"#fff"}" ${attrs}>${esc(f)}</span>${tag==="button"&&extra.includes("rm")?`<span class="fux" ${attrs}>✕</span>`:""}</${tag}>`;
 const fuIcon=(f,sz=20)=>CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
 function drawFuIcons(){if(!$("fuIcList"))return;$("fuIcList").innerHTML=Object.keys(FUS).map(f=>`<div data-sel="fu|f:${esc(f)}" class="${CI["f:"+f]?"on ":""}${SEL.fu.has("f:"+f)?"sel":""}">${CI["f:"+f]?fuIcon(f,56):`<i class="ph" style="display:block;background:${FUS[f]}22;border:1px dashed ${FUS[f]}"></i>`}<span style="color:${FUS[f]}">${esc(f)}</span></div>`).join("");selTb("fu")}
@@ -1228,7 +1230,7 @@ $("gRecent").onclick=e=>{const n=e.target.dataset.n;if(n){if(TIER)enter(n);else 
 $("swap").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);showGate()};
 window.addEventListener("hashchange",()=>{const n=hn();if(n&&n!==nick){if(TIER)enter(n);else tryEnter(n)}else if(!n)showGate()});
 drawForm();
-loadBP();loadNotice();(async()=>{const n=hn(),c=savedCode();showGate();if(n)$("gNick").value=n;if(!c)return;$("gMsg").textContent="코드를 확인하고 있어요…";const t=await checkTier(c);
+loadBP();loadSPIC();loadNotice();(async()=>{const n=hn(),c=savedCode();showGate();if(n)$("gNick").value=n;if(!c)return;$("gMsg").textContent="코드를 확인하고 있어요…";const t=await checkTier(c);
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.";return}
   if(!t){lockOut("이용 권한이 없어요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.");if(n)$("gNick").value=n;return}
   applyTier(t);$("gMsg").textContent="";if(n)enter(n)})();
