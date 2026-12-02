@@ -24,7 +24,7 @@ h2{font-size:22px;margin-bottom:12px}
 .top{padding:16px max(4vw,14px) 10px;background:linear-gradient(180deg,#2a1f4a,var(--bg));max-width:820px;margin:0 auto}
 .top .t1{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .top h1{font-size:clamp(22px,4vw,30px)}
-.hr{display:flex;align-items:center;gap:8px}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.manimgs img{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}
 .goal{display:flex;gap:8px;align-items:center;margin-top:12px}.goal label{white-space:nowrap}.goal input{flex:1;max-width:200px}.goal .go{flex:none}
 .savedrow{margin-top:4px;gap:8px;justify-content:flex-end}.savedrow .saved{font-size:12px}
 .tabs{display:flex;gap:4px;max-width:820px;margin:0 auto;padding:0 max(4vw,14px);position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -178,7 +178,7 @@ img.ic{border-radius:5px;object-fit:cover}
 <div id="app" hidden>
 <header class="top">
   <div class="t1"><h1>무기마스터 합성 추천기 <span id="tierBadge" class="tierb"></span></h1>
-    <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button><button class="small" id="memBtn" type="button" hidden>멤버 코드</button></div></div>
+    <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button><button class="small" id="memBtn" type="button" hidden>멤버 코드</button><button class="small" id="manBtn" type="button">📖 사용법</button></div></div>
   <div class="goal">
     <label for="target">목표 가치</label>
     <input id="target" type="number" value="50000" step="1000">
@@ -332,6 +332,10 @@ img.ic{border-radius:5px;object-fit:cover}
   </section>
 </main>
 
+<div class="ov" id="shMan" hidden><div class="sheet" role="dialog" aria-label="사용 설명서">
+  <div class="shh"><b>📖 사용 설명서</b><button type="button" class="small x" data-close="shMan">닫기</button></div>
+  <p class="note" style="margin:0 0 10px">글씨가 작으면 그림을 눌러 크게 보세요.</p><div id="manImgs" class="manimgs"></div>
+</div></div>
 <div class="ov" id="shMem" hidden><div class="sheet" role="dialog" aria-label="멤버 코드">
   <div class="shh"><b>멤버 코드 <span class="note" id="memCnt"></span></b><button type="button" class="small x" data-close="shMem">닫기</button></div>
   <input id="memQ" type="text" placeholder="이름 검색" autocomplete="off" style="width:100%;margin-bottom:8px">
@@ -618,11 +622,11 @@ $("fSave").onclick=()=>{
   const n=$("fName").value.trim(),v=+$("fVal").value,wasEdit=!!form.edit;
   if(!n||!v){$("fMsg").textContent="이름과 무기 가치는 꼭 넣어 주세요.";$(n?"fVal":"fName").focus();return}
   const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:getV().map(x=>x?1:0),dv:getV(),z:getZ(),a:getA(),atk:$("fAtk").value.trim(),hp:$("fHp").value.trim(),sp:+$("fSp").value>0?+$("fSp").value:"",fu:[...form.f],r:$("fRank").checked};
-  if(st.sample){st.sample=false}
+  let clrS=false;if(st.sample&&!wasEdit&&!(syn&&syn.keep)){st.w=[];st.m=(st.m||[]).map(()=>0);st.h=[];delete st.u;st.sample=false;clrS=true}
   const wasSyn=!!(syn&&syn.keep===obj.id);if(!wasSyn)delete st.u;else st.u={w:JSON.parse(JSON.stringify(st.w)),m:[...st.m],h:JSON.parse(JSON.stringify(st.h||[]))};
   const i=st.w.findIndex(x=>x.id===obj.id);if(i>=0)st.w[i]=obj;else st.w.push(obj);applySyn(obj);
   save();if(wasSyn)mark(`✓ 합성 반영·저장됨: ${obj.n} ${fmt(obj.v)}`);resetForm();drawList();drawFus();drawSyn();drawMats();if(wasSyn){tab("rec");run()}
-  if(wasEdit||wasSyn){closeSh("shForm")}else{$("fMsg").textContent=`✓ ${n} 저장했어요. 다음 무기를 넣거나 닫기를 누르세요.`;$("fName").focus()}
+  if(wasEdit||wasSyn){closeSh("shForm")}else{$("fMsg").textContent=`✓ ${clrS?"예시 무기는 지우고 ":""}${n} 저장했어요. 다음 무기를 넣거나 닫기를 누르세요.`;$("fName").focus()}
 };
 
 
@@ -1169,6 +1173,8 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
+const MAN_N=7,MAN_V="21";
+$("manBtn").onclick=()=>{const b=$("manImgs");if(!b.childElementCount)b.innerHTML=Array.from({length:MAN_N},(_,i)=>`<a href="manual/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${MAN_N}" src="manual/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
 $("memQ").oninput=drawMem;
