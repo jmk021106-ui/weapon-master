@@ -43,7 +43,7 @@ h2{font-size:22px;margin-bottom:12px}
 .whead{display:flex;justify-content:space-between;align-items:center;gap:10px}.fab{border-radius:999px!important}
 @media(max-width:700px){.fab{position:fixed;right:16px;bottom:84px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.45)}}
 .gp{font-size:13px;color:var(--mute);font-weight:700;margin:16px 2px 6px}
-.trait{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trait label{display:block;font-size:12px;margin-bottom:3px}.trait input{width:100%}
+.trait{display:grid;grid-template-columns:1fr 1fr;gap:10px}.trait label{display:block;font-size:12px;margin-bottom:3px}.trait input{width:100%}.tlv{display:flex;align-items:center;gap:4px}.tlv span{font-size:12px;opacity:.7}.tlv #tL{width:76px;flex:none;padding-left:8px;padding-right:4px;text-align:center}.tlv #tA{flex:1;min-width:0}
 .acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .acc details{margin:0;border-bottom:1px solid var(--line);padding:0 14px}.acc details:last-child{border-bottom:0}
 .acc summary{list-style:none;gap:10px;min-height:56px}.acc summary::-webkit-details-marker{display:none}
@@ -225,7 +225,8 @@ img.ic{border-radius:5px;object-fit:cover}
 
   <section class="pane" id="p-set" hidden>
     <p class="gp">내 특성</p>
-    <div class="trait"><div><label for="tA">무기 공격력</label><input id="tA" type="text" value="11.2P" autocomplete="off"></div><div><label for="tH">무기 HP</label><input id="tH" type="text" value="41.3P" autocomplete="off"></div></div>
+    <div class="trait"><div><label for="tA">무기 공격력</label><div class="tlv"><span>Lv</span><input id="tL" type="number" min="1" max="3000" inputmode="numeric" placeholder="레벨" aria-label="무기 공격력 특성 레벨"><input id="tA" type="text" value="11.2P" autocomplete="off"></div></div><div><label for="tH">무기 HP</label><input id="tH" type="text" value="41.3P" autocomplete="off"></div></div>
+    <p class="note" style="margin:6px 0 0">공격력은 <b>레벨</b>만 넣어도 수치가 자동으로 채워져요 (레벨당 ×1.05).</p>
     <p class="note" id="trMsg" style="margin:6px 0 0;color:var(--acc,#f5b82e)"></p>
     <p class="gp">합성 계산</p>
     <div class="acc">
@@ -517,7 +518,7 @@ function enter(n){
   if(hn()!==n)location.hash=encodeURIComponent(n);
   $("gate").hidden=true;$("app").hidden=false;$("who").textContent=`${n} 님의 무기`;document.title=`${n} · 무기마스터 합성 추천기`;
   if(st.cfg){$("target").value=st.cfg.t||50000;$("sims").value=st.cfg.n||2000;$("tA").value=st.cfg.ta||"11.2P";$("tH").value=st.cfg.th||"41.3P"}else{$("tA").value="11.2P";$("tH").value="41.3P";$("target").value=50000;$("sims").value=2000}
-  drawGemLv(st.cfg&&st.cfg.gl);setTimeout(()=>typeof chkAllUnits==="function"&&chkAllUnits(),0);PREV={ta:pv($("tA").value),th:pv($("tH").value)};
+  drawGemLv(st.cfg&&st.cfg.gl);setTimeout(()=>typeof chkAllUnits==="function"&&chkAllUnits(),0);PREV={ta:pv($("tA").value),th:pv($("tH").value)};if(typeof syncTL==="function")syncTL();
   resetForm();drawList();drawMats();drawFus();drawSyn();
   mark(st.w.length?`✓ 저장된 목록 불러옴 · 무기 ${st.w.length}개`:"아직 저장된 무기가 없어요");
   if(st.w.length)run();else{$("res").innerHTML=`<div class="empty">"내 무기" 탭에서 무기를 2개 이상 넣으면 추천이 나와요</div>`;$("resNote").textContent=""}
@@ -1134,6 +1135,11 @@ function fixScale(){
 function drawFix(){const ok=w=>pv(w.atk)>0&&pv(w.hp)>0,v=$("fixW").value,L=[...st.w].sort((a,b)=>ok(b)-ok(a)||b.v-a.v);
   $("fixW").innerHTML=(L.length?`<option value="">무기 선택…</option>`:`<option value="">등록한 무기가 없어요</option>`)+L.map(w=>`<option value="${w.id}"${ok(w)?"":" disabled"}>${esc(w.n)}${ok(w)?"":" (공격력·HP 없음)"}</option>`).join("");if(v)$("fixW").value=v;
   const n=st.w.filter(ok).length;if($("fixNote"))$("fixNote").textContent=st.w.length&&!n?"공격력·HP가 모두 들어간 무기가 있어야 바로잡을 수 있어요. 내 무기에서 무기 하나에 공격력과 HP(단위 포함, 예: 11.0P)를 먼저 넣어 주세요.":""}
+function lvAtk(L){return 325.6e15*1.05**(L-739)}
+function fmt1(v){const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(v/10**k[1]).toFixed(1)+k[0]:String(Math.round(v))}
+function syncTL(){const a=pv($("tA").value);if(!(a>0)){$("tL").value="";return}const L=739+Math.log(a/325.6e15)/Math.log(1.05),r=Math.round(L);$("tL").value=r>=1&&Math.abs(pv(fmt1(lvAtk(r)))/a-1)<0.002?r:""}
+$("tL").addEventListener("change",()=>{const L=Math.round(+$("tL").value);if(!(L>=1&&L<=3000))return;$("tL").value=L;$("tA").value=fmt1(lvAtk(L));rescale();save();calc()});
+$("tA").addEventListener("change",syncTL);
 $("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
 function chkUnit(el){const v=el.value.trim();const bad=v!==""&&/^[\d.,]+$/.test(v)&&+v.replace(/,/g,"")!==0;el.classList.toggle("nounit",bad);el.title=bad?"단위를 넣어주세요 (예: 11.2P)":"";
