@@ -56,6 +56,10 @@ h2{font-size:22px;margin-bottom:12px}
 @media(min-width:701px){.ov{align-items:center}.sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:88svh}}
 .shh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:var(--panel);padding:4px 0 10px;z-index:1;font-size:18px}
 body.lock{overflow:hidden}
+.gainb{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin-bottom:4px;display:inline-block;white-space:nowrap}.gainb.up{background:#1f6b3a;color:#b8ffcf}.gainb.dn{background:#7a1f2a;color:#ffc2cb}
+.adm{display:none!important}body[data-tier="ADMIN"] .adm{display:block!important}body[data-tier="ADMIN"] span.adm{display:inline!important}
+.cmp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:0 0 12px}.cmp[open]{padding-bottom:14px}.cmp .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmp select{width:100%}
+.notice{max-width:820px;margin:8px auto 0;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#3a2a10,#2a1f4a);border:1px solid var(--gold);display:flex;gap:10px;align-items:flex-start;font-size:14px;white-space:pre-wrap}.notice b{color:var(--gold)}.notice .x{margin-left:auto;flex:none}
 .bpt{border:1px solid var(--line);border-radius:12px;overflow:hidden}.bpr{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.2fr) auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line)}.bpr:last-child{border-bottom:0}.bpr.hd{background:#1b1631;color:var(--mute);font-size:12px;font-weight:700;padding:6px 10px}
 .bpr img,.bpr .ph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--panel2)}.bpr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bpr .bv{font-size:14px}.bpr .bv b{color:var(--gold)}.bpr.mine .nm::after{content:" ●";color:var(--gold);font-size:10px}.bpr.none .bv{color:var(--mute)}.bpr select,.bpr input{min-height:34px;font-size:13px;padding:4px 6px;width:100%}.bpr .ed{display:flex;gap:4px}
 .pv{margin-top:10px;border:2px solid #5ec8c8;border-radius:14px;padding:8px 12px 10px;background:#1b1630}.pvt{text-align:center;color:var(--gold);font-weight:900;font-size:15px;margin-bottom:2px}.pvh{text-align:center;color:var(--mute);font-size:12px;margin:8px 0 3px}.pvh::before,.pvh::after{content:" ◇ ";opacity:.6}.pvr{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-weight:800;font-size:15px}.pvn{text-align:center;color:var(--mute);font-size:11px;margin:8px 0 0}
@@ -182,6 +186,7 @@ img.ic{border-radius:5px;object-fit:cover}
   </div>
   <div class="row savedrow"><div class="saved" id="saved" role="status"></div><button class="small" id="saveBtn" type="button">저장</button></div>
 </header>
+<div class="notice" id="notice" hidden></div>
 <nav class="tabs" id="tabs">
   <button type="button" data-t="rec" class="on"><span>⚔</span>추천</button>
   <button type="button" data-t="w"><span>🗡</span>내 무기</button>
@@ -190,6 +195,11 @@ img.ic{border-radius:5px;object-fit:cover}
 </nav>
 <main class="wrap">
   <section class="pane" id="p-rec">
+    <details class="cmp vv" id="cmpBox"><summary>🔍 직접 골라 비교<small style="margin-left:auto;color:var(--mute);font-weight:400;font-size:12px">VVIP</small></summary>
+      <div class="cg"><select id="cA"></select><select id="cB"></select></div>
+      <div class="row" style="gap:8px;margin-top:8px"><select id="cM" style="flex:1"></select><button type="button" class="go" id="cGo">비교</button></div>
+      <div class="res" id="cRes" style="margin-top:10px"></div>
+    </details>
     <div class="sorts" id="sorts"><button type="button" class="chip on" data-s="p">확률순</button><button type="button" class="chip" data-s="v">가치순</button><button type="button" class="chip vv" data-s="w">전투력순</button></div>
     <select id="resSort" hidden><option value="p">목표 확률 순</option><option value="v">무기 가치 순</option><option value="w">예상 전투력 순</option></select>
     <h2 id="resTitle">추천 조합</h2>
@@ -209,6 +219,7 @@ img.ic{border-radius:5px;object-fit:cover}
     <h2>합성 기록 <span class="note" id="hCnt"></span></h2>
     <p class="note">추천 카드에서 "이 조합으로 합성"을 누르거나, 아래 버튼으로 직접 기록할 수 있어요. 기록하면 내 무기 목록이 합성 후 상태로 바뀌어요.</p>
     <div class="row" style="margin:4px 0 14px;gap:8px"><button class="go" id="synOpen" type="button">합성 직접 기록하기</button><button type="button" id="synUndo" hidden>마지막 합성 취소</button></div><p class="note" id="synUndoMsg"></p>
+    <div id="hAcc" class="adm note" style="background:#16122a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px"></div>
     <div id="hList" class="note"></div>
   </section>
 
@@ -289,6 +300,12 @@ img.ic{border-radius:5px;object-fit:cover}
         <button id="clear" type="button">모두 지우기</button>
       </div>
       <p class="note" id="ioMsg"></p>
+      </details>
+      <details class="adm" id="ntBox"><summary><i>📢</i>공지 띄우기<small>관리자</small></summary>
+      <p class="note">사이트 맨 위에 모두(VIP 이상)에게 보일 공지를 써요. 다 쓰면 복사해서 Claude에게 보내 주세요. 비우면 공지가 내려가요.</p>
+      <textarea id="ntText" rows="4" style="width:100%" placeholder="예: 12/3 새벽 2시~3시 점검이 있어요."></textarea>
+      <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" id="ntPrev">미리보기</button><button type="button" class="small" id="ntCopy">모두에게 적용용 복사</button></div>
+      <p class="note" id="ntMsg" style="color:var(--gold)"></p>
       </details>
       <details id="fixBox"><summary><i>🛠</i>무기 수치 바로잡기<small>공격력·HP가 이상할 때</small></summary>
         <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 모든 무기의 공격력·속성 피해·HP를 같은 비율로 바로잡아요.</p>
@@ -419,6 +436,12 @@ const ADD=["명중","회피","치명타","방어"];
 const GL_A=["명중","회피","치명타","방어"],GL_Z=["냉기 저항","화염 저항","번개 저항","암흑 저항"],GL_D=["냉기 피해","화염 피해","번개 피해","암흑 피해"],GL_ALL=["명중","치명타","회피","방어","냉기 피해","화염 피해","번개 피해","암흑 피해","냉기 저항","화염 저항","번개 저항","암흑 저항"];
 const GL_DEF={"명중":7,"치명타":9,"회피":7,"방어":10,"냉기 피해":7,"화염 피해":7,"번개 피해":7,"암흑 피해":8,"냉기 저항":7,"화염 저항":8,"번개 저항":7,"암흑 저항":7};
 const gemBonus=(n,add=0)=>{const el=document.getElementById("gl_"+GL_ALL.indexOf(n));let L=el?Math.max(0,Math.floor(+el.value||0)):0;if(L>0)L+=add;return L>0?150+12*(L-1):0};
+const NT_URLS=["https://raw.githubusercontent.com/jmk021106-ui/weapon-master/main/notice.json","notice.json"];let NT=null;
+function drawNotice(n){const el=$("notice");if(!el)return;NT=n||NT;let dis="";try{dis=localStorage.getItem("wm-forge-nt-x")||""}catch(e){}
+  if(!NT||!String(NT.text||"").trim()||dis===String(NT.id)){el.hidden=true;return}
+  el.innerHTML=`<span>📢</span><div>${esc(NT.text)}</div><button type="button" class="small x" id="ntX">닫기</button>`;el.hidden=false}
+async function loadNotice(){for(const u of NT_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();drawNotice(j);if($("ntText")&&!$("ntText").value)$("ntText").value=j.text||"";return}}catch(e){}}}
+document.addEventListener("click",e=>{if(e.target.id==="ntX"&&NT){try{localStorage.setItem("wm-forge-nt-x",String(NT.id))}catch(x){}$("notice").hidden=true}});
 const BP_URLS=["https://raw.githubusercontent.com/jmk021106-ui/weapon-master/main/blueprints.json","blueprints.json"],BPK="wm-forge-bp",BPE="wm-forge-bp-edit";
 let BPG=(()=>{try{return JSON.parse(localStorage.getItem(BPK)||"[]")}catch(e){return []}})(),BPX=(()=>{try{return JSON.parse(localStorage.getItem(BPE)||"null")}catch(e){return null}})();
 const bpList=()=>(typeof TIER!=="undefined"&&TIER==="ADMIN"&&BPX)?BPX:BPG;
@@ -655,13 +678,14 @@ function drawSyn(){
   $("sM").innerHTML=`<option value="-1">재료 없음</option>`+MATS.map(([n],i)=>`<option value="${i}" ${(st.m[i]||0)<1?"disabled":""}>${n} (${st.m[i]||0}개)</option>`).join("");
   if(keepA)$("sA").value=keepA;if(keepB)$("sB").value=keepB;if(keepM)$("sM").value=keepM;
   const h=st.h||[];$("hCnt").textContent=h.length?`${h.length}회`:"";$("synUndo").hidden=!st.u;
-  $("hList").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(r.t)} · ${esc(r.a)} + ${esc(r.b)}${r.m?` + ${esc(r.m)}`:""} → <b style="color:var(--gold)">${esc(r.k)} ${fmt(r.v)}</b> (전: ${fmt(r.va)} / ${fmt(r.vb)})</div>`).join(""):"아직 기록이 없어요.";
+  $("hList").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(r.t)} · ${esc(r.a)} + ${esc(r.b)}${r.m?` + ${esc(r.m)}`:""} → <b style="color:var(--gold)">${esc(r.k)} ${fmt(r.v)}</b> (전: ${fmt(r.va)} / ${fmt(r.vb)})${r.pr?`<div class="adm" style="font-size:12px;color:#9fd6ff">예상 평균 ${fmt(r.pr.m)} (10~90%: ${fmt(r.pr.lo)}~${fmt(r.pr.hi)}) · 실제 ${r.v>=r.pr.m?"+":""}${((r.v/r.pr.m-1)*100).toFixed(1)}% ${r.v>=r.pr.lo&&r.v<=r.pr.hi?"✓ 범위 안":"✕ 범위 밖"}</div>`:""}</div>`).join(""):"아직 기록이 없어요.";
+  const pr=h.filter(r=>r.pr&&r.pr.m>0);$("hAcc").innerHTML=pr.length?`<b>예상 대비 실제 (관리자용)</b> · 기록 ${pr.length}회 · 평균 차이 ${(pr.reduce((s,r)=>s+Math.abs(r.v/r.pr.m-1),0)/pr.length*100).toFixed(1)}% · 10~90% 범위 안 ${pr.filter(r=>r.v>=r.pr.lo&&r.v<=r.pr.hi).length}/${pr.length}회 <span class="note">(잘 맞으면 약 80%가 범위 안)</span>`:'<b>예상 대비 실제 (관리자용)</b> · 이제부터 합성을 기록하면 예상과 실제를 비교해 보여 줘요.';
 }
 $("sGo").onclick=()=>{
   const a=st.w.find(x=>x.id===$("sA").value),b=st.w.find(x=>x.id===$("sB").value);
   if(!a||!b||a===b){$("sMsg").textContent="서로 다른 무기 2개를 골라 주세요.";return}
   $("sMsg").textContent="";const mi=+$("sM").value;
-  syn={a:a.id,b:b.id,mi,keep:null,na:a.n,nb:b.n,va:a.v,vb:b.v};
+  syn={a:a.id,b:b.id,mi,keep:null,na:a.n,nb:b.n,va:a.v,vb:b.v};try{const r=evalPair(a,b,mi);syn.pr={m:Math.round(r.mean),lo:Math.round(r.lo),hi:Math.round(r.hi),p:r.p}}catch(e){}
   $("sKeep").innerHTML=[a,b].map(x=>`<label class="chip" style="min-height:44px;padding:0 14px"><input type="radio" name="keep" value="${esc(x.id)}"> ${esc(x.n)} 남음</label>`).join("");
   $("sLoseV").value="";$("sRes").hidden=false;$("sRes").scrollIntoView({block:"nearest"});
 };
@@ -679,7 +703,7 @@ function applySyn(saved){
   const a=st.w.find(x=>x.id===syn.a),b=st.w.find(x=>x.id===syn.b);const lose=syn.keep===syn.a?b:a;const before={va:syn.va,vb:syn.vb};
   if(lose){Object.assign(lose,{n:lose.n.replace(/\(일반\)$/,"")+"(일반)",v:syn.loseV,g:[],s:[],d:[0,0,0,0],dv:["","","",""],z:[0,0,0,0],a:[0,0,0,0]})}
   if(syn.mi>=0)st.m[syn.mi]=Math.max(0,(st.m[syn.mi]||0)-1);
-  const d=new Date();st.h=st.h||[];st.h.push({t:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,a:syn.na,b:syn.nb,m:syn.mi>=0?MATS[syn.mi][0]:"",k:saved.n,v:saved.v,va:syn.va,vb:syn.vb});
+  const d=new Date();st.h=st.h||[];st.h.push({t:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,a:syn.na,b:syn.nb,m:syn.mi>=0?MATS[syn.mi][0]:"",k:saved.n,v:saved.v,va:syn.va,vb:syn.vb,pr:syn.pr||null});
   syn=null;$("sRes").hidden=true;$("synBar").hidden=true;$("sA").value="";$("sB").value="";$("sM").value="-1";
   mark(`✓ 합성 반영: ${saved.n} ${fmt(saved.v)}`);
 }
@@ -781,6 +805,11 @@ function run(){
   step();
 }
 let LAST=null;
+function evalPair(a,b,mi){const target=+$("target").value||50000,N=Math.max(200,+$("sims").value||2000);
+  if(mi===undefined)mi=pickMat(a,b);const mat=mi>=0?MATS[mi]:null;const A=prep(a,FR),B=prep(b,FR);
+  R=rng(hash(JSON.stringify([a.n,a.v,b.n,b.v,mi,target,N,$("tA").value,$("tH").value])));
+  let hit=0,sum=0,leg=0,ps=0;const vs=[];for(let n=0;n<N;n++){const o=sim(A,B,mat);vs.push(o.v);sum+=o.v;ps+=o.p;if(o.v>=target)hit++;if(o.v>=30000)leg++}
+  vs.sort((x,y)=>x-y);return {a,b,mi,p:hit/N,mean:sum/N,leg:leg/N,hi:vs[Math.floor(N*.9)],lo:vs[Math.floor(N*.1)],pw:ps/N}}
 function prevHTML(a,b){
   const rng=(xs,f)=>{const v=xs.filter(q=>q>0);if(!v.length)return null;return f(Math.min(...v)*.7)+"~"+f(Math.max(...v)*1.2)};
   const U2=q=>{if(!(q>0))return "0";const e=Math.floor(Math.log10(q)),k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();const m=k?q/10**k[1]:q;return (m>=10?String(Math.floor(m)):(Math.floor(m*10)/10).toFixed(1))+(k?k[0]:"")},N2=q=>String(Math.floor(q)),row=(cls,items)=>items.length?`<div class="pvh">${cls}</div><div class="pvr">${items.join("")}</div>`:"";
@@ -802,16 +831,25 @@ function drawRes(out,target,ok){
   const top=out.slice(0,10),best=Math.max(...ok.map(x=>x.v)),mx=Math.max(top[0].p,.01);
   $("resTitle").textContent=mode==="v"?"평균 무기 가치 순위":mode==="w"?"예상 전투력 순위":`목표 ${fmt(target)} 도달 확률 순위`;
   $("resNote").textContent=`전설 무기 ${ok.length}개, 조합 ${out.length}개를 계산했어요. 지금 최고 무기 가치는 ${fmt(best)}입니다.`;
-  $("res").innerHTML=top.map((r,i)=>`<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
+  $("res").innerHTML=top.map((r,i)=>cardHTML(r,i,mx)).join("");
+}
+function gainB(r){const best=Math.max(r.a.v,r.b.v),d=r.mean-best;return `<div class="vv gainb ${d>=0?"up":"dn"}">평균 ${d>=0?"이득 +":"손해 −"}${fmt(Math.abs(d))}</div>`}
+function cardHTML(r,i,mx){return `<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
     <div><div class="combo">${wIcon(r.a.n,24)}${esc(r.a.n)}<span class="plus">+</span>${wIcon(r.b.n,24)}${esc(r.b.n)}</div>
       <div class="mat">${r.mi>=0?`<span class="mh">${matIcon(r.mi,20)}재료: ${MATS[r.mi][0]}</span>`:"재료 없음"}</div>
       <div class="one">전설 유지 ${Math.round(r.leg*100)}% · 평균 ${fmt(r.mean)}</div></div>
-    <div class="right"><div class="big">${(r.p*100).toFixed(1)}%</div><div class="sub">목표 도달</div></div>
+    <div class="right">${gainB(r)}<div class="big">${(r.p*100).toFixed(1)}%</div><div class="sub">목표 도달</div></div>
     <div class="more" style="grid-column:1/-1"><div class="bar"><i style="width:${(r.p/mx*100).toFixed(1)}%"></i></div>
       <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${prevHTML(r.a,r.b)}
-      <button class="go go2" data-sa="${esc(r.a.id)}" data-sb="${esc(r.b.id)}" data-sm="${r.mi}">이 조합으로 합성 →</button></div></div>`).join("");
-}
+      <button class="go go2" data-sa="${esc(r.a.id)}" data-sb="${esc(r.b.id)}" data-sm="${r.mi}">이 조합으로 합성 →</button></div></div>`}
 $("run").onclick=()=>{tab("rec");run()};
+function drawCmp(){const ok=[...st.w].filter(x=>x.v>=30000).sort((a,b)=>b.v-a.v),o=ok.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})${x.r?" · 랭킹":""}</option>`).join("");
+  for(const id of ["cA","cB"]){const v=$(id).value;$(id).innerHTML=`<option value="">무기 선택</option>`+o;if(v)$(id).value=v}
+  const m=$("cM").value;$("cM").innerHTML=`<option value="auto">재료: 자동 선택</option><option value="-1">재료 없음</option>`+MATS.map(([n],i)=>`<option value="${i}">${n} (${st.m[i]||0}개)</option>`).join("");if(m)$("cM").value=m}
+$("cmpBox").addEventListener("toggle",()=>{if($("cmpBox").open)drawCmp()});
+$("cGo").onclick=()=>{const a=st.w.find(x=>x.id===$("cA").value),b=st.w.find(x=>x.id===$("cB").value);if(!a||!b||a===b){$("cRes").innerHTML='<p class="note">서로 다른 무기 2개를 골라 주세요.</p>';return}
+  const m=$("cM").value,r=evalPair(a,b,m==="auto"?undefined:+m);$("cRes").innerHTML=cardHTML(r,0,Math.max(r.p,.01)).replace('<div class="card best">','<div class="card best open">').replace('<div class="rank">1</div>','<div class="rank">⚖</div>')};
+$("cRes").onclick=e=>$("res").onclick(e);
 $("resSort").onchange=()=>{if(LAST)drawRes(...LAST)};
 $("res").onclick=e=>{const b=e.target.dataset;if(b.sa){drawSyn();$("sA").value=b.sa;$("sB").value=b.sb;$("sM").value=b.sm;$("sRes").hidden=true;$("sMsg").textContent="";openSh("shSyn");return}
   const c=e.target.closest(".card");if(c)c.classList.toggle("open")};
@@ -1114,6 +1152,8 @@ $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memLis
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
 $("memQ").oninput=drawMem;
 $("bpQ").oninput=drawBp;
+$("ntPrev").onclick=()=>{try{localStorage.removeItem("wm-forge-nt-x")}catch(e){}drawNotice({text:$("ntText").value,id:"preview"});window.scrollTo(0,0)};
+$("ntCopy").onclick=async()=>{const s=JSON.stringify({id:Date.now(),text:$("ntText").value.trim()},null,1);try{await navigator.clipboard.writeText(s);$("ntMsg").textContent="복사했어요. Claude 채팅에 붙여 넣고 '공지 적용해줘'라고 보내 주세요."}catch(x){prompt("아래 내용을 복사해 주세요",s)}};
 $("bpTable").addEventListener("change",e=>{const t=e.target;if(t.dataset.bt!==undefined){const i=+t.dataset.bt,v=t.value,n=t.dataset.bn;bpEdit(L=>{const k=bpTargets(v)[0]||"";if(i>=0){if(!v)L.splice(i,1);else{L[i].t=v;L[i].k=k}}else if(v)L.push({n,t:v,k})})}
   else if(t.dataset.bk!==undefined){const i=+t.dataset.bk;bpEdit(L=>{if(L[i])L[i].k=t.value})}});
 $("bpTable").addEventListener("click",e=>{const d=e.target.dataset.bd;if(d===undefined)return;bpEdit(L=>L.splice(+d,1))});
@@ -1129,7 +1169,7 @@ $("gRecent").onclick=e=>{const n=e.target.dataset.n;if(n){if(TIER)enter(n);else 
 $("swap").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);showGate()};
 window.addEventListener("hashchange",()=>{const n=hn();if(n&&n!==nick){if(TIER)enter(n);else tryEnter(n)}else if(!n)showGate()});
 drawForm();
-loadBP();(async()=>{const n=hn(),c=savedCode();showGate();if(n)$("gNick").value=n;if(!c)return;$("gMsg").textContent="코드를 확인하고 있어요…";const t=await checkTier(c);
+loadBP();loadNotice();(async()=>{const n=hn(),c=savedCode();showGate();if(n)$("gNick").value=n;if(!c)return;$("gMsg").textContent="코드를 확인하고 있어요…";const t=await checkTier(c);
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.";return}
   if(!t){lockOut("이용 권한이 없어요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.");if(n)$("gNick").value=n;return}
   applyTier(t);$("gMsg").textContent="";if(n)enter(n)})();
