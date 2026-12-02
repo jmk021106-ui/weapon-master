@@ -1162,7 +1162,7 @@ $("icFile").onchange=()=>{const f=$("icFile").files[0];if(!f||!icTarget)return;
   im.onerror=()=>{URL.revokeObjectURL(u);mark("⚠ 이 파일은 사진으로 읽을 수 없어요",true)};im.src=u};
 $("saveBtn").onclick=()=>save();
 let PREV={ta:0,th:0};
-const fmtS=v=>{if(!(v>0))return "";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(+(v/10**k[1]).toFixed(2))+k[0]:String(Math.round(v))};
+const fmtS=v=>{if(!(v>0))return "";let e=Math.floor(Math.log10(v));let k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();if(k&&+(v/10**k[1]).toFixed(2)>=1000){k=Object.entries(UNIT).filter(([u,p])=>p<=e+1).pop()}return k?(+(v/10**k[1]).toFixed(2))+k[0]:String(Math.round(v))};
 const hasU=s=>/^[\d.]+\s*[A-Za-z]{1,2}$/.test(String(s||"").trim())&&pv(s)>0;
 function rescale(){
   const ta=pv($("tA").value),th=pv($("tH").value);let ra=PREV.ta>0&&ta>0&&hasU($("tA").value)?ta/PREV.ta:1,rh=PREV.th>0&&th>0&&hasU($("tH").value)?th/PREV.th:1;
@@ -1189,7 +1189,7 @@ function drawFix(){const ok=w=>pv(w.atk)>0&&pv(w.hp)>0,v=$("fixW").value,L=[...s
   $("fixW").innerHTML=(L.length?`<option value="">무기 선택…</option>`:`<option value="">등록한 무기가 없어요</option>`)+L.map(w=>`<option value="${w.id}"${ok(w)?"":" disabled"}>${esc(w.n)}${ok(w)?"":" (공격력·HP 없음)"}</option>`).join("");if(v)$("fixW").value=v;
   const n=st.w.filter(ok).length;if($("fixNote"))$("fixNote").textContent=st.w.length&&!n?"공격력·HP가 모두 들어간 무기가 있어야 바로잡을 수 있어요. 내 무기에서 무기 하나에 공격력과 HP(단위 포함, 예: 11.0P)를 먼저 넣어 주세요.":""}
 function lvAtk(L){return 325.6e15*1.05**(L-739)}
-function fmt1(v){const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(v/10**k[1]).toFixed(1)+k[0]:String(Math.round(v))}
+function fmt1(v){const e=Math.floor(Math.log10(v));let k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();if(k&&+(v/10**k[1]).toFixed(1)>=1000)k=Object.entries(UNIT).filter(([u,p])=>p<=e+1).pop();return k?(v/10**k[1]).toFixed(1)+k[0]:String(Math.round(v))}
 function lvHp(L){return 852.4e15*1.05**(L-722)}
 function syncL(vid,lid,fn,r0,l0){const a=pv($(vid).value);if(!(a>0)){$(lid).value="";return}const L=l0+Math.log(a/r0)/Math.log(1.05),r=Math.round(L);$(lid).value=r>=1&&Math.abs(pv(fmt1(fn(r)))/a-1)<0.002?r:""}
 function syncTL(){syncL("tA","tL",lvAtk,325.6e15,739);syncL("tH","tLH",lvHp,852.4e15,722);["tL","tLH"].forEach(id=>$(id).classList.toggle("need",!$(id).value))}
