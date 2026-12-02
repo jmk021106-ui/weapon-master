@@ -130,7 +130,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .calc b{color:var(--ink)}
 .calc .warn{color:var(--bad)}
 input.nounit{border-color:var(--bad)!important;box-shadow:0 0 0 2px rgba(255,107,107,.25)}
-.unitmsg{color:var(--bad);font-size:12px;margin-top:4px}
+.unitmsg{color:var(--bad);font-size:12px;margin-top:4px}.unitmsg .ub{font-size:12px!important;padding:4px 12px!important;min-height:0!important;height:auto!important;width:auto!important;line-height:1.3!important;margin:4px 2px 0 0;border-radius:8px;border:1px solid var(--line);background:#2a2246;color:#fff}.unitmsg .ub[data-y]{background:var(--acc,#f5b82e);color:#2a1200;border:0;font-weight:700}
 @media(max-width:600px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gate{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at 50% 30%,#3a2a66,var(--bg) 70%)}
 .gbox{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
@@ -433,8 +433,11 @@ const MATS=[["강력 건틀릿",["치명타","돌진","번개 노바","기절"]]
 const FU0={"형제회의 검":["전쟁군주"],"질풍의 검":["소멸의 그림자"]};
 const W=(n,v,g,s,dv,z,a,atk,hp,sp)=>({id:Math.random().toString(36).slice(2),n,v,g,s,d:dv.map(x=>x?1:0),dv,z,a,atk:atk||"",hp:hp||"",sp:sp&&sp!==1?sp:"",r:false});
 const UNIT=(()=>{const o={};"K M B T P E Z Y S L X D C H I N A F G J O R U V Q W m b p e y l x c".split(" ").forEach((u,i)=>o[u]=3*(i+1));return o})();
-const normU=u=>{if(!u)return "";if(UNIT[u]!=null)return u;const U=u.toUpperCase();return UNIT[U]!=null?U:undefined};
-const pv=t=>{const m=String(t||"").trim().match(/^([\d.]+)\s*([A-Za-z]?)$/);if(!m)return NaN;const u=normU(m[2]);if(u===undefined)return NaN;const e=u?UNIT[u]:0;return parseFloat(m[1])*10**e};
+const UXK="wm-forge-units";let UX={add:[],no:[]};try{const o=JSON.parse(localStorage.getItem(UXK)||"{}");UX={add:Array.isArray(o.add)?o.add:[],no:Array.isArray(o.no)?o.no:[]}}catch(e){}
+const lastU=()=>Object.keys(UNIT).pop();
+UX.add.forEach(u=>{if(UNIT[u]==null)UNIT[u]=UNIT[lastU()]+3});
+const normU=u=>{if(!u)return "";if(UNIT[u]!=null)return u;if(u.length!==1)return undefined;const U=u.toUpperCase();return UNIT[U]!=null?U:undefined};
+const pv=t=>{const m=String(t||"").trim().match(/^([\d.]+)\s*([A-Za-z]{0,2})$/);if(!m)return NaN;const u=normU(m[2]);if(u===undefined)return NaN;const e=u?UNIT[u]:0;return parseFloat(m[1])*10**e};
 const ADD=["명중","회피","치명타","방어"];
 const GL_A=["명중","회피","치명타","방어"],GL_Z=["냉기 저항","화염 저항","번개 저항","암흑 저항"],GL_D=["냉기 피해","화염 피해","번개 피해","암흑 피해"],GL_ALL=["명중","치명타","회피","방어","냉기 피해","화염 피해","번개 피해","암흑 피해","냉기 저항","화염 저항","번개 저항","암흑 저항"];
 const GL_DEF={"명중":7,"치명타":9,"회피":7,"방어":10,"냉기 피해":7,"화염 피해":7,"번개 피해":7,"암흑 피해":8,"냉기 저항":7,"화염 저항":8,"번개 저항":7,"암흑 저항":7};
@@ -1113,7 +1116,7 @@ $("icFile").onchange=()=>{const f=$("icFile").files[0];if(!f||!icTarget)return;
 $("saveBtn").onclick=()=>save();
 let PREV={ta:0,th:0};
 const fmtS=v=>{if(!(v>0))return "";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(+(v/10**k[1]).toFixed(2))+k[0]:String(Math.round(v))};
-const hasU=s=>/^[\d.]+\s*[A-Za-z]$/.test(String(s||"").trim())&&pv(s)>0;
+const hasU=s=>/^[\d.]+\s*[A-Za-z]{1,2}$/.test(String(s||"").trim())&&pv(s)>0;
 function rescale(){
   const ta=pv($("tA").value),th=pv($("tH").value);let ra=PREV.ta>0&&ta>0&&hasU($("tA").value)?ta/PREV.ta:1,rh=PREV.th>0&&th>0&&hasU($("tH").value)?th/PREV.th:1;
   if(ra<0.05||ra>20||rh<0.05||rh>20){$("trMsg").textContent="특성 값 변화가 너무 커서 무기 수치는 바꾸지 않았어요. 단위를 확인해 주세요.";if(hasU($("tA").value))PREV.ta=ta;if(hasU($("tH").value))PREV.th=th;return}
@@ -1145,8 +1148,17 @@ $("tL").addEventListener("change",()=>{const L=Math.round(+$("tL").value);if(!(L
 $("tA").addEventListener("change",syncTL);
 $("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
-function chkUnit(el){const v=el.value.trim();const noU=v!==""&&/^[\d.,]+$/.test(v)&&+v.replace(/,/g,"")!==0,badU=v!==""&&/[A-Za-z]$/.test(v)&&isNaN(pv(v)),bad=noU||badU,msg=badU?"없는 단위예요 (단위 순서: K M B T P E Z Y S L X D C … c)":"단위를 넣어주세요 (예: 11.2P)";el.classList.toggle("nounit",bad);el.title=bad?msg:"";
-  let m=el.parentElement.querySelector(".unitmsg");if(bad&&!m){m=document.createElement("div");m.className="unitmsg";el.insertAdjacentElement("afterend",m)}else if(!bad&&m){m.remove();m=null}if(m)m.textContent=msg}
+function uAsk(v){const m=String(v||"").trim().match(/^[\d.]+\s*([A-Za-z]{1,2})$/);if(!m)return "";const u=m[1];if(UNIT[u]!=null||UX.no.includes(u))return "";
+  if(u.length===2)return u;
+  if(u!==u.toUpperCase()&&UNIT[u.toUpperCase()]!=null){const a=pv($("tA").value),te=a>0?Math.log10(a):15,ue=UNIT[u.toUpperCase()];return (te>=UNIT[lastU()]-6&&ue<te-9)?u:""}
+  return ""}
+function uYes(u){if(UNIT[u]==null){UNIT[u]=UNIT[lastU()]+3;UX.add.push(u)}try{localStorage.setItem(UXK,JSON.stringify(UX))}catch(e){}chkAllUnits();if(typeof drawList==="function")drawList();if(typeof calc==="function")calc()}
+function uNo(u){if(!UX.no.includes(u))UX.no.push(u);try{localStorage.setItem(UXK,JSON.stringify(UX))}catch(e){}chkAllUnits()}
+function chkUnit(el){const v=el.value.trim();const ask=uAsk(v);const noU=v!==""&&/^[\d.,]+$/.test(v)&&+v.replace(/,/g,"")!==0,badU=!ask&&v!==""&&/[A-Za-z]$/.test(v)&&isNaN(pv(v)),bad=noU||badU||!!ask;
+  const msg=badU?"없는 단위예요 (단위 순서: K M B T P E Z Y S L X D C … c)":"단위를 넣어주세요 (예: 11.2P)";el.classList.toggle("nounit",bad);el.title=bad&&!ask?msg:"";
+  let m=el.parentElement.querySelector(".unitmsg");if(bad&&!m){m=document.createElement("div");m.className="unitmsg";el.insertAdjacentElement("afterend",m)}else if(!bad&&m){m.remove();m=null}
+  if(!m)return;if(ask){const L=lastU();m.innerHTML=`‘${esc(ask)}’는 처음 보는 단위예요. <b>${esc(L)} 다음 단위</b>(${esc(L)}×1000)가 맞나요?<div><button type="button" class="ub" data-u="${esc(ask)}" data-y="1">맞아요</button><button type="button" class="ub" data-u="${esc(ask)}">아니에요</button></div>`}else m.textContent=msg}
+document.addEventListener("click",e=>{const b=e.target.closest(".ub");if(!b)return;e.preventDefault();b.dataset.y?uYes(b.dataset.u):uNo(b.dataset.u)});
 document.addEventListener("input",e=>{if(UNIT_IDS.includes(e.target.id))chkUnit(e.target)});
 function chkAllUnits(){UNIT_IDS.forEach(id=>{const el=document.getElementById(id);if(el)chkUnit(el)})}
 {const _df=drawForm;drawForm=function(){_df.apply(this,arguments);chkAllUnits()}}
