@@ -9,6 +9,10 @@ on:
       files:
         description: "올릴 파일 (쉼표로 구분, 저장소 경로)"
         required: true
+      message:
+        description: "고칠 메시지 ID (비우면 새로 올림)"
+        required: false
+        default: ""
       text:
         description: "같이 보낼 글 (비워도 됨)"
         required: false
@@ -28,13 +32,15 @@ jobs:
           CHANNEL: ${{ inputs.channel }}
           FILES: ${{ inputs.files }}
           TEXT: ${{ inputs.text }}
+          MSG: ${{ inputs.message }}
         run: |
           set -e
           [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]] || { echo "채널 ID 형식 오류"; exit 1; }
-          args=(); i=0
+          args=(); i=0; att='[]' 
           IFS=',' read -ra FS <<< "$FILES"
-          for f in "${FS[@]}"; do f="$(echo "$f" | xargs)"; [[ "$f" == announce/* && -f "$f" ]] || { echo "파일 없음: $f"; exit 1; }; args+=(-F "files[$i]=@$f"); i=$((i+1)); done
-          payload=$(jq -nc --arg c "$TEXT" '{content:$c}')
-          code=$(curl -s -o resp.json -w "%{http_code}" -H "Authorization: Bot $DISCORD_TOKEN" --form-string "payload_json=$payload" "${args[@]}" "https://discord.com/api/v10/channels/$CHANNEL/messages")
+          for f in "${FS[@]}"; do f="$(echo "$f" | xargs)"; [[ "$f" == announce/* && -f "$f" ]] || { echo "파일 없음: $f"; exit 1; }; args+=(-F "files[$i]=@$f"); att=$(jq -c --argjson i $i --arg n "$(basename "$f")" '. + [{id:$i,filename:$n}]' <<< "$att"); i=$((i+1)); done
+          payload=$(jq -nc --arg c "$TEXT" --argjson a "$att" '{content:$c,attachments:$a}')
+          if [[ -n "$MSG" ]]; then [[ "$MSG" =~ ^[0-9]{15,22}$ ]] || { echo "메시지 ID 형식 오류"; exit 1; }; M=PATCH; U="https://discord.com/api/v10/channels/$CHANNEL/messages/$MSG"; else M=POST; U="https://discord.com/api/v10/channels/$CHANNEL/messages"; fi
+          code=$(curl -s -X $M -o resp.json -w "%{http_code}" -H "Authorization: Bot $DISCORD_TOKEN" --form-string "payload_json=$payload" "${args[@]}" "$U")
           echo "HTTP $code"; jq -r '.id // .message // .' resp.json
           [[ "$code" == 200 ]]

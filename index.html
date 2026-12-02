@@ -875,7 +875,7 @@ function prevHTML(a,b){
   const res=GL_Z.map((n,i)=>it(n,DC[i],rng([A0.z[i],B0.z[i]],N2))).filter(Boolean);
   const fu=[...new Set([...(a.fu||[]),...(b.fu||[])])];
   if(!base.length&&!add.length&&!dmg.length&&!res.length&&!fu.length)return "";
-  return `<div class="pv vv"><div class="pvt">◇ 합성 미리보기 ◇</div>${row("기본 속성",base)}${row("추가 속성",add)}${row("특수 속성",dmg)}${row("특수 저항",res)}${fu.length?`<div class="pvh">융합속성 (각각 사라질 수 있어요)</div><div class="pvr">${fu.map(f=>fuPill(f)).join("")}</div>`:""}<p class="pvn">보석 보너스는 빼고 계산했어요. 속성마다 아예 사라질 수도 있어요.</p></div>`}
+  return `<div class="pv vv"><div class="pvt">◇ 합성 미리보기 ◇</div>${row("기본 속성",base)}${row("추가 속성",add)}${row("특수 속성",dmg)}${row("특수 저항",res)}${fu.length?`<div class="pvh">융합속성 (각각 사라질 수 있어요)</div><div class="pvr">${fu.map(f=>fuPill(f)).join("")}</div>`:""}<p class="pvn">보석으로 올라간 수치는 빼고 계산했어요. 보석이 남으면 그만큼 더 높게 나와요. 속성마다 아예 사라질 수도 있어요.</p></div>`}
 const pwF=v=>v>0?(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+"X":"—";
 function drawRes(out,target,ok){
   LAST=[out,target,ok];const mode=$("resSort").value;
@@ -1218,7 +1218,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_N=8,MAN_V="25";
+const MAN_N=8,MAN_V="26";
 $("manBtn").onclick=()=>{const b=$("manImgs");if(!b.childElementCount)b.innerHTML=Array.from({length:MAN_N},(_,i)=>`<a href="manual/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${MAN_N}" src="manual/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
