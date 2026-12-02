@@ -87,6 +87,7 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .fusec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px}.fuh{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}.fuh::before,.fuh::after{content:" ◇ ";opacity:.6}
 .fugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fugrid .fupill{width:100%}
 .fuwrap{display:flex;flex-wrap:wrap;gap:6px}
+.vbd summary{cursor:pointer;list-style:none;display:block}.vbd summary::-webkit-details-marker{display:none}.vbt{display:grid;grid-template-columns:1fr auto auto;gap:3px 14px;margin-top:8px;font-size:13px}.vbt b{text-align:right;color:var(--gold)}.vbt i{text-align:right;font-style:normal;color:var(--mute);min-width:44px}.vbt span:nth-last-child(3),.vbt b:nth-last-child(2){border-top:1px solid var(--line);padding-top:3px}
 .mats,.fuwrap,.setgrid.gemlv{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
 .gemlv .gt{display:flex;flex-direction:column;align-items:center;gap:4px;background:#16122a;border-radius:10px;padding:6px 4px}
 .gemlv .gt label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;text-align:center;word-break:keep-all;line-height:1.2}
@@ -627,6 +628,7 @@ const skIcon0=(n,sz=22)=>{const c=skCol[n]||"#999";const t=/토템/.test(n),nv=/
 const MATC=["#ff8a4d","#9b8cff","#7fd4ff","#e05a9a","#e0b45a","#ff5a5a","#b07cff","#bfb6a6","#8fb8c8","#5aa84a","#5ec8ff","#ff7a2e","#7fd35a","#ff4f6a"];
 const MATG=["fist","skull","snow","spore","wind","moon","star","skull","sword","spore","snow","flame","plus","burst"];
 const matIcon0=(i,sz=26)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" fill="${MATC[i]}"/><g transform="translate(12 12) scale(.72) translate(-12 -12)">${GL[MATG[i]]}</g></svg>`;
+let VBD=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("vbd"))VBD=e.target.open},true);
 function calc(){
   const BF=baseAZ({g:form.g,a:getA(),z:getZ()}),v=+$("fVal").value||0,a=BF.a.reduce((x,y)=>x+y,0)*10,z=BF.z.reduce((x,y)=>x+y,0)*10,gs=(form.g.length+form.s.length)*3000,rest=v-a-z-gs;
   const TA=pv($("tA").value),TH=pv($("tH").value),at=pv($("fAtk").value),hp=pv($("fHp").value),dv=getV(),sp=+$("fSp").value>0?+$("fSp").value:1;
@@ -634,7 +636,9 @@ function calc(){
   if(TA>0&&TH>0&&at>0&&hp>0){const ds=dv.map((t,i)=>dvB({dv,g:form.g},i));if(dv.every((t,i)=>!t||ds[i]>0)){
     const tmp={v:0,g:form.g,s:form.s,d:dv.map(t=>t?1:0),dv,z:getZ(),a:getA(),fu:form.f,sp};
     const av=3000*at/TA/sp,hv=HPK*hp/TH,dd=ds.reduce((p,q)=>p+(q>0?6000*q/TA/sp:0),0),fv=fuVal(tmp),tot=Math.round(av+hv+dd+a+z+gs+fv);
-    fx=`예상 가치 <b>${fmt(tot)}</b>${v?` (게임 값과 ${tot-v>=0?"+":""}${fmt(tot-v)})`:""}`}}
+    fx=`예상 가치 <b>${fmt(tot)}</b>${v?` (게임 값과 ${tot-v>=0?"+":""}${fmt(tot-v)})`:""}`;
+    if(typeof TIER!=="undefined"&&TIER==="ADMIN"){const rows=[["공격력",av],["HP",hv],...ds.map((q,i)=>[DMG[i][0]+" 피해",q>0?6000*q/TA/sp:0]),...GL_A.map((n,i)=>[n,BF.a[i]*10]),...GL_Z.map((n,i)=>[n,BF.z[i]*10]),[`보석 ${form.g.length}개`,form.g.length*3000],[`스킬 ${form.s.length}개`,form.s.length*3000],["융합속성",fv]].filter(r=>r[1]>0.5);
+      fx=`<details class="vbd"${VBD?" open":""}><summary>${fx} <span class="note">▾ 항목별</span></summary><div class="vbt">${rows.map(([n,x])=>`<span>${esc(n)}</span><b>${fmt(Math.round(x))}</b><i>${(x/tot*100).toFixed(1)}%</i>`).join("")}<span>합계</span><b>${fmt(tot)}</b><i></i></div><div class="note" style="margin-top:4px">보석·도면 보너스는 뺀 값 · 공격 속도 ${sp}</div></details>`}}}
   const warn=(v&&rest<0?` <span class="warn">· 입력값이 무기 가치와 맞지 않아요, 입력을 확인하세요</span>`:"")+(v&&v<30000?` <span class="warn">· 3만 미만은 전설이 아니라 합성 불가</span>`:"");
   $("fCalc").innerHTML=(fx||(v?"공격력·HP를 넣으면 예상 가치가 여기에 표시돼요.":"무기 가치를 넣어 주세요."))+warn;
 }
