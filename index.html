@@ -506,7 +506,7 @@ function drawMem(){if(!MEM)return;const q=$("memQ").value.trim().toLowerCase(),L
   $("memList").innerHTML=L.map(x=>`<div class="memrow"><span class="tierb ${x.t}">${lb(x.t)}</span><div class="mn"><b>${esc(x.n)}</b><small>@${esc(x.u||"")}</small></div><code>${esc(x.c)}</code><button type="button" class="small" data-cp="${esc(x.c)}">복사</button></div>`).join("")||'<p class="note">없어요</p>';
   if(MEM.updated){const d=new Date(MEM.updated);$("memMsg").textContent=`마지막 갱신: ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}}
 const BPT={a:"속성",g:"보석",s:"스킬",n:"없음"};
-const bpTargets=t=>t==="a"?[...GL_A,...GL_Z]:t==="g"?GL_ALL:t==="s"?Object.values(SKILLS).flat():[];
+const bpTargets=t=>t==="a"?[...GL_A,...GL_D,...GL_Z]:t==="g"?GL_ALL:t==="s"?Object.values(SKILLS).flat():[];
 function bpPic(n){const w=CI["w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim()];if(w)return w;const d=typeof DGS!=="undefined"?DGS[bpKey(n)]:null;return d||""}
 function drawBp(){if(!$("bpTable"))return;const adm=TIER==="ADMIN",L=bpList(),q=bpKey($("bpQ").value),mine=new Set(st.w.map(x=>bpKey(x.n)));
   $("bpTools").hidden=!adm;$("bpMsg").textContent=adm&&BPX?"수정한 내용은 아직 모두에게 적용되지 않았어요. '모두에게 적용용 복사'를 눌러 Claude에게 보내 주세요.":"";
