@@ -497,7 +497,7 @@ async function loadSPIC(){try{const r=await fetch("dogam/index.json?t="+Date.now
 async function loadBP(){for(const u of BP_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list)){BPG=j.list;try{localStorage.setItem(BPK,JSON.stringify(BPG))}catch(e){}if(BPX&&BPX.every(e=>BPG.some(g=>bpKey(g.n)===bpKey(e.n)&&(g.t||"")===(e.t||"")&&(g.k||"")===(e.k||"")))){BPX=null;try{localStorage.removeItem(BPE)}catch(e){}}if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList();return}}}catch(e){}}}
 const fmtU=v=>{if(!(v>0))return "0";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(Math.floor(v/10**k[1]*10)/10)+k[0]:String(Math.floor(v))};
 const dmgBonus=(n,add=0)=>{const L=gemBonus(n,add);return L?pv($("tA").value)*L/750:0};
-function dvB(x,i){const raw=pv(x.dv&&x.dv[i]);if(!(raw>0))return raw;const gn=GL_D[i];return (x.g||[]).includes(gn)?Math.max(raw-dmgBonus(gn,bpGemAdd(x,gn)),1e-30):raw}
+function dvB(x,i){const raw=pv(x.dv&&x.dv[i]);if(!(raw>0))return raw;const gn=GL_D[i];let v=(x.g||[]).includes(gn)?raw-dmgBonus(gn,bpGemAdd(x,gn)):raw;const b=bpOf(x);if(b&&b.t==="a"&&b.k===gn+" 피해"||b&&b.t==="a"&&b.k===gn)v-=pv($("tA").value)*50/750;return Math.max(v,1e-30)}
 function baseAZ(x){const g=x.g||[],b=bpOf(x),ab=n=>b&&b.t==="a"&&b.k===n?50:0;const f=(raw,n)=>{raw=+raw||0;if(!(raw>0))return 0;return Math.max(0,raw-(g.includes(n)?gemBonus(n,bpGemAdd(x,n)):0)-ab(n))};return {a:[0,1,2,3].map(i=>f((x.a||[])[i],GL_A[i])),z:[0,1,2,3].map(i=>f((x.z||[])[i],GL_Z[i]))}}
 function drawGemLv(lv){$("gemLv").innerHTML=GL_ALL.map((n,i)=>`<div class="gt"><label for="gl_${i}">${gemIcon(n,26)}<span>${n}</span></label><input id="gl_${i}" type="number" min="0" max="30" value="${lv&&lv[n]!=null?lv[n]:GL_DEF[n]}"><span class="bn" id="glb_${i}"></span></div>`).join("");GL_ALL.forEach((n,i)=>{const f=()=>{const b=gemBonus(n);$("glb_"+i).textContent=!b?"없음":GL_D.includes(n)?`+${fmtU(dmgBonus(n))}`:"+"+b};f();$("gl_"+i).addEventListener("input",()=>{f();calc()});$("gl_"+i).addEventListener("change",()=>{save();drawList()})});$("tA").addEventListener("input",()=>GL_ALL.forEach((n,i)=>{const b=gemBonus(n);if(GL_D.includes(n))$("glb_"+i).textContent=!b?"없음":`+${fmtU(dmgBonus(n))}`}))}
 const getGL=()=>Object.fromEntries(GL_ALL.map((n,i)=>[n,Math.max(0,Math.floor(+$("gl_"+i).value||0))]));
@@ -633,7 +633,7 @@ function calc(){
   const BF=baseAZ({g:form.g,a:getA(),z:getZ()}),v=+$("fVal").value||0,a=BF.a.reduce((x,y)=>x+y,0)*10,z=BF.z.reduce((x,y)=>x+y,0)*10,gs=(form.g.length+form.s.length)*3000,rest=v-a-z-gs;
   const TA=pv($("tA").value),TH=pv($("tH").value),at=pv($("fAtk").value),hp=pv($("fHp").value),dv=getV(),sp=+$("fSp").value>0?+$("fSp").value:1;
   let fx="";
-  if(TA>0&&TH>0&&at>0&&hp>0){const ds=dv.map((t,i)=>dvB({dv,g:form.g},i));if(dv.every((t,i)=>!t||ds[i]>0)){
+  if(TA>0&&TH>0&&at>0&&hp>0){const ds=dv.map((t,i)=>dvB({n:$("fName").value,dv,g:form.g},i));if(dv.every((t,i)=>!t||ds[i]>0)){
     const tmp={v:0,g:form.g,s:form.s,d:dv.map(t=>t?1:0),dv,z:getZ(),a:getA(),fu:form.f,sp};
     const av=3000*at/TA/sp,hv=HPK*hp/TH,dd=ds.reduce((p,q)=>p+(q>0?6000*q/TA/sp:0),0),fv=fuVal(tmp),tot=Math.round(av+hv+dd+a+z+gs+fv);
     fx=`예상 가치 <b>${fmt(tot)}</b>${v?` (게임 값과 ${tot-v>=0?"+":""}${fmt(tot-v)})`:""}`;
@@ -1194,10 +1194,11 @@ function drawFix(){const ok=w=>pv(w.atk)>0&&pv(w.hp)>0,v=$("fixW").value,L=[...s
   const n=st.w.filter(ok).length;if($("fixNote"))$("fixNote").textContent=st.w.length&&!n?"공격력·HP가 모두 들어간 무기가 있어야 바로잡을 수 있어요. 내 무기에서 무기 하나에 공격력과 HP(단위 포함, 예: 11.0P)를 먼저 넣어 주세요.":""}
 function lvAtk(L){return 325.6e15*1.05**(L-739)}
 function fmt1(v){const e=Math.floor(Math.log10(v));let k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();if(k&&+(v/10**k[1]).toFixed(1)>=1000)k=Object.entries(UNIT).filter(([u,p])=>p<=e+1).pop();return k?(v/10**k[1]).toFixed(1)+k[0]:String(Math.round(v))}
+function fmtL(v){const e=Math.floor(Math.log10(v));let k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();if(!k)return String(Math.round(v));let m=v/10**k[1];if(+m.toPrecision(4)>=1000){k=Object.entries(UNIT).filter(([u,p])=>p<=e+1).pop();m=v/10**k[1]}return String(+m.toPrecision(4))+k[0]}
 function lvHp(L){return 852.4e15*1.05**(L-722)}
-function syncL(vid,lid,fn,r0,l0){const a=pv($(vid).value);if(!(a>0)){$(lid).value="";return}const L=l0+Math.log(a/r0)/Math.log(1.05),r=Math.round(L);$(lid).value=r>=1&&Math.abs(pv(fmt1(fn(r)))/a-1)<0.002?r:""}
+function syncL(vid,lid,fn,r0,l0){const a=pv($(vid).value);if(!(a>0)){$(lid).value="";return}const L=l0+Math.log(a/r0)/Math.log(1.05),r=Math.round(L);$(lid).value=r>=1&&Math.abs(fn(r)/a-1)<0.002?r:""}
 function syncTL(){syncL("tA","tL",lvAtk,325.6e15,739);syncL("tH","tLH",lvHp,852.4e15,722);["tL","tLH"].forEach(id=>$(id).classList.toggle("need",!$(id).value))}
-[["tL","tA",lvAtk],["tLH","tH",lvHp]].forEach(([lid,vid,fn])=>$(lid).addEventListener("change",()=>{const L=Math.round(+$(lid).value);if(!(L>=1&&L<=3000))return;$(lid).value=L;$(lid).classList.remove("need");$(vid).value=fmt1(fn(L));rescale();save();calc()}));
+[["tL","tA",lvAtk],["tLH","tH",lvHp]].forEach(([lid,vid,fn])=>$(lid).addEventListener("change",()=>{const L=Math.round(+$(lid).value);if(!(L>=1&&L<=3000))return;$(lid).value=L;$(lid).classList.remove("need");$(vid).value=fmtL(fn(L));rescale();save();calc()}));
 $("tA").addEventListener("change",syncTL);$("tH").addEventListener("change",syncTL);
 $("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
