@@ -87,6 +87,7 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .fusec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px}.fuh{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}.fuh::before,.fuh::after{content:" ◇ ";opacity:.6}
 .fugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fugrid .fupill{width:100%}
 .fuwrap{display:flex;flex-wrap:wrap;gap:6px}
+.orig{background:#16122a;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0 0}.orig .oh{font-size:12px;color:var(--mute);margin-bottom:4px;text-align:center}.orig .ow{display:flex;align-items:center;gap:6px;font-size:14px;padding:2px 0}.orig .on{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orig .ow b{color:var(--gold)}
 .sdesc{background:#16122a;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:13px;line-height:1.6}.sdesc span{display:inline-block;min-width:54px;color:var(--gold);font-weight:700;margin-right:6px}
 .vbd summary{cursor:pointer;list-style:none;display:block}.vbd summary::-webkit-details-marker{display:none}.vbt{display:grid;grid-template-columns:1fr auto auto;gap:3px 14px;margin-top:8px;font-size:13px}.vbt b{text-align:right;color:var(--gold)}.vbt i{text-align:right;font-style:normal;color:var(--mute);min-width:44px}.vbt span:nth-last-child(3),.vbt b:nth-last-child(2){border-top:1px solid var(--line);padding-top:3px}
 .mats,.fuwrap,.setgrid.gemlv{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
@@ -899,13 +900,14 @@ function drawRes(out,target,ok){
 function gainB(r){const best=Math.max(r.a.v,r.b.v),d=r.mean-best;return `<div class="vv gainb ${d>=0?"up":"dn"}">평균 ${d>=0?"이득 +":"손해 −"}${fmt(Math.abs(d))}</div>`}
 let MODE="p";const pct=x=>(x*100).toFixed(1)+"%";
 function bigOf(r){return MODE==="v"?[fmt(r.mean),"평균 결과"]:MODE==="s"?[pct(r.safe),"안 떨어질 확률"]:MODE==="e"?[(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)+"%","효율"]:[pct(r.p),"목표 도달"]}
+function origHTML(r){const w=(x)=>`<div class="ow">${wIcon(x.n,22)}<span class="on">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`;return `<div class="orig vv"><div class="oh">기존 무기 가치</div>${w(r.a)}${w(r.b)}</div>`}
 function cardHTML(r,i,mx){const B=bigOf(r),bw=MODE==="v"?r.mean:MODE==="s"?r.safe:MODE==="e"?Math.max(0,1+r.eff):r.p;return `<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
     <div><div class="combo">${wIcon(r.a.n,24)}${esc(r.a.n)}<span class="plus">+</span>${wIcon(r.b.n,24)}${esc(r.b.n)}</div>
       <div class="mat">${r.mi>=0?`<span class="mh">${matIcon(r.mi,20)}재료: ${MATS[r.mi][0]}</span>`:"재료 없음"}</div>
       <div class="one">전설 유지 ${Math.round(r.leg*100)}% · 평균 ${fmt(r.mean)}</div></div>
     <div class="right">${gainB(r)}<div class="big">${B[0]}</div><div class="sub">${B[1]}</div></div>
     <div class="more" style="grid-column:1/-1"><div class="bar"><i style="width:${(bw/mx*100).toFixed(1)}%"></i></div>
-      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span>목표 도달 <b>${pct(r.p)}</b></span><span class="vv">안 떨어질 확률 <b>${pct(r.safe)}</b></span><span class="vv">효율 <b>${(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)}%</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${prevHTML(r.a,r.b)}
+      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span>목표 도달 <b>${pct(r.p)}</b></span><span class="vv">안 떨어질 확률 <b>${pct(r.safe)}</b></span><span class="vv">효율 <b>${(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)}%</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${origHTML(r)}${prevHTML(r.a,r.b)}
       <button class="go go2" data-sa="${esc(r.a.id)}" data-sb="${esc(r.b.id)}" data-sm="${r.mi}">이 조합으로 합성 →</button></div></div>`}
 $("run").onclick=()=>{tab("rec");run()};
 function drawCmp(){const ok=[...st.w].filter(x=>x.v>=30000).sort((a,b)=>b.v-a.v),o=ok.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})${x.r?" · 랭킹":""}</option>`).join("");
