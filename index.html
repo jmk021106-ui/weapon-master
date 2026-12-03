@@ -87,6 +87,7 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .fusec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px}.fuh{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}.fuh::before,.fuh::after{content:" ◇ ";opacity:.6}
 .fugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fugrid .fupill{width:100%}
 .fuwrap{display:flex;flex-wrap:wrap;gap:6px}
+.sdesc{background:#16122a;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:13px;line-height:1.6}.sdesc span{display:inline-block;min-width:54px;color:var(--gold);font-weight:700;margin-right:6px}
 .vbd summary{cursor:pointer;list-style:none;display:block}.vbd summary::-webkit-details-marker{display:none}.vbt{display:grid;grid-template-columns:1fr auto auto;gap:3px 14px;margin-top:8px;font-size:13px}.vbt b{text-align:right;color:var(--gold)}.vbt i{text-align:right;font-style:normal;color:var(--mute);min-width:44px}.vbt span:nth-last-child(3),.vbt b:nth-last-child(2){border-top:1px solid var(--line);padding-top:3px}
 .mats,.fuwrap,.setgrid.gemlv{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
 .gemlv .gt{display:flex;flex-direction:column;align-items:center;gap:4px;background:#16122a;border-radius:10px;padding:6px 4px}
@@ -227,8 +228,9 @@ img.ic{border-radius:5px;object-fit:cover}
       <div class="row" style="gap:8px;margin-top:8px"><select id="cM" style="flex:1"></select><button type="button" class="go" id="cGo">비교</button></div>
       <div class="res" id="cRes" style="margin-top:10px"></div>
     </details>
-    <div class="sorts" id="sorts"><button type="button" class="chip on" data-s="p">확률순</button><button type="button" class="chip" data-s="v">가치순</button><button type="button" class="chip vv" data-s="w">전투력순</button></div>
-    <select id="resSort" hidden><option value="p">목표 확률 순</option><option value="v">무기 가치 순</option><option value="w">예상 전투력 순</option></select>
+    <div class="sorts" id="sorts"><button type="button" class="chip on" data-s="p">확률순</button><button type="button" class="chip" data-s="v">가치순</button><button type="button" class="chip vv" data-s="e">효율순</button><button type="button" class="chip vv" data-s="s">안전순</button></div>
+    <div class="sdesc" id="sortDesc"></div>
+    <select id="resSort" hidden><option value="p">목표 확률 순</option><option value="v">무기 가치 순</option><option value="e">효율 순</option><option value="s">안전 순</option></select>
     <h2 id="resTitle">추천 조합</h2>
     <div class="note" id="resNote"></div>
     <div class="res" id="res" style="margin-top:12px"></div>
@@ -518,7 +520,7 @@ async function fetchCodes(){for(const u of CODES_URLS){try{const r=await fetch(u
 async function checkTier(code){const c=normCode(code);if(c.length<6)return null;const h=await sha256h(c);const j=await fetchCodes();
   if(!j){try{const k=JSON.parse(localStorage.getItem(ACC_CACHE)||"null");if(k&&k.h===h&&k.tier&&Date.now()-k.t<864e5)return k.tier}catch(e){}return "ERR"}
   const tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
-let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&$("resSort").value==="w"){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}setTimeout(()=>{try{if(!$("app").hidden){refreshAll();for(const f of [drawBp,drawFus,drawForm,drawMats,drawSyn]){try{if(typeof f==="function")f()}catch(e){}}}}catch(e){}},0)}
+let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&["w","e","s"].includes($("resSort").value)){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}setTimeout(()=>{try{if(!$("app").hidden){refreshAll();for(const f of [drawBp,drawFus,drawForm,drawMats,drawSyn]){try{if(typeof f==="function")f()}catch(e){}}}}catch(e){}},0)}
 function applyTier(t){TIER=t;if(typeof drawBp==="function")setTimeout(drawBp,0);if($("memBtn"))$("memBtn").hidden=t!=="ADMIN";document.body.dataset.tier=t||"";applyView();const b=$("tierBadge");if(b){b.textContent=t==="ADMIN"?"관리자":(t||"");b.className="tierb "+(t||"")}}
 const FULL=()=>document.body.dataset.view==="VVIP";const PIC=()=>{const v=document.body.dataset.view||(typeof TIER!=="undefined"&&TIER!=="ADMIN"?TIER:"");return v!=="VIP"};
 const savedCode=()=>{try{return localStorage.getItem(ACC_KEY)||""}catch(e){return ""}};
@@ -852,9 +854,10 @@ function run(){
     for(;k<end;k++){
       const [i,j]=pairs[k];const mi=pickMat(ok[i],ok[j]);const mat=mi>=0?MATS[mi]:null;
       let hit=0,sum=0,leg=0,ps=0;const vs=[];
-      for(let n=0;n<N;n++){const o=sim(P[i],P[j],mat),v=o.v;vs.push(v);sum+=v;ps+=o.p;if(v>=target)hit++;if(v>=30000)leg++}
+      const top2=Math.max(ok[i].v,ok[j].v);let sf=0;
+      for(let n=0;n<N;n++){const o=sim(P[i],P[j],mat),v=o.v;vs.push(v);sum+=v;ps+=o.p;if(v>=target)hit++;if(v>=30000)leg++;if(v>=top2)sf++}
       vs.sort((a,b)=>a-b);
-      out.push({a:ok[i],b:ok[j],mi,p:hit/N,mean:sum/N,leg:leg/N,hi:vs[Math.floor(N*.9)],pw:ps/N});
+      out.push(addEff({a:ok[i],b:ok[j],mi,p:hit/N,mean:sum/N,leg:leg/N,hi:vs[Math.floor(N*.9)],pw:ps/N,safe:sf/N}));
     }
     if(k<pairs.length){$("resNote").textContent=`계산 중… ${Math.round(k/pairs.length*100)}%`;setTimeout(step,0)}
     else drawRes(out,target,ok);
@@ -865,8 +868,11 @@ let LAST=null;
 function evalPair(a,b,mi){const target=+$("target").value||50000,N=Math.max(200,+$("sims").value||2000);
   if(mi===undefined)mi=pickMat(a,b);const mat=mi>=0?MATS[mi]:null;const A=prep(a,FR),B=prep(b,FR);
   R=rng(hash(JSON.stringify([a.n,a.v,b.n,b.v,mi,target,N,$("tA").value,$("tH").value])));
-  let hit=0,sum=0,leg=0,ps=0;const vs=[];for(let n=0;n<N;n++){const o=sim(A,B,mat);vs.push(o.v);sum+=o.v;ps+=o.p;if(o.v>=target)hit++;if(o.v>=30000)leg++}
-  vs.sort((x,y)=>x-y);return {a,b,mi,p:hit/N,mean:sum/N,leg:leg/N,hi:vs[Math.floor(N*.9)],lo:vs[Math.floor(N*.1)],pw:ps/N}}
+  let hit=0,sum=0,leg=0,ps=0,sf=0;const top2=Math.max(a.v,b.v);const vs=[];for(let n=0;n<N;n++){const o=sim(A,B,mat);vs.push(o.v);sum+=o.v;ps+=o.p;if(o.v>=target)hit++;if(o.v>=30000)leg++;if(o.v>=top2)sf++}
+  vs.sort((x,y)=>x-y);return addEff({a,b,mi,p:hit/N,mean:sum/N,leg:leg/N,hi:vs[Math.floor(N*.9)],lo:vs[Math.floor(N*.1)],pw:ps/N,safe:sf/N})}
+function addEff(r){const hi=Math.max(r.a.v,r.b.v),lo=Math.min(r.a.v,r.b.v);r.gain=r.mean-hi;r.eff=lo>0?r.gain/lo:0;return r}
+const SDESC={p:["목표 가치를 넘을 확률","5만 같은 목표를 노릴 때"],v:["합성 결과의 평균 가치","평균적으로 좋은 무기를 원할 때"],e:["잃는 무기에 비해 얼마나 남나 (평균 이득 ÷ 둘 중 낮은 무기 가치)","아까운 무기를 아끼고 싶을 때"],s:["지금 둘 중 좋은 무기보다 낮아지지 않을 확률","손해를 피하고 싶을 때"],w:["합성 결과의 예상 전투력","가치보다 실제 전투력이 중요할 때"]};
+function drawSDesc(){const m=$("resSort").value,d=SDESC[m]||SDESC.p;$("sortDesc").innerHTML=`<div><span>보는 것</span>${d[0]}</div><div><span>이럴 때</span>${d[1]}</div>`}
 function prevHTML(a,b){
   const rng=(xs,f)=>{const v=xs.filter(q=>q>0);if(!v.length)return null;return f(Math.min(...v)*.7)+"~"+f(Math.max(...v)*1.2)};
   const U2=q=>{if(!(q>0))return "0";const e=Math.floor(Math.log10(q)),k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();const m=k?q/10**k[1]:q;return (m>=10?String(Math.floor(m)):(Math.floor(m*10)/10).toFixed(1))+(k?k[0]:"")},N2=q=>String(Math.floor(q)),row=(cls,items)=>items.length?`<div class="pvh">${cls}</div><div class="pvr">${items.join("")}</div>`:"";
@@ -884,20 +890,22 @@ const pwF=v=>v>0?fmt1(v*10**UNIT.X):"—";
 function drawRes(out,target,ok){
   LAST=[out,target,ok];const mode=$("resSort").value;
   const pwv=r=>r.pw>0?r.pw:-1;
-  if(mode==="v")out.sort((x,y)=>y.mean-x.mean||y.p-x.p);else if(mode==="w")out.sort((x,y)=>pwv(y)-pwv(x)||y.mean-x.mean);else out.sort((x,y)=>y.p-x.p||y.mean-x.mean);
-  const top=out.slice(0,10),best=Math.max(...ok.map(x=>x.v)),mx=Math.max(top[0].p,.01);
-  $("resTitle").textContent=mode==="v"?"평균 무기 가치 순위":mode==="w"?"예상 전투력 순위":`목표 ${fmt(target)} 도달 확률 순위`;
+  drawSDesc();if(mode==="v")out.sort((x,y)=>y.mean-x.mean||y.p-x.p);else if(mode==="e")out.sort((x,y)=>y.eff-x.eff||y.mean-x.mean);else if(mode==="s")out.sort((x,y)=>y.safe-x.safe||y.mean-x.mean);else if(mode==="w")out.sort((x,y)=>pwv(y)-pwv(x)||y.mean-x.mean);else out.sort((x,y)=>y.p-x.p||y.mean-x.mean);
+  const top=out.slice(0,10),best=Math.max(...ok.map(x=>x.v)),mk=r=>mode==="v"?r.mean:mode==="s"?r.safe:mode==="e"?Math.max(0,1+r.eff):r.p,mx=Math.max(mk(top[0]),.01);MODE=mode;
+  $("resTitle").textContent=mode==="v"?"평균 무기 가치 순위":mode==="w"?"예상 전투력 순위":mode==="e"?"효율 순위":mode==="s"?"안전 순위":`목표 ${fmt(target)} 도달 확률 순위`;
   $("resNote").textContent=`전설 무기 ${ok.length}개, 조합 ${out.length}개를 계산했어요. 지금 최고 무기 가치는 ${fmt(best)}입니다.`;
   $("res").innerHTML=top.map((r,i)=>cardHTML(r,i,mx)).join("");
 }
 function gainB(r){const best=Math.max(r.a.v,r.b.v),d=r.mean-best;return `<div class="vv gainb ${d>=0?"up":"dn"}">평균 ${d>=0?"이득 +":"손해 −"}${fmt(Math.abs(d))}</div>`}
-function cardHTML(r,i,mx){return `<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
+let MODE="p";const pct=x=>(x*100).toFixed(1)+"%";
+function bigOf(r){return MODE==="v"?[fmt(r.mean),"평균 결과"]:MODE==="s"?[pct(r.safe),"안 떨어질 확률"]:MODE==="e"?[(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)+"%","효율"]:[pct(r.p),"목표 도달"]}
+function cardHTML(r,i,mx){const B=bigOf(r),bw=MODE==="v"?r.mean:MODE==="s"?r.safe:MODE==="e"?Math.max(0,1+r.eff):r.p;return `<div class="card${i?"":" best"}"><div class="rank">${i+1}</div>
     <div><div class="combo">${wIcon(r.a.n,24)}${esc(r.a.n)}<span class="plus">+</span>${wIcon(r.b.n,24)}${esc(r.b.n)}</div>
       <div class="mat">${r.mi>=0?`<span class="mh">${matIcon(r.mi,20)}재료: ${MATS[r.mi][0]}</span>`:"재료 없음"}</div>
       <div class="one">전설 유지 ${Math.round(r.leg*100)}% · 평균 ${fmt(r.mean)}</div></div>
-    <div class="right">${gainB(r)}<div class="big">${(r.p*100).toFixed(1)}%</div><div class="sub">목표 도달</div></div>
-    <div class="more" style="grid-column:1/-1"><div class="bar"><i style="width:${(r.p/mx*100).toFixed(1)}%"></i></div>
-      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${prevHTML(r.a,r.b)}
+    <div class="right">${gainB(r)}<div class="big">${B[0]}</div><div class="sub">${B[1]}</div></div>
+    <div class="more" style="grid-column:1/-1"><div class="bar"><i style="width:${(bw/mx*100).toFixed(1)}%"></i></div>
+      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span>목표 도달 <b>${pct(r.p)}</b></span><span class="vv">안 떨어질 확률 <b>${pct(r.safe)}</b></span><span class="vv">효율 <b>${(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)}%</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${prevHTML(r.a,r.b)}
       <button class="go go2" data-sa="${esc(r.a.id)}" data-sb="${esc(r.b.id)}" data-sm="${r.mi}">이 조합으로 합성 →</button></div></div>`}
 $("run").onclick=()=>{tab("rec");run()};
 function drawCmp(){const ok=[...st.w].filter(x=>x.v>=30000).sort((a,b)=>b.v-a.v),o=ok.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})${x.r?" · 랭킹":""}</option>`).join("");
