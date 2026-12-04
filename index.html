@@ -529,7 +529,7 @@ async function fetchCodes(){for(const u of CODES_URLS){try{const r=await fetch(u
 async function checkTier(code){const c=normCode(code);if(c.length<6)return null;const h=await sha256h(c);const j=await fetchCodes();
   if(!j){try{const k=JSON.parse(localStorage.getItem(ACC_CACHE)||"null");if(k&&k.h===h&&k.tier&&Date.now()-k.t<864e5)return k.tier}catch(e){}return "ERR"}
   const tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
-let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&["w","e","s"].includes($("resSort").value)){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}setTimeout(()=>{try{if(!$("app").hidden){refreshAll();for(const f of [drawBp,drawFus,drawForm,drawMats,drawSyn]){try{if(typeof f==="function")f()}catch(e){}}}}catch(e){}},0)}
+let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if(typeof PAGE!=="undefined"&&PAGE==="guide"&&typeof drawGuide==="function")drawGuide();if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&["w","e","s"].includes($("resSort").value)){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}setTimeout(()=>{try{if(!$("app").hidden){refreshAll();for(const f of [drawBp,drawFus,drawForm,drawMats,drawSyn]){try{if(typeof f==="function")f()}catch(e){}}}}catch(e){}},0)}
 function applyTier(t){TIER=t;setTimeout(()=>{if(typeof setupPage==="function"&&!$("app").hidden)setupPage()},0);if(typeof drawBp==="function")setTimeout(drawBp,0);if($("memBtn"))$("memBtn").hidden=t!=="ADMIN";document.body.dataset.tier=t||"";applyView();const b=$("tierBadge");if(b){b.textContent=t==="ADMIN"?"관리자":(t||"");b.className="tierb "+(t||"")}}
 const FULL=()=>document.body.dataset.view==="VVIP";const PIC=()=>{const v=document.body.dataset.view||(typeof TIER!=="undefined"&&TIER!=="ADMIN"?TIER:"");return v!=="VIP"};
 const savedCode=()=>{try{return localStorage.getItem(ACC_KEY)||""}catch(e){return ""}};
@@ -946,6 +946,7 @@ document.getElementById("gnav").addEventListener("click",e=>{const l=e.target.cl
 
 const PAGE=(()=>{const p=new URLSearchParams(location.search).get("p");return ["dogam","guide","admin"].includes(p)?p:"main"})();
 document.body.dataset.page=PAGE;
+function drawGuide(){const b=$("guideMan");if(!b)return;const [d,N]=manSet();b.innerHTML=`<p class="gp">사용 설명서</p><p class="note">글씨가 작으면 그림을 눌러 크게 보세요.</p>`+Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("")+`<p class="gp">계산 규칙</p>`}
 let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;document.querySelectorAll("#gnav a").forEach(a=>a.classList.toggle("on",a.dataset.p===PAGE));
   const mv=(id,to,open)=>{const el=$(id);if(el){$(to).appendChild(el);if(open&&el.tagName==="DETAILS")el.open=true}};
   if(PAGE==="main"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");mv("ntBox","admAcc");mv("ruleBox","guideAcc");return}
@@ -953,7 +954,7 @@ let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;document.quer
   if(PAGE==="admin"&&TIER!=="ADMIN"){location.replace("./");return}
   const T={dogam:"무기 도감",guide:"가이드",admin:"관리"}[PAGE];const h=document.querySelector(".top h1");if(h&&h.firstChild)h.firstChild.textContent="무기마스터 "+T+" ";
   if(PAGE==="dogam"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");$("bpBox").open=true;if(typeof drawBp==="function")drawBp()}
-  if(PAGE==="guide"){const b=$("guideMan");b.innerHTML=`<p class="gp">사용 설명서</p><p class="note">글씨가 작으면 그림을 눌러 크게 보세요.</p>`+Array.from({length:MAN_N},(_,i)=>`<a href="manual/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${MAN_N}" src="manual/${i+1}.jpg?v=${MAN_V}"></a>`).join("")+`<p class="gp">계산 규칙</p>`;mv("ruleBox","guideAcc",true)}
+  if(PAGE==="guide"){drawGuide();mv("ruleBox","guideAcc",true)}
   if(PAGE==="admin"){mv("ntBox","admAcc",true)}
   $("pg-"+PAGE).hidden=false}
 window.addEventListener("storage",e=>{try{if(e.key===IKEY){CI=JSON.parse(e.newValue||"{}")||{};refreshAll();if(typeof drawBp==="function")drawBp()}else if(e.key===DKEY){DGS=JSON.parse(e.newValue||"{}")||{};if(typeof drawDgCnt==="function")drawDgCnt()}}catch(_){}});
@@ -1270,8 +1271,8 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_N=8,MAN_V="28";
-$("manBtn").onclick=()=>{const b=$("manImgs");if(!b.childElementCount)b.innerHTML=Array.from({length:MAN_N},(_,i)=>`<a href="manual/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${MAN_N}" src="manual/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
+const MAN_V="29";const manSet=()=>document.body.dataset.view==="VIP"?["vip",9]:["vvip",6];
+$("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
 $("memQ").oninput=drawMem;
