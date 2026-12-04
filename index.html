@@ -87,7 +87,6 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .fusec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px}.fuh{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}.fuh::before,.fuh::after{content:" ◇ ";opacity:.6}
 .fugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fugrid .fupill{width:100%}
 .fuwrap{display:flex;flex-wrap:wrap;gap:6px}
-.path{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.path .prk{font-size:20px;color:var(--gold);font-weight:900}.path .pst{display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0}.path .pn{display:inline-block;font-size:11px;background:#2a2246;border-radius:6px;padding:1px 6px;margin-right:6px;color:var(--gold)}.path .pbig{text-align:right;font-size:22px;font-weight:900;color:var(--gold)}.path .pbig small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
 .orig{background:#16122a;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:10px 0 0}.orig .oh{font-size:12px;color:var(--mute);margin-bottom:4px;text-align:center}.orig .ow{display:flex;align-items:center;gap:6px;font-size:14px;padding:2px 0}.orig .on{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orig .ow b{color:var(--gold)}
 .sdesc{background:#16122a;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:13px;line-height:1.6}.sdesc span{display:inline-block;min-width:54px;color:var(--gold);font-weight:700;margin-right:6px}
 .vbd summary{cursor:pointer;list-style:none;display:block}.vbd summary::-webkit-details-marker{display:none}.vbt{display:grid;grid-template-columns:1fr auto auto;gap:3px 14px;margin-top:8px;font-size:13px}.vbt b{text-align:right;color:var(--gold)}.vbt i{text-align:right;font-style:normal;color:var(--mute);min-width:44px}.vbt span:nth-last-child(3),.vbt b:nth-last-child(2){border-top:1px solid var(--line);padding-top:3px}
@@ -236,7 +235,6 @@ img.ic{border-radius:5px;object-fit:cover}
     <h2 id="resTitle">추천 조합</h2>
     <div class="note" id="resNote"></div>
     <div class="res" id="res" style="margin-top:12px"></div>
-    <div id="paths" class="vv"></div>
     <p class="note" style="margin-top:10px">카드를 누르면 자세한 결과와 합성 버튼이 나와요.</p>
   </section>
 
@@ -877,31 +875,8 @@ function refine(out,target,ok,P,N){
   const L=[...pick];let k=0;if(RN<=N){done();return}
   const step=()=>{const end=Math.min(L.length,k+3);for(;k<end;k++){const r=L[k];const mat=r.mi>=0?MATS[r.mi]:null;Object.assign(r,statsFor(P[r.ii],P[r.jj],r.a,r.b,mat,RN,target));addEff(r);r.fine=1}
     if(k<L.length){$("resNote").textContent=`상위 조합 정밀 계산 중… ${Math.round(k/L.length*100)}%`;setTimeout(step,0)}else done()};
-  function done(){drawRes(out,target,ok);if(typeof runPaths==="function")setTimeout(()=>runPaths(out,target,ok,P),0)}
+  function done(){drawRes(out,target,ok)}
   step()}
-function simObj(A,B,mat){
-  const W=R()<.5?A:B;const base=W.base*U();const fm=new Map();for(const Q of [A,B])for(const [f,v] of (Q.fl||[]))if(R()<.5){if(!fm.has(f)||R()<.5)fm.set(f,v)}
-  const fl=[...fm.entries()].map(([f,v])=>[f,v*U()]);const wsp=W.sp||1;const dmg=[0,0,0,0],z=[0,0,0,0,0,0,0,0];
-  for(let t=0;t<4;t++){const c=[];if(A.dmg[t]&&R()<.5)c.push(A.dmg[t]*(A.sp||1)/wsp);if(B.dmg[t]&&R()<.5)c.push(B.dmg[t]*(B.sp||1)/wsp);if(c.length)dmg[t]=c[R()*c.length|0]*U()}
-  for(let t=0;t<8;t++){const c=[];if(A.z[t]&&R()<.5)c.push(A.z[t]);if(B.z[t]&&R()<.5)c.push(B.z[t]);if(c.length)z[t]=c[R()*c.length|0]*U()}
-  const g=keep(A.g,B.g),sk=keep(A.s,B.s);if(mat){const k=mat[1][R()*4|0];if(mat[2]==="g"){if(!g.includes(k)&&g.length<8)g.push(k)}else if(!sk.includes(k)&&sk.length<8)sk.push(k)}
-  const o={base,dmg,z,fl,sp:wsp,g,s:sk,pw:null};o.v=base+dmg.reduce((p,q)=>p+q,0)+z.reduce((p,q)=>p+q,0)+fl.reduce((p,q)=>p+q[1],0)+3000*(g.length+sk.length);return o}
-let PATHS=null;
-function runPaths(out,target,ok,P){const box=$("paths");if(!box)return;if(!(TIER==="VVIP"||TIER==="ADMIN")){box.innerHTML="";return}
-  if(ok.length<3){box.innerHTML="";return}
-  const firsts=out.slice().sort((x,y)=>y.p-x.p||y.mean-x.mean).slice(0,8);const M=3000;const res=[];
-  const jobs=[];for(const f of firsts){const thirds=ok.map((w,ix)=>[w,ix]).filter(([w,ix])=>ix!==f.ii&&ix!==f.jj).sort((a,b)=>b[0].v-a[0].v).slice(0,12);for(const [w,ix] of thirds)jobs.push([f,ix])}
-  let k=0;box.innerHTML=`<div class="note">2단계 합성 경로 계산 중…</div>`;
-  const step=()=>{const end=Math.min(jobs.length,k+4);for(;k<end;k++){const [f,ix]=jobs[k];const mat1=f.mi>=0?MATS[f.mi]:null;const C=P[ix],c=ok[ix];let hit=0,sum=0,stop=0,early=0;
-      for(let n=0;n<M;n++){const r1=simObj(P[f.ii],P[f.jj],mat1);if(r1.v>=target){hit++;early++;sum+=r1.v;continue}if(r1.v<30000){stop++;sum+=r1.v;continue}
-        if(f.mi>=0)st.m[f.mi]--;const mi2=pickMat(r1,c);if(f.mi>=0)st.m[f.mi]++;const o=sim(r1,C,mi2>=0?MATS[mi2]:null);sum+=o.v;if(o.v>=target)hit++}
-      res.push({f,c,p:hit/M,mean:sum/M,stop:stop/M,early:early/M})}
-    if(k<jobs.length){box.innerHTML=`<div class="note">2단계 합성 경로 계산 중… ${Math.round(k/jobs.length*100)}%</div>`;setTimeout(step,0)}
-    else{res.sort((x,y)=>y.p-x.p||y.mean-x.mean);PATHS=res;drawPaths(target)}};
-  step()}
-function drawPaths(target){const box=$("paths");if(!box||!PATHS)return;const top=PATHS.slice(0,5),one=PATHS.length?Math.max(...PATHS.map(r=>r.f.p)):0;
-  box.innerHTML=`<h2 style="margin-top:22px">🧭 2단계 합성 경로</h2><div class="note">두 번 합성했을 때 목표 ${fmt(target)}에 도달할 확률이에요. 1단계에서 목표를 넘으면 거기서 멈추고, 3만(전설) 미만이 되면 2단계는 못 해요. 1번만 합성했을 때 최고 확률은 ${(one*100).toFixed(1)}%예요.</div>`+
-  top.map((r,i)=>`<div class="path"><div class="prk">${i+1}</div><div class="pst"><div><span class="pn">1단계</span>${wIcon(r.f.a.n,20)}${esc(r.f.a.n)} <span class="plus">+</span> ${wIcon(r.f.b.n,20)}${esc(r.f.b.n)}</div><div><span class="pn">2단계</span>결과 <span class="plus">+</span> ${wIcon(r.c.n,20)}${esc(r.c.n)} <span class="note">(${fmt(r.c.v)})</span></div><div class="note">1단계에서 바로 성공 ${(r.early*100).toFixed(1)}% · 전설 깨짐 ${Math.round(r.stop*100)}%</div></div><div class="pbig">${(r.p*100).toFixed(1)}%<small>목표 도달</small></div></div>`).join("")}
 let LAST=null;
 function evalPair(a,b,mi){const target=+$("target").value||50000,N=Math.max(200,+$("sims").value||2000);
   if(mi===undefined)mi=pickMat(a,b);const mat=mi>=0?MATS[mi]:null;const A=prep(a,FR),B=prep(b,FR);
