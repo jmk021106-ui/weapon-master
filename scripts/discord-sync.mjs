@@ -25,8 +25,8 @@ async function api(path, opt = {}) {
 
 // 사람마다 고정되는 코드: 디스코드 사용자 ID + 비밀 값으로 만듭니다 (WM-XXXX-XXXX).
 const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-function codeFor(userId) {
-  const d = createHmac("sha256", CODE_SALT).update(String(userId)).digest();
+function codeFor(userId, rev = 0) {
+  const d = createHmac("sha256", CODE_SALT).update(String(userId) + (rev ? ":r" + rev : "")).digest();
   let s = ""; for (let i = 0; i < 8; i++) s += ABC[d[i] % 32];
   return `WM-${s.slice(0, 4)}-${s.slice(4)}`;
 }
@@ -44,31 +44,45 @@ for (;;) {
   after = batch[batch.length - 1].user.id;
 }
 
-const codes = {}, tiers = new Map();
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+// 관리자 설정: 만료일(exp), 차단(block), 재발급 횟수(rev). 키는 공개해도 되는 idKey입니다.
+const ADM = readJson("admin.json", {});
+const EXP = ADM.exp || {}, BLOCK = new Set(ADM.block || []), REV = ADM.rev || {};
+const todayKST = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const expired = k => !!EXP[k] && EXP[k] < todayKST;
+const codes = {}, codeExp = {}, tiers = new Map();
 for (const m of members) {
   if (!m.user || m.user.bot) continue;
   const roles = m.roles || [];
   const tier = ADMIN_ROLE_ID && roles.includes(ADMIN_ROLE_ID) ? "ADMIN" : roles.includes(VVIP_ROLE_ID) ? "VVIP" : roles.includes(VIP_ROLE_ID) ? "VIP" : null;
   if (!tier) continue;
-  codes[sha(norm(codeFor(m.user.id)))] = tier;
-  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username });
+  const k = idKey(m.user.id), rev = REV[k] || 0;
+  const st = tier === "ADMIN" ? "ok" : BLOCK.has(k) ? "block" : expired(k) ? "exp" : "ok";
+  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st });
+  if (st !== "ok") continue;
+  const h = sha(norm(codeFor(m.user.id, rev)));
+  codes[h] = tier;
+  if (tier !== "ADMIN" && EXP[k]) codeExp[h] = EXP[k];
 }
 
-const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sent = readJson("sent.json", {});
 let dmOk = 0, dmFail = 0;
-for (const [id, { tier, name }] of tiers) {
-  const k = idKey(id);
-  if (sent[k] === tier) continue; // 이미 안내함 (같은 등급)
-  const first = !sent[k];
+for (const [id, { tier, name, k, rev, st }] of tiers) {
+  if (st !== "ok") continue;
+  const want = rev ? `${tier}#${rev}` : tier;
+  if (sent[k] === want) continue; // 이미 안내함 (같은 등급·같은 코드)
+  const first = !sent[k], prevRev = first ? 0 : +(String(sent[k]).split("#")[1] || 0);
+  const lb = tier === "ADMIN" ? "관리자" : tier, exp = EXP[k] && tier !== "ADMIN" ? `\n이용 기간: ${EXP[k]}까지` : "";
   const text = first
-    ? `무기마스터 합성 추천기 입장 코드가 나왔어요.\n\n입장 코드: **${codeFor(id)}**\n등급: ${tier === "ADMIN" ? "관리자" : tier}\n사이트: ${SITE}\n\n코드는 바뀌지 않아요. 다른 사람에게 알려 주지 마세요. 디스코드 등급이 없어지면 코드도 자동으로 막혀요.`
-    : `무기마스터 합성 추천기 등급이 **${tier === "ADMIN" ? "관리자" : tier}**(으)로 바뀌었어요. 입장 코드는 그대로 쓰면 돼요.`;
-  if (DRY_RUN) { console.log(`[연습] ${mask(name)} 에게 보낼 메시지 (${tier})`); sent[k] = tier; continue; }
+    ? `무기마스터 합성 추천기 입장 코드가 나왔어요.\n\n입장 코드: **${codeFor(id, rev)}**\n등급: ${lb}${exp}\n사이트: ${SITE}\n\n다른 사람에게 알려 주지 마세요. 디스코드 등급이 없어지거나 기간이 끝나면 코드도 자동으로 막혀요.`
+    : prevRev !== rev
+    ? `무기마스터 합성 추천기 입장 코드가 **새로 바뀌었어요.**\n\n새 입장 코드: **${codeFor(id, rev)}**\n예전 코드는 이제 쓸 수 없어요. 사이트에서 '코드 바꾸기'를 눌러 새 코드를 넣어 주세요.\n사이트: ${SITE}`
+    : `무기마스터 합성 추천기 등급이 **${lb}**(으)로 바뀌었어요. 입장 코드는 그대로 쓰면 돼요.${exp}`;
+  if (DRY_RUN) { console.log(`[연습] ${mask(name)} 에게 보낼 메시지 (${want})`); sent[k] = want; continue; }
   try {
     const ch = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: id }) });
     await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: text }) });
-    sent[k] = tier; dmOk++;
+    sent[k] = want; dmOk++;
   } catch (e) {
     dmFail++;
     console.log(`개인 메시지 실패: ${mask(name)} (${e.status || "?"}) - 서버 멤버의 개인 메시지 허용이 꺼져 있을 수 있어요. 다음 실행 때 다시 보내요.`);
@@ -76,18 +90,18 @@ for (const [id, { tier, name }] of tiers) {
   await sleep(1200);
 }
 // 등급이 없어진 사람은 안내 기록도 지워서, 나중에 다시 등급을 받으면 다시 안내합니다.
-const keep = new Set([...tiers.keys()].map(idKey));
+const keep = new Set([...tiers.values()].filter(x => x.st === "ok").map(x => x.k));
 for (const k of Object.keys(sent)) if (!keep.has(k)) delete sent[k];
 
 const sortObj = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const prev = readJson("codes.json", { codes: {} });
-const changed = JSON.stringify(sortObj(prev.codes || {})) !== JSON.stringify(sortObj(codes));
-if (changed) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes) }, null, 1) + "\n");
+const changed = JSON.stringify(sortObj(prev.codes || {})) !== JSON.stringify(sortObj(codes)) || JSON.stringify(sortObj(prev.exp || {})) !== JSON.stringify(sortObj(codeExp));
+if (changed) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes), exp: sortObj(codeExp) }, null, 1) + "\n");
 fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
 
 // 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
 const ORDER = { ADMIN: 0, VVIP: 1, VIP: 2 };
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id) }))
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: EXP[x.k] || "" }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);
@@ -100,4 +114,5 @@ if (prevM.h !== ph) {
   console.log(`멤버 코드표 갱신 (관리자 ${keys.length}명이 열 수 있음)`);
 }
 const cnt = t => [...tiers.values()].filter(x => x.tier === t).length;
-console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN")}명 · VVIP ${cnt("VVIP")}명 · VIP ${cnt("VIP")}명 · 명단 ${changed ? "바뀜" : "그대로"} · 메시지 성공 ${dmOk} / 실패 ${dmFail}`);
+const nb = [...tiers.values()].filter(x => x.st !== "ok").length;
+console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN")}명 · VVIP ${cnt("VVIP")}명 · VIP ${cnt("VIP")}명 · 차단·만료 ${nb}명 · 명단 ${changed ? "바뀜" : "그대로"} · 메시지 성공 ${dmOk} / 실패 ${dmFail}`);
