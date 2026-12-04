@@ -75,6 +75,7 @@ body.lock{overflow:hidden}
 .bpr img,.bpr .ph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--panel2)}.bpr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bpr .bv{font-size:14px}.bpr .bv b{color:var(--gold)}.bpr.mine .nm::after{content:" ●";color:var(--gold);font-size:10px}.bpr.none .bv{color:var(--mute)}.bpr select,.bpr input{min-height:34px;font-size:13px;padding:4px 6px;width:100%}.bpr .ed{display:flex;gap:4px}
 .pv{margin-top:10px;border:2px solid #5ec8c8;border-radius:14px;padding:8px 12px 10px;background:#1b1630}.pvt{text-align:center;color:var(--gold);font-weight:900;font-size:15px;margin-bottom:2px}.pvh{text-align:center;color:var(--mute);font-size:12px;margin:8px 0 3px}.pvh::before,.pvh::after{content:" ◇ ";opacity:.6}.pvr{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-weight:800;font-size:15px}.pvn{text-align:center;color:var(--mute);font-size:11px;margin:8px 0 0}
 .tierb{font:700 12px "Noto Sans KR",sans-serif;vertical-align:middle;border-radius:99px;padding:2px 9px;margin-left:6px}.tierb.VVIP{background:linear-gradient(90deg,#ffd45c,#ff9f3c);color:#2a1a00}.ambar{position:sticky;top:48px;z-index:5;display:flex;align-items:center;gap:8px;background:#2a2246;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:6px 0}.ambar span{flex:1;font-size:13px;color:var(--gold)}.amrow{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}.amrow .mn b{display:block}.amrow .mn small{color:var(--mute)}.amrow .st{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap}.st.ok{background:#1f3b2a;color:#7be3a0}.st.soon{background:#4a3a12;color:#ffd45c}.st.off{background:#4a1f2a;color:#ff9b9b}.amrow .ac{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.amrow .ac code{font-size:13px;margin-right:auto}.amrow .ac input[type=date]{min-height:32px;padding:2px 6px;width:auto}.amrow .ac button{font-size:12px!important;padding:4px 10px!important;min-height:0!important}
+.vdbar{height:6px;background:#16122a;border-radius:9px;overflow:hidden;margin:6px 0 10px}.vdbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd45c,#ff8a2b);transition:width .2s}.vdrow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}.vdrow input[type=text]{width:100%;min-height:34px}.vdrow .vv2{font-weight:900;color:var(--gold);text-align:right}.vdrow .dt{grid-column:2/-1;font-size:12px;color:var(--mute)}.vdrow .tg{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px}.tg.new{background:#1f3b2a;color:#7be3a0}.tg.upd{background:#2a2246;color:#ffd45c}
 .memrow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.memrow .mn{flex:1;min-width:0}.memrow .mn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.memrow .mn small{color:var(--mute);font-size:12px}.memrow code{font:700 15px ui-monospace,monospace;letter-spacing:.04em;color:var(--gold)}
 .tierb.ADMIN{background:linear-gradient(90deg,#ff5a7a,#b05aff);color:#fff}.tierb.VIP{background:#3a2f63;color:#e8dcff;border:1px solid #7f78a8}
 body[data-view="VIP"] .ocbox,body[data-view="VIP"] .vv{display:none!important}.vvnote{display:none}body[data-view="VIP"] .vvnote{display:block}
@@ -394,6 +395,12 @@ img.ic{border-radius:5px;object-fit:cover}
   <div class="shh"><b>무기 도감</b><button type="button" class="small x" data-close="shBp">닫기</button></div>
   <div id="bpDet"></div>
 </div></div>
+<div class="ov" id="shVid" hidden><div class="sheet" role="dialog" aria-label="영상으로 무기 등록">
+  <div class="shh"><b>🎬 영상으로 무기 등록</b><button type="button" class="small x" id="vdClose">닫기</button></div>
+  <p class="note" id="vdMsg"></p><div class="vdbar"><i id="vdBarI"></i></div>
+  <div id="vdList"></div>
+  <div class="row" id="vdAct" style="gap:8px;margin-top:12px" hidden><button type="button" id="vdGo">선택한 무기 등록</button><button type="button" class="small" id="vdAll">모두 선택</button></div>
+</div></div>
 <div class="ov" id="shMan" hidden><div class="sheet" role="dialog" aria-label="사용 설명서">
   <div class="shh"><b>📖 사용 설명서</b><button type="button" class="small x" data-close="shMan">닫기</button></div>
   <p class="note" style="margin:0 0 10px">글씨가 작으면 그림을 눌러 크게 보세요.</p><div id="manImgs" class="manimgs"></div>
@@ -430,9 +437,9 @@ img.ic{border-radius:5px;object-fit:cover}
   <div class="shh"><b id="formTitle">무기 추가</b><button type="button" class="small x" data-close="shForm">닫기</button></div>
   <div id="formBox">
       <div class="synbar" id="synBar" hidden></div>
-      <div class="ocbox"><button type="button" class="ghost" id="ocPick">📷 무기 화면 사진으로 채우기</button>
+      <div class="ocbox"><button type="button" class="ghost" id="ocPick">📷 무기 화면 사진으로 채우기</button> <button type="button" class="ghost" id="vdPick">🎬 영상으로 여러 무기 한 번에</button>
       <p class="note" style="margin:6px 0 0">게임의 무기 상세 화면을 캡처해서 올리면 이름·가치·공격력·HP·속성 수치를 읽어 채워요. 화면을 내려 가며 찍은 여러 장을 같이 골라도 돼요. 보석·스킬은 직접 골라 주세요.</p>
-      <input id="ocFile" type="file" accept="image/*" multiple hidden><p class="note" id="ocMsg" style="margin:6px 0 0"></p></div>
+      <input id="ocFile" type="file" accept="image/*" multiple hidden><input id="vdFile" type="file" accept="video/*" hidden><p class="note" id="ocMsg" style="margin:6px 0 0"></p></div>
       <p class="note" style="margin:0 0 10px">게임 무기 화면 순서대로 위에서부터 채우면 돼요. 없는 항목은 비워 두세요.</p>
       <div class="grid2">
         <div><label for="fName">이름</label><input id="fName" type="text" placeholder="예: 참백도" style="width:100%" autocomplete="off"></div>
@@ -734,6 +741,51 @@ function parseDet(raw){
   const vi=L.findIndex(s=>/무기\s*가[치지]/.test(s));
   if(vi>0)for(let i=vi-1;i>=Math.max(0,vi-3);i--){let s=L[i].replace(/(전설|일반|탁월|영웅|희귀|고급|신화|에픽)\s*$/,"").replace(/[^가-힣A-Za-z0-9\s]/g," ").replace(/\s+/g," ").trim();s=s.replace(/\s(전설|일반|탁월|영웅|희귀|고급|신화)$/,"");if((s.match(/[가-힣]/g)||[]).length>=2&&!/속성|정보|가치/.test(s)){o.n=s;break}}
   return o}
+
+/* ---------- video import (VVIP) ---------- */
+let VD=null,VDSTOP=false;
+$("vdPick").onclick=()=>{if(!FULL())return;$("vdFile").value="";$("vdFile").click()};
+$("vdClose").onclick=()=>{VDSTOP=true;closeSh("shVid");openSh("shForm")};
+function vSeek(v,t){return new Promise(ok=>{const done=()=>{v.removeEventListener("seeked",done);ok()};v.addEventListener("seeked",done);v.currentTime=t;setTimeout(done,3000)})}
+function vSig(c){const t=document.createElement("canvas");t.width=24;t.height=48;const g=t.getContext("2d");g.drawImage(c,c.width*.08,c.height*.3,c.width*.84,c.height*.56,0,0,24,48);const d=g.getImageData(0,0,24,48).data,o=new Uint8Array(24*48);for(let i=0;i<o.length;i++)o[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;return o}
+const vDiff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length/255};
+function vVote(R,o){R.c=R.c||{};const TL=Math.log10(pv($("tA").value)||1e15),ok=(x,lim)=>{const q=pv(x);return q>0&&Math.abs(Math.log10(q)-TL)<=lim&&/^\d{1,3}(\.\d)?[A-Za-z]$/.test(String(x))};const add=(k,x)=>{if(x==null||x==="")return;if(/^(atk|hp)/.test(k)&&!ok(x,1.3))return;if(/^dv/.test(k)&&!ok(x,2.5))return;const m=R.c[k]=R.c[k]||{};m[x]=(m[x]||0)+1};for(const k of ["n","v","atk","hp","sp"])add(k,o[k]);for(const k of ["a","z","dv"])if(o[k])o[k].forEach((x,i)=>add(k+i,x))}
+function vJoin(A,B){A.c=A.c||{};for(const [k,m] of Object.entries(B.c||{})){const t=A.c[k]=A.c[k]||{};for(const [x,n] of Object.entries(m))t[x]=(t[x]||0)+n}}
+function vPick(R){const best=k=>{const m=(R.c||{})[k];if(!m)return null;return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]};const o={fr:R.fr};
+  o.v=+best("v")||R.v;o.n=best("n");o.atk=best("atk");o.hp=best("hp");const sp=best("sp");if(sp)o.sp=+sp;
+  for(const k of ["a","z"]){const a=[0,1,2,3].map(i=>{const x=best(k+i);return x==null?null:+x});if(a.some(x=>x!=null))o[k]=a}
+  const d=[0,1,2,3].map(i=>best("dv"+i));if(d.some(x=>x!=null))o.dv=d;return o}
+function vName(n){if(!n)return "";n=n.replace(/\s[A-Za-z0-9]$/,"").trim();const cand=[...new Set([...st.w.map(x=>wKey(x.n).slice(2)),...SAMPLE.map(x=>x.n),...(typeof BPG!=="undefined"&&BPG?BPG.map(e=>e.n):[]),...Object.keys(typeof SPIC!=="undefined"?SPIC:{})])].filter(Boolean);let bn=null,bs=0;for(const c of cand){const q=simName(n,c);if(q>bs){bs=q;bn=c}}if(bs>=.6)return bn;
+  const ko=n.split(/\s+/).filter(w=>/^[가-힣]{2,}$/.test(w));if(ko.length){const hit=cand.filter(c=>ko.every(w=>c.includes(w)));if(hit.length===1)return hit[0];const pre=cand.filter(c=>c.startsWith(ko[0]));if(pre.length===1)return pre[0]}return n}
+$("vdFile").onchange=async()=>{const f=$("vdFile").files[0];if(!f)return;VDSTOP=false;VD=null;$("vdList").innerHTML="";$("vdAct").hidden=true;$("vdBarI").style.width="0";closeSh("shForm");openSh("shVid");
+  const msg=t=>$("vdMsg").textContent=t;msg("글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)");
+  let ocr;try{ocr=await getOCRD()}catch(e){msg("글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");return}
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(f);
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(()=>no(new Error("t")),15000)})}catch(e){msg("이 영상은 열 수 없어요. 휴대폰 화면 녹화 설정에서 영상 형식을 H.264(기본)로 바꾸거나, 사진으로 올려 주세요.");return}
+  const D=v.duration,c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext("2d");
+  const G=[];let cur=null,prev=null,n=0;
+  for(let t=.2;t<D&&!VDSTOP;t+=.5){await vSeek(v,t);g.drawImage(v,0,0,c.width,c.height);const sg=vSig(c);$("vdBarI").style.width=(t/D*100).toFixed(0)+"%";
+    if(prev&&vDiff(sg,prev)<.015)continue;prev=sg;n++;msg(`영상 읽는 중… ${Math.round(t/D*100)}% · 찾은 무기 ${G.length}개`);
+    let txt="";try{txt=(await ocr.recognize(detCanvas(c))).data.text}catch(e){}const o=parseDet(txt);
+    if(o.v&&(!cur||(cur.v&&cur.v!==o.v))){cur={fr:0,v:o.v};G.push(cur)}if(!cur)continue;cur.fr++;vVote(cur,o)}
+  URL.revokeObjectURL(v.src);if(VDSTOP)return;
+  const M=[];for(const x of G){const nx=vName(vPick(x).n);const p=M[M.length-1];if(p&&(p.v===x.v||(p.nn&&nx&&p.nn===nx))){vJoin(p,x);p.fr+=x.fr}else{x.nn=nx;M.push(x)}}
+  for(let i=0;i<M.length;i++){const o=vPick(M[i]);o.n=vName(o.n);M[i]=o}
+  VD=M.filter(x=>x.v&&(x.fr>=2||x.atk||x.hp));$("vdBarI").style.width="100%";
+  if(!VD.length){msg("무기를 찾지 못했어요. 무기 상세 화면(무기 가치가 보이는 화면)을 천천히 넘기며 녹화해 주세요.");return}
+  msg(`무기 ${VD.length}개를 찾았어요. 이름·가치를 확인하고 등록할 무기를 고르세요. 보석·스킬은 등록 뒤 직접 골라 주세요.`);drawVd()};
+function drawVd(){const ex=n=>st.w.find(x=>wKey(x.n)===wKey(n));
+  $("vdList").innerHTML=VD.map((x,i)=>{const e=ex(x.n),dm=(x.dv||[]).map((q,j)=>q?["냉기","화염","번개","암흑"][j]+" "+q:"").filter(Boolean).join(" · ");
+    return `<div class="vdrow"><input type="checkbox" data-vi="${i}" ${x.off?"":"checked"}><div><input type="text" data-vn="${i}" value="${esc(x.n||"")}" placeholder="무기 이름"><span class="tg ${e?"upd":"new"}">${e?"기존 무기 수정":"새 무기"}</span></div><div class="vv2">${fmt(x.v)}</div><div class="dt">공격력 ${esc(x.atk||"—")} · HP ${esc(x.hp||"—")}${x.sp?" · 속도 "+x.sp:""}${dm?" · "+esc(dm):""}</div></div>`}).join("");$("vdAct").hidden=false}
+$("vdList").addEventListener("change",e=>{const i=e.target.dataset.vi;if(i!==undefined)VD[i].off=!e.target.checked;const j=e.target.dataset.vn;if(j!==undefined){VD[j].n=e.target.value.trim();drawVd()}});
+$("vdAll").onclick=()=>{VD.forEach(x=>x.off=false);drawVd()};
+$("vdGo").onclick=()=>{const L=VD.filter(x=>!x.off&&x.n&&x.v);if(!L.length)return;let a=0,u=0;
+  for(const R of L){const x=st.w.find(w=>wKey(w.n)===wKey(R.n));resetForm();
+    if(x){form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],f:[...(x.fu||[])],edit:x.id};$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);setV(x.dv||(x.d||[]).map(f=>f?"?":""));$("fAtk").value=x.atk||"";$("fHp").value=x.hp||"";$("fSp").value=x.sp||"";u++}else a++;
+    $("fName").value=R.n;$("fVal").value=R.v;if(R.atk)$("fAtk").value=R.atk;if(R.hp)$("fHp").value=R.hp;if(R.sp)$("fSp").value=R.sp;
+    if(R.a)R.a.forEach((q,i)=>{if(q!=null)$("a"+i).value=q});if(R.z)R.z.forEach((q,i)=>{if(q!=null)$("z"+i).value=q});if(R.dv)R.dv.forEach((q,i)=>{if(q!=null){$("v"+i).value=q;form.d[i]=1}});
+    $("fSave").click()}
+  closeSh("shVid");closeSh("shForm");resetForm();drawList();mark(`✓ 영상에서 무기 ${a}개 추가 · ${u}개 수정했어요. 보석·스킬을 확인해 주세요.`)};
 $("ocPick").onclick=()=>{$("ocFile").value="";$("ocFile").click()};
 $("ocFile").onchange=async()=>{if(!FULL())return;const fs=[...$("ocFile").files];if(!fs.length)return;const R={};
   try{$("ocMsg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCRD();
@@ -1324,7 +1376,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_V="29";const manSet=()=>document.body.dataset.view==="VIP"?["vip",9]:["vvip",6];
+const MAN_V="30";const manSet=()=>document.body.dataset.view==="VIP"?["vip",9]:["vvip",6];
 $("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
