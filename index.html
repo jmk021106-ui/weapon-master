@@ -1548,7 +1548,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
 const MAN_V="34";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",7];
 const PRE={vip:["announce/vip_1.png","announce/vip_2.png"],vvip:["announce/vvip_1.png","announce/vvip_2.png","announce/vvip_3.png"]};
-function showPre(k){[...$("preTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("preImgs").innerHTML=PRE[k].map((u,i)=>`<img loading="lazy" alt="${k==="vip"?"VIP":"VVIP"} 혜택 ${i+1}/2" src="${u}?v=1">`).join("");$("preImgs").parentElement.scrollTop=0}
+function showPre(k){[...$("preTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("preImgs").innerHTML=PRE[k].map((u,i)=>`<img loading="lazy" alt="${k==="vip"?"VIP":"VVIP"} 혜택 ${i+1}/${PRE[k].length}" src="${u}?v=2">`).join("");$("preImgs").parentElement.scrollTop=0}
 $("preVip").onclick=()=>{showPre("vip");openSh("shPre")};$("preVvip").onclick=()=>{showPre("vvip");openSh("shPre")};
 $("preTabs").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)showPre(k)};
 $("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
