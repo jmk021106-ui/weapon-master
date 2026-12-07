@@ -145,9 +145,6 @@ if (GC && dueU) {
       const r = await fetch(`${GC_SITE}/api/v0/stats/hits?${q}`, { headers: { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" } });
       if (r.status === 429) { await sleep(2000); pg--; continue; }
       if (!r.ok) {
-        if (pg === 0 && process.env.GC_DEBUG) for (const u of ["/api/v0/me", "/api/v0/stats/total", "/api/v0/stats/hits", "/api/v0/stats/hits?limit=5", `/api/v0/stats/hits?start=${start.toISOString().slice(0, 10)}`, "/api/v0/stats/hits?group=day", "/api/v0/paths"]) {
-          const x = await fetch(GC_SITE + u, { headers: { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" } }); console.log("진단", u, x.status, (await x.text()).slice(0, 120));
-        }
         throw new Error(`GoatCounter ${r.status} ${(await r.text()).slice(0, 200)}`);
       }
       const j = await r.json(); (j.hits || []).forEach(h => { hits.push(h); ex.push(String(h.path_id)); });

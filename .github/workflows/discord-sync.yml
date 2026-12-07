@@ -29,7 +29,6 @@ jobs:
           ADMIN_ROLE_ID: ${{ secrets.ADMIN_ROLE_ID }}
           CODE_SALT: ${{ secrets.CODE_SALT }}
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
-          GC_DEBUG: "1"
         run: node scripts/discord-sync.mjs
       - name: 바뀐 명단 저장
         run: |
