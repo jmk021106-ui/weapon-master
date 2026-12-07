@@ -221,7 +221,7 @@ img.ic{border-radius:5px;object-fit:cover}
   </div>
 </section>
 <div id="app" hidden>
-<div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=trait" data-p="trait">특성 강화</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav><button type="button" class="ginst vv" id="instBtn" hidden>📲 앱 설치</button></div></div>
+<div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=trait" data-p="trait" class="vv">특성 강화</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav><button type="button" class="ginst vv" id="instBtn" hidden>📲 앱 설치</button></div></div>
 <header class="top">
   <div class="t1"><h1>무기마스터 합성 추천기 <span id="tierBadge" class="tierb"></span></h1>
     <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button><button class="small" id="memBtn" type="button" hidden>멤버 코드</button><button class="small" id="manBtn" type="button">📖 사용법</button></div></div>
@@ -1140,6 +1140,7 @@ let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;setTimeout(()
   if(PAGE==="main"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");mv("ntBox","admAcc");mv("ruleBox","guideAcc");return}
   document.querySelectorAll("#app main .pane").forEach(x=>x.hidden=true);
   if(PAGE==="admin"&&TIER!=="ADMIN"){location.replace("./");return}
+  if(PAGE==="trait"&&TIER==="VIP"){location.replace("./"+location.hash);return}
   const T={trait:"특성 강화",dogam:"무기 도감",guide:"가이드",admin:"관리"}[PAGE];const h=document.querySelector(".top h1");if(h&&h.firstChild)h.firstChild.textContent="무기마스터 "+T+" ";
   if(PAGE==="dogam"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");$("bpBox").open=true;if(typeof drawBp==="function")drawBp()}
   if(PAGE==="guide"){drawGuide();mv("ruleBox","guideAcc",true)}
@@ -1460,7 +1461,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_V="31";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",7];
+const MAN_V="32";const manSet=()=>document.body.dataset.view==="VIP"?["vip",9]:["vvip",7];
 $("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
