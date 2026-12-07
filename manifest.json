@@ -1,6 +1,6 @@
 {
- "name": "무기마스터 합성 추천기",
- "short_name": "무기마스터",
+ "name": "무기마스터 합성보조",
+ "short_name": "무기마스터 합성보조",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
