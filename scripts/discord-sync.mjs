@@ -58,15 +58,18 @@ const autoExp = k => START[k] && START[k] !== "old" ? addM(START[k]) : "";
 const effExp = k => EXP[k] || autoExp(k);
 const expired = k => !!effExp(k) && effExp(k) < todayKST;
 const codes = {}, codeExp = {}, tiers = new Map();
-for (const m of members) {
+// 관리자가 직접 만든 코드(디스코드 멤버가 아닌 공용 계정): admin.json 의 extra = { 이름: "VIP" | "VVIP" }
+const EXTRA = Object.entries(ADM.extra || {}).filter(([, t]) => t === "VIP" || t === "VVIP");
+const pseudo = EXTRA.map(([n, t]) => ({ user: { id: "extra:" + n, username: "직접 만든 코드" }, nick: n, roles: [t === "VVIP" ? VVIP_ROLE_ID : VIP_ROLE_ID], extra: true }));
+for (const m of [...members, ...pseudo]) {
   if (!m.user || m.user.bot) continue;
   const roles = m.roles || [];
   const tier = ADMIN_ROLE_ID && roles.includes(ADMIN_ROLE_ID) ? "ADMIN" : roles.includes(VVIP_ROLE_ID) ? "VVIP" : roles.includes(VIP_ROLE_ID) ? "VIP" : null;
   if (!tier) continue;
   const k = idKey(m.user.id), rev = REV[k] || 0;
-  if (tier !== "ADMIN" && !(k in START)) START[k] = initStart ? "old" : todayKST;
+  if (tier !== "ADMIN" && !m.extra && !(k in START)) START[k] = initStart ? "old" : todayKST;
   const st = tier === "ADMIN" ? "ok" : BLOCK.has(k) ? "block" : expired(k) ? "exp" : "ok";
-  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st });
+  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st, extra: !!m.extra });
   if (st !== "ok") continue;
   const h = sha(norm(codeFor(m.user.id, rev)));
   codes[h] = tier;
@@ -79,8 +82,8 @@ for (const m of members) {
 
 const sent = readJson("sent.json", {});
 let dmOk = 0, dmFail = 0;
-for (const [id, { tier, name, k, rev, st }] of tiers) {
-  if (st !== "ok") continue;
+for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
+  if (st !== "ok" || extra) continue;
   const want = rev ? `${tier}#${rev}` : tier;
   if (sent[k] === want) continue; // 이미 안내함 (같은 등급·같은 코드)
   const first = !sent[k], prevRev = first ? 0 : +(String(sent[k]).split("#")[1] || 0);
@@ -113,7 +116,7 @@ fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
 
 // 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
 const ORDER = { ADMIN: 0, VVIP: 1, VIP: 2 };
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "" }))
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0 }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);

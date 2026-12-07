@@ -10,5 +10,9 @@
   "a200cd3c8473b5565115fad7": "2026-12-28"
  },
  "block": [],
- "rev": {}
+ "rev": {},
+ "extra": {
+  "vip": "VIP",
+  "vvip": "VVIP"
+ }
 }

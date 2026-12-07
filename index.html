@@ -1087,7 +1087,7 @@ function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase
   const L=MEM.list.filter(x=>{const s=amStat(x)[0];return(!AMF||(AMF==="soon"?s==="soon":AMF==="off"?s==="off":AMF==="noexp"?(x.t!=="ADMIN"&&(!amExp(x)||amExp(x)===NOEXP)):x.t===AMF))&&(!q||(x.n+" "+(x.u||"")).toLowerCase().includes(q))});
   {const all=MEM.list.filter(x=>x.t!=="ADMIN"),off=all.filter(x=>amStat(x)[0]==="off").length,soon=all.filter(x=>amStat(x)[0]==="soon").length;$("secAmN").textContent=`${all.length}명${soon?` · 곧 끝남 ${soon}`:""}${off?` · 막힘 ${off}`:""}`}
   $("amList").innerHTML=L.map(x=>{const [sc,sl]=amStat(x),k=x.k,adm=x.t==="ADMIN",rv=AMJ.rev[k]||0,old=(MEM.rev0&&MEM.rev0[k])||0;
-    return `<div class="amrow"><span class="tierb ${x.t}">${lb(x.t)}</span><div class="mn"><b>${esc(x.n)}</b><small>@${esc(x.u||"")}</small></div><span class="st ${sc}">${sl}</span>
+    return `<div class="amrow"><span class="tierb ${x.t}">${lb(x.t)}</span><div class="mn"><b>${esc(x.n)}</b><small>${x.x?"🛠 직접 만든 코드 · 디스코드 DM 없음":"@"+esc(x.u||"")}</small></div><span class="st ${sc}">${sl}</span>
     <div class="ac">${adm?`<p class="note" style="margin:0">관리자는 만료·차단이 없어요.</p>`:`
       <div class="af"><span class="al">📅 사용 기한</span><span class="ctl">${(()=>{const man=AMJ.exp[k],au=amAuto(x),ef=amExp(x),none=!ef||ef===NOEXP;
         return `<input type="date" data-exp="${k}" value="${none?"":esc(ef)}" aria-label="사용 기한"><button type="button" class="small" data-ext="${k}" data-from="${none?"":esc(ef)}">+1달 연장</button>${!none?`<button type="button" class="small" data-expx="${k}" data-au="${au?1:""}">기한 없애기</button>`:""}${man&&au?`<button type="button" class="small" data-expr="${k}">자동 기한으로</button>`:""}
