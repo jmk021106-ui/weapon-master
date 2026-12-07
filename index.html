@@ -103,6 +103,7 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .glogo,.ginst,.gnav a{flex-shrink:0}.gnav{min-width:0}
 .gnav{flex:1 1 auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.gnav::-webkit-scrollbar{display:none}
 @media(max-width:640px){.gin{gap:6px}.glogo{font-size:14px}.gnav{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}.gnav.end{-webkit-mask-image:none;mask-image:none}.gnav a{padding:0 9px}.ginst{padding:5px 8px!important}.gix{display:none}}
+@media(max-width:640px){.top .hr{justify-content:flex-start}#bpF{flex-wrap:nowrap;gap:5px}#bpF .chip{padding-left:11px;padding-right:11px;flex:0 0 auto}.gnav.mid,.gnav.st{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}.gnav.end.st{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px);mask-image:linear-gradient(90deg,transparent,#000 22px)}}
 body:not([data-page="main"]) #tabs,body:not([data-page="main"]) .top .goal,body:not([data-page="main"]) .top .savedrow{display:none!important}
 #memBtn,#manBtn{display:none!important}.gnav a.adm{display:none}body[data-tier="ADMIN"] .gnav a.adm{display:flex!important}
 
@@ -392,7 +393,7 @@ img.ic{border-radius:5px;object-fit:cover}
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" id="ntPrev">미리보기</button><button type="button" class="small" id="ntPush">모두에게 바로 적용</button><button type="button" class="small" id="ntCopy">적용용 복사</button></div>
       <p class="note" id="ntMsg" style="color:var(--gold)"></p>
       </details>
-      <details id="fixBox"><summary><i>🛠</i>무기 수치 바로잡기<small>공격력·HP가 이상할 때</small></summary>
+      <details id="fixBox"><summary><i>🛠</i>무기 수치 바로잡기<small>수치 이상할 때</small></summary>
         <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 모든 무기의 공격력·속성 피해·HP를 같은 비율로 바로잡아요.</p>
         <div class="setgrid" style="grid-template-columns:max-content minmax(0,260px)"><label for="fixW">무기</label><select id="fixW" style="width:100%;max-width:260px"></select><label for="fixA">지금 공격력</label><input id="fixA" type="text" placeholder="예: 40.1P" autocomplete="off"><label for="fixH">지금 HP</label><input id="fixH" type="text" placeholder="예: 103.6P" autocomplete="off"></div>
         <p class="note" id="fixNote" style="color:var(--gold)"></p><button type="button" id="fixGo" class="ghost" style="margin-top:8px">바로잡기</button>
@@ -1138,7 +1139,7 @@ let ERRN=0;function errLog(m){if(ERRN++>=3)return;const g=window.goatcounter;if(
 window.addEventListener("error",e=>errLog((e.message||"오류")+(e.lineno?" @"+e.lineno:"")));
 window.addEventListener("unhandledrejection",e=>errLog("Promise: "+((e.reason&&e.reason.message)||e.reason||"")));
 
-let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;setTimeout(()=>{instSetup();newsCheck();if(PAGE==="main")bkCheck()},600);document.querySelectorAll("#gnav a").forEach(a=>a.classList.toggle("on",a.dataset.p===PAGE));{const g=$("gnav"),f=()=>g.classList.toggle("end",g.scrollLeft+g.clientWidth>=g.scrollWidth-4);g.addEventListener("scroll",f,{passive:true});const o=g.querySelector("a.on");if(o)o.scrollIntoView({inline:"center",block:"nearest"});setTimeout(f,50);addEventListener("resize",f)}
+let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;setTimeout(()=>{instSetup();newsCheck();if(PAGE==="main")bkCheck()},600);document.querySelectorAll("#gnav a").forEach(a=>a.classList.toggle("on",a.dataset.p===PAGE));{const g=$("gnav"),f=()=>{g.classList.toggle("end",g.scrollLeft+g.clientWidth>=g.scrollWidth-4);g.classList.toggle("st",g.scrollLeft>4)};g.addEventListener("scroll",f,{passive:true});const o=g.querySelector("a.on");if(o)o.scrollIntoView({inline:"center",block:"nearest"});setTimeout(f,50);addEventListener("resize",f)}
   const mv=(id,to,open)=>{const el=$(id);if(el){$(to).appendChild(el);if(open&&el.tagName==="DETAILS")el.open=true}};
   if(PAGE==="main"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");mv("ntBox","admAcc");mv("ruleBox","guideAcc");return}
   document.querySelectorAll("#app main .pane").forEach(x=>x.hidden=true);
