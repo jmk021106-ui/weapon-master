@@ -116,3 +116,43 @@ if (prevM.h !== ph) {
 const cnt = t => [...tiers.values()].filter(x => x.tier === t).length;
 const nb = [...tiers.values()].filter(x => x.st !== "ok").length;
 console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN")}명 · VVIP ${cnt("VVIP")}명 · VIP ${cnt("VIP")}명 · 차단·만료 ${nb}명 · 명단 ${changed ? "바뀜" : "그대로"} · 메시지 성공 ${dmOk} / 실패 ${dmFail}`);
+
+// 멤버별 사용 기록: GoatCounter에 쌓인 "사용/…" 기록을 1시간에 한 번 모아서 관리자만 열 수 있게 암호화해 둡니다.
+// 저장소 Secrets에 GOATCOUNTER_TOKEN(통계 읽기 권한 API 키)이 있어야 동작해요.
+const GC = process.env.GOATCOUNTER_TOKEN, GC_SITE = process.env.GOATCOUNTER_SITE || "https://mandu.goatcounter.com";
+const prevU = readJson("usage.enc.json", {});
+const dueU = new Date().getUTCMinutes() < 10 || !prevU.updated || process.env.FORCE_USAGE;
+if (GC && dueU) {
+  try {
+    const end = new Date(); end.setUTCMinutes(0, 0, 0); end.setUTCHours(end.getUTCHours() + 1);
+    const start = new Date(end.getTime() - 30 * 864e5);
+    const hits = []; const ex = [];
+    for (let pg = 0; pg < 40; pg++) {
+      const q = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: "100", group: "day" });
+      ex.forEach(x => q.append("exclude_paths", x));
+      const r = await fetch(`${GC_SITE}/api/v0/stats/hits?${q}`, { headers: { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" } });
+      if (r.status === 429) { await sleep(2000); pg--; continue; }
+      if (!r.ok) throw new Error(`GoatCounter ${r.status} ${(await r.text()).slice(0, 200)}`);
+      const j = await r.json(); (j.hits || []).forEach(h => { hits.push(h); ex.push(String(h.path_id)); });
+      if (!j.more || !(j.hits || []).length) break;
+      await sleep(300);
+    }
+    const byH = new Map(list.map(x => [sha(norm(x.c)).slice(0, 10), x]));
+    const U = new Map();
+    for (const h of hits) {
+      const m = /사용\/([0-9a-f]{10})\/([^/?#]+)/.exec(decodeURIComponent(h.path || "")); if (!m) continue;
+      const mem = byH.get(m[1]); if (!mem) continue;
+      const u = U.get(mem.k) || { n: mem.n, u: mem.u, t: mem.t, e: mem.e, f: {}, days: new Set() }; U.set(mem.k, u);
+      let c = 0; for (const s of h.stats || []) if ((s.daily || 0) > 0) { c += s.daily; u.days.add(s.day); }
+      if (c) u.f[m[2]] = (u.f[m[2]] || 0) + c;
+    }
+    const rows = list.map(x => { const u = U.get(x.k); const d = u ? [...u.days].sort() : []; return { n: x.n, u: x.u, t: x.t, e: x.e, l: d[d.length - 1] || "", d: d.length, f: u ? u.f : {} }; });
+    const plainU = JSON.stringify(rows), uh = sha(CODE_SALT + ":usage:" + plainU);
+    if (uh === prevU.h) { console.log("사용 기록 그대로"); } else {
+    const gcm = (key, data) => { const iv = randomBytes(12); const c = createCipheriv("aes-256-gcm", key, iv); const ct = Buffer.concat([c.update(data), c.final(), c.getAuthTag()]); return { iv: iv.toString("base64"), ct: ct.toString("base64") }; };
+    const ck = randomBytes(32), salt = randomBytes(16);
+    const keys = list.filter(x => x.t === "ADMIN").map(x => gcm(pbkdf2Sync(norm(x.c), salt, 200000, 32, "sha256"), ck));
+    fs.writeFileSync("usage.enc.json", JSON.stringify({ updated: new Date().toISOString(), h: uh, salt: salt.toString("base64"), it: 200000, keys, data: gcm(ck, Buffer.from(plainU)) }) + "\n");
+    console.log(`사용 기록 갱신: 기록 ${hits.length}줄 · 사용한 멤버 ${U.size}명`); }
+  } catch (e) { console.log("사용 기록을 못 가져왔어요: " + e.message); }
+} else if (!GC) console.log("GOATCOUNTER_TOKEN이 없어서 사용 기록은 건너뛰어요.");
