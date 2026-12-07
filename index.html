@@ -1088,6 +1088,7 @@ function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase
       <div class="af"><span class="al">📅 사용 기한</span><span class="ctl">${(()=>{const man=AMJ.exp[k],au=amAuto(x),ef=amExp(x),none=!ef||ef===NOEXP;
         return `<input type="date" data-exp="${k}" value="${none?"":esc(ef)}" aria-label="사용 기한"><button type="button" class="small" data-ext="${k}" data-from="${none?"":esc(ef)}">+1달 연장</button>${!none?`<button type="button" class="small" data-expx="${k}" data-au="${au?1:""}">기한 없애기</button>`:""}${man&&au?`<button type="button" class="small" data-expr="${k}">자동 기한으로</button>`:""}
         <small class="ah">${none?"기한 없음":man?"직접 정한 날짜":au?`자동 · 역할 받은 날(${esc(x.a.slice(5).replace("-","/"))})부터 한 달`:""}</small>`})()}</span></div>
+      ${x.t==="VIP"&&AMJ.oldp&&AMJ.oldp[k]!=null?`<div class="af"><span class="al">💰 가격</span><span class="ctl"><b style="font-size:13px">${(+AMJ.oldp[k]).toLocaleString("ko-KR")}원</b><small class="ah">예전 가격 · 다음 연장 때 기본 가격으로 바뀌어요</small><button type="button" class="small" data-oldx="${k}">지금 기본 가격으로</button></span></div>`:""}
       <div class="af"><span class="al">🚦 사용 막기</span><span class="ctl"><button type="button" class="small ${AMJ.block.includes(k)?"on":""}" data-blk="${k}">${AMJ.block.includes(k)?"✅ 다시 쓰게 하기":"⛔ 지금 막기"}</button></span></div>
       <div class="af"><span class="al">🔑 입장 코드</span><span class="ctl"><code>${rv!==old?"새 코드 발급 예정":esc(x.c)}</code><button type="button" class="small" data-cp="${esc(x.c)}">복사</button><button type="button" class="small" data-rev="${k}" data-n="${esc(x.n)}">🔄 새 코드로 바꾸기</button></span></div>`}
     </div></div>`}).join("")||'<p class="note">없어요</p>';
@@ -1095,25 +1096,27 @@ function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase
 async function amLoad(){$("amMsg").textContent="불러오는 중…";try{MEM=await loadMembers()}catch(e){$("amMsg").textContent="멤버 코드표를 열 수 없어요. 동기화가 한 번 돌고 나면 다시 열어 주세요.";return}
   let a=null;try{const r=await fetch("https://raw.githubusercontent.com/"+GHR+"/main/admin.json?t="+Date.now(),{cache:"no-store"});if(r.ok)a=await r.json()}catch(e){}
   AMJ={exp:{},block:[],rev:{},...(a||{})};AM0=JSON.stringify(AMJ);MEM.rev0={...AMJ.rev};
+  if(AMJ.oldp===undefined){const o=MEM.list.filter(x=>x.t==="VIP"&&!x.x&&x.a==="old");if(o.length){AMJ.oldp=Object.fromEntries(o.map(x=>[x.k,5000]));setTimeout(()=>{$("amMsg").textContent=`예전부터 있던 VIP ${o.length}명을 5,000원(다음 연장 전까지)으로 표시했어요. 저장하고 적용을 눌러 주세요.`},50)}}
   if(MEM.list.some(x=>!x.k))$("amMsg").textContent="새 동기화가 한 번 돌면 만료일·차단을 설정할 수 있어요.";else{const d=new Date(MEM.updated);$("amMsg").textContent=`${MEM.list.length}명 · 마지막 동기화 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}amDraw()}
 $("amQ").oninput=amDraw;
 $("amF").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;AMF=c.dataset.f;$("amF").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));amDraw()};
-$("amList").addEventListener("change",e=>{const k=e.target.dataset.exp;if(k===undefined)return;if(e.target.value)AMJ.exp[k]=e.target.value;else delete AMJ.exp[k];amDraw()});
+$("amList").addEventListener("change",e=>{const k=e.target.dataset.exp;if(k===undefined)return;const x=MEM.list.find(m=>m.k===k),prev=x?amExp(x):"";if(e.target.value)AMJ.exp[k]=e.target.value;else delete AMJ.exp[k];if(e.target.value&&prev&&prev!==NOEXP&&e.target.value>prev&&AMJ.oldp)delete AMJ.oldp[k];amDraw()});
 $("amList").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.cp){try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent="복사됨"}catch(_){prompt("복사해 주세요",b.dataset.cp)}return}
   if(b.dataset.expx){const k=b.dataset.expx;if(b.dataset.au)AMJ.exp[k]=NOEXP;else delete AMJ.exp[k];amDraw();return}
+  if(b.dataset.oldx){delete AMJ.oldp[b.dataset.oldx];amDraw();return}
   if(b.dataset.expr){delete AMJ.exp[b.dataset.expr];amDraw();return}
-  if(b.dataset.ext){const k=b.dataset.ext,t=kstDay(),fr=b.dataset.from;const n=fr&&fr>=t?new Date(Date.parse(fr)+864e5).toISOString().slice(0,10):t;AMJ.exp[k]=addM1(n);amDraw();return}
+  if(b.dataset.ext){const k=b.dataset.ext,t=kstDay(),fr=b.dataset.from;const n=fr&&fr>=t?new Date(Date.parse(fr)+864e5).toISOString().slice(0,10):t;AMJ.exp[k]=addM1(n);if(AMJ.oldp&&AMJ.oldp[k]!=null){delete AMJ.oldp[k]}amDraw();return}
   if(b.dataset.blk){const k=b.dataset.blk,i=AMJ.block.indexOf(k);if(i>=0)AMJ.block.splice(i,1);else AMJ.block.push(k);amDraw();return}
   if(b.dataset.rev){if(!confirm(`${b.dataset.n} 님의 코드를 새로 만들까요?\n예전 코드는 바로 막히고, 새 코드는 디스코드 DM으로 보내져요.`))return;const k=b.dataset.rev;AMJ.rev[k]=((MEM.rev0[k]||0)+1);amDraw()}});
 ["secPay","secAm","secUs"].forEach(id=>{const d=$(id);try{d.open=localStorage.getItem("wm-forge-"+id)==="1"}catch(_){}d.addEventListener("toggle",()=>{try{localStorage.setItem("wm-forge-"+id,d.open?"1":"0")}catch(_){}})});
 function payDraw(){if(!MEM||!AMJ)return;const pr=AMJ.price||{};if(document.activeElement!==$("prV"))$("prV").value=pr.VIP??"";if(document.activeElement!==$("prVV"))$("prVV").value=pr.VVIP??"";
   const ym=kstDay().slice(0,7),t=kstDay(),L=MEM.list.filter(x=>x.t!=="ADMIN"&&!x.x),on=L.filter(x=>amStat(x)[0]!=="off"),c=k=>on.filter(x=>x.t===k).length;
   const nw=L.filter(x=>x.a&&x.a.startsWith(ym)).length,endM=on.filter(x=>{const e=amExp(x);return e&&e!==NOEXP&&e.startsWith(ym)}).length,off=L.length-on.length,noE=on.filter(x=>{const e=amExp(x);return!e||e===NOEXP}).length;
-  const pv=+pr.VIP||0,pvv=+pr.VVIP||0,sum=c("VIP")*pv+c("VVIP")*pvv,won=n=>n.toLocaleString("ko-KR")+"원";
+  const pv=+pr.VIP||0,pvv=+pr.VVIP||0,OP=AMJ.oldp||{},vOld=on.filter(x=>x.t==="VIP"&&OP[x.k]!=null),vNew=c("VIP")-vOld.length,oldSum=vOld.reduce((a,x)=>a+(+OP[x.k]||0),0),sum=vNew*pv+oldSum+c("VVIP")*pvv,won=n=>n.toLocaleString("ko-KR")+"원";
   $("secPayN").textContent=`${ym.slice(5)*1}월 · 지금 ${on.length}명${pv||pvv?" · 약 "+won(sum):""}`;
   $("payOut").innerHTML=`<div class="hs"><div class="hst"><b>${c("VIP")}</b><small>VIP 쓰는 중</small></div><div class="hst"><b>${c("VVIP")}</b><small>VVIP 쓰는 중</small></div><div class="hst"><b>${nw}</b><small>이번 달 새로 들어옴</small></div><div class="hst"><b>${endM}</b><small>이번 달 끝나는 사람</small></div></div>
-  <div class="hsb">💰 한 달 예상 금액 <b>${pv||pvv?won(sum):"가격을 넣어 주세요"}</b>${pv||pvv?` <small>(VIP ${c("VIP")}명 × ${won(pv)} + VVIP ${c("VVIP")}명 × ${won(pvv)})</small>`:""}</div>
+  <div class="hsb">💰 한 달 예상 금액 <b>${pv||pvv?won(sum):"가격을 넣어 주세요"}</b>${pv||pvv?` <small>(VIP ${vNew}명 × ${won(pv)}${vOld.length?` + 예전 가격 VIP ${vOld.length}명 ${won(oldSum)}`:""} + VVIP ${c("VVIP")}명 × ${won(pvv)})</small>`:""}</div>
   <div class="hsb">⛔ 막힌 사람 <b>${off}명</b> · 📅 기한 없는 사람 <b>${noE}명</b></div>`}
 ["prV","prVV"].forEach((id,i)=>$(id).addEventListener("input",()=>{AMJ.price={...(AMJ.price||{})};const v=$(id).value.trim();const k=i?"VVIP":"VIP";if(v==="")delete AMJ.price[k];else AMJ.price[k]=Math.max(0,Math.round(+v));if(!Object.keys(AMJ.price).length)delete AMJ.price;amDraw()}));
 $("amRe").onclick=()=>{if(JSON.stringify(AMJ)!==AM0&&!confirm("저장 안 한 변경이 있어요. 버리고 새로 불러올까요?"))return;amLoad();usLoad()};
