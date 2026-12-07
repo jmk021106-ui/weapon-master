@@ -81,7 +81,7 @@ for (const m of [...members, ...pseudo]) {
   if (JSON.stringify(so(START)) !== JSON.stringify(so(START0 || {})) || initStart) fs.writeFileSync("start.json", JSON.stringify(so(START), null, 1) + "\n"); }
 
 const sent = readJson("sent.json", {});
-let dmOk = 0, dmFail = 0;
+let dmOk = 0, dmFail = 0; const FRESH = new Set();
 for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
   if (st !== "ok" || extra) continue;
   const want = rev ? `${tier}#${rev}` : tier;
@@ -93,16 +93,51 @@ for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
     : prevRev !== rev
     ? `무기마스터 합성 추천기 입장 코드가 **새로 바뀌었어요.**\n\n새 입장 코드: **${codeFor(id, rev)}**\n예전 코드는 이제 쓸 수 없어요. 사이트에서 '코드 바꾸기'를 눌러 새 코드를 넣어 주세요.\n사이트: ${SITE}`
     : `무기마스터 합성 추천기 등급이 **${lb}**(으)로 바뀌었어요. 입장 코드는 그대로 쓰면 돼요.${exp}`;
-  if (DRY_RUN) { console.log(`[연습] ${mask(name)} 에게 보낼 메시지 (${want})`); sent[k] = want; continue; }
+  if (DRY_RUN) { console.log(`[연습] ${mask(name)} 에게 보낼 메시지 (${want})`); sent[k] = want; FRESH.add(k); continue; }
   try {
     const ch = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: id }) });
     await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: text }) });
-    sent[k] = want; dmOk++;
+    sent[k] = want; FRESH.add(k); dmOk++;
   } catch (e) {
     dmFail++;
     console.log(`개인 메시지 실패: ${mask(name)} (${e.status || "?"}) - 서버 멤버의 개인 메시지 허용이 꺼져 있을 수 있어요. 다음 실행 때 다시 보내요.`);
   }
   await sleep(1200);
+}
+// 사용 기한 알림 DM: 3일 전 · 끝난 날 · 기한이 늘어났을 때. notified.json 에 보낸 기록을 남겨 한 번씩만 보냅니다.
+// 처음 실행할 때는 지금 기한만 기록하고 보내지 않아요. 3일 전·끝남 알림은 한국 시간 10시~22시에만 보내요.
+{
+  const N0 = readJson("notified.json", null), N = { ...(N0 || {}) }, init = !N0;
+  const hourKST = (new Date().getUTCHours() + 9) % 24, day = hourKST >= 10 && hourKST < 22;
+  const md = d => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
+  const dleft = d => Math.round((Date.parse(d) - Date.parse(todayKST)) / 864e5);
+  let ok = 0, fail = 0;
+  for (const [id, x] of tiers) {
+    if (x.tier === "ADMIN" || x.extra) continue;
+    const e = effExp(x.k), real = e && e < "9999" ? e : "", r = N[x.k] || {};
+    let text = null, mark = null;
+    if (init) { N[x.k] = { e: real }; continue; }
+    if (real !== (r.e || "") && !(r.e === undefined && !real)) {
+      if (real && (!r.e || real > r.e) && x.st === "ok" && sent[x.k] && !FRESH.has(x.k)) { text = r.e ? `무기마스터 합성 추천기 이용 기간이 **${md(real)}까지 연장**됐어요. 감사합니다!\n사이트: ${SITE}` : `무기마스터 합성 추천기 이용 기간은 **${md(real)}까지**예요.\n사이트: ${SITE}`; }
+      mark = { e: real };
+    } else if (real && x.st === "ok" && dleft(real) <= 3 && dleft(real) >= 0 && r.d3 !== real && day) {
+      text = `무기마스터 합성 추천기 이용 기간이 **${dleft(real) === 0 ? "오늘" : dleft(real) + "일 뒤"}(${md(real)})** 끝나요.\n계속 쓰시려면 관리자에게 연장을 요청해 주세요.`;
+      mark = { ...r, e: real, d3: real };
+    } else if (real && x.st === "exp" && r.end !== real && day) {
+      text = `무기마스터 합성 추천기 이용 기간(${md(real)}까지)이 끝나서 입장 코드가 잠겼어요.\n연장하면 같은 코드로 바로 다시 쓸 수 있어요. 관리자에게 문의해 주세요.`;
+      mark = { ...r, e: real, end: real };
+    }
+    if (!mark) { if (!N[x.k]) N[x.k] = { e: real }; continue; }
+    if (text && !DRY_RUN) {
+      try { const ch = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: id }) }); await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: text }) }); ok++; await sleep(1200); }
+      catch (err) { fail++; console.log(`기한 알림 실패: ${mask(x.name)} (${err.status || "?"})`); continue; }
+    } else if (text) console.log(`[연습] ${mask(x.name)} 기한 알림: ${text.split("\n")[0]}`);
+    N[x.k] = mark;
+  }
+  const live = new Set([...tiers.values()].map(x => x.k)); for (const k of Object.keys(N)) if (!live.has(k)) delete N[k];
+  const so = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  if (init || JSON.stringify(so(N)) !== JSON.stringify(so(N0 || {}))) fs.writeFileSync("notified.json", JSON.stringify(so(N), null, 1) + "\n");
+  if (ok || fail) console.log(`기한 알림 DM 성공 ${ok} / 실패 ${fail}`);
 }
 // 등급이 없어진 사람은 안내 기록도 지워서, 나중에 다시 등급을 받으면 다시 안내합니다.
 const keep = new Set([...tiers.values()].filter(x => x.st === "ok").map(x => x.k));

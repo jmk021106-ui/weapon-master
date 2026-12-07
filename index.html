@@ -82,6 +82,7 @@ body.lock{overflow:hidden}
 .amrow .af{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:6px}.amrow .al{font-size:12px;font-weight:700;color:var(--mute)}.amrow .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.amrow .ah{color:var(--mute);font-size:11px}
 .amrow .ac button.on{background:#1f3b2a;color:#7be3a0;border-color:#3d7a52}
 details.sec{margin:0 0 4px}details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 4px;border-bottom:1px solid var(--line)}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:"펼치기 ›";margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}details.sec[open]>summary::after{content:"접기 ⌄"}details.sec>summary small{font-size:12px;font-weight:400;color:var(--mute)}details.sec[open]{padding-bottom:10px}
+.pay{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.pay label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.pay input{width:96px}
 .amhelp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:13px;line-height:1.55}.amhelp>b{display:block;margin-bottom:6px;color:var(--gold)}.amhelp div{display:grid;grid-template-columns:90px 1fr;gap:8px;margin:6px 0}.amhelp div span{font-weight:700}.amhelp em{font-style:normal}.amhelp p{margin:8px 0 0;color:var(--mute);font-size:12px}.amrow .ac code{font-size:13px}.amrow .ac input[type=date]{min-height:32px;padding:2px 6px;width:auto}.amrow .ac button{font-size:12px!important;padding:4px 10px!important;min-height:0!important}
 .vdbar{height:6px;background:#16122a;border-radius:9px;overflow:hidden;margin:6px 0 10px}.vdbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd45c,#ff8a2b);transition:width .2s}.vdrow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}.vdrow input[type=text]{width:100%;min-height:34px}.vdrow .vv2{font-weight:900;color:var(--gold);text-align:right}.vdrow .dt{grid-column:2/-1;font-size:12px;color:var(--mute)}.vdrow .tg{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px}.tg.new{background:#1f3b2a;color:#7be3a0}.tg.upd{background:#2a2246;color:#ffd45c}
 .memrow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.memrow .mn{flex:1;min-width:0}.memrow .mn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.memrow .mn small{color:var(--mute);font-size:12px}.memrow code{font:700 15px ui-monospace,monospace;letter-spacing:.04em;color:var(--gold)}
@@ -302,6 +303,10 @@ img.ic{border-radius:5px;object-fit:cover}
     <input id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off" style="width:100%">
     <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" id="ghSave">저장하고 확인</button><button type="button" class="small" id="ghDel">지우기</button></div>
     <p class="note" id="ghMsg"></p></details></div>
+  <div id="amBar" class="ambar" hidden><span id="amDirty"></span><button type="button" id="amSave">저장하고 적용</button><button type="button" class="small" id="amUndo">되돌리기</button></div>
+  <details class="sec" id="secPay"><summary class="gp">이번 달 정산<small id="secPayN"></small></summary>
+  <div class="pay"><label>VIP 한 달 가격 <input id="prV" type="number" min="0" step="500" inputmode="numeric" placeholder="예: 5000">원</label><label>VVIP 한 달 가격 <input id="prVV" type="number" min="0" step="500" inputmode="numeric" placeholder="가격">원</label></div>
+  <div id="payOut"></div><p class="note">가격은 바꾼 뒤 <b>저장하고 적용</b>을 눌러야 다른 기기에도 남아요. 직접 만든 코드(vip·vvip)와 관리자는 세지 않아요.</p></details>
   <details class="sec" id="secAm"><summary class="gp">멤버 관리<small id="secAmN"></small></summary>
   <input id="amQ" type="text" placeholder="이름 검색" autocomplete="off" style="width:100%;margin-bottom:8px">
   <div class="sorts" id="amF"><button type="button" class="chip on" data-f="">전체</button><button type="button" class="chip" data-f="VVIP">VVIP</button><button type="button" class="chip" data-f="VIP">VIP</button><button type="button" class="chip" data-f="soon">곧 끝남 (3일 이내)</button><button type="button" class="chip" data-f="noexp">기한 없음</button><button type="button" class="chip" data-f="off">막힌 사람</button></div>
@@ -309,8 +314,8 @@ img.ic{border-radius:5px;object-fit:cover}
    <div><span>📅 사용 기한</span><em>새로 VIP·VVIP 역할을 받은 사람은 <b>받은 날부터 한 달</b>이 자동으로 들어가요. 날짜를 고르면 <b>그날까지</b> 쓰고, <b>다음 날 자동으로 막혀요.</b> 연장은 날짜만 뒤로 바꾸면 돼요.</em></div>
    <div><span>🚦 사용 막기</span><em>기한과 상관없이 <b>바로</b> 막아요. 한 번 더 누르면 다시 쓸 수 있어요.</em></div>
    <div><span>🔑 입장 코드</span><em>코드가 남에게 퍼졌으면 <b>새 코드로 바꾸기</b>. 예전 코드는 막히고 새 코드는 디스코드 DM으로 가요.</em></div>
-   <p>바꾼 뒤에는 위에 뜨는 <b>저장하고 적용</b>을 꼭 눌러 주세요. 1~3분 안에 반영돼요.<br>디스코드에서 VIP·VVIP 역할을 빼면 따로 안 해도 10분 안에 자동으로 막혀요.</p></div>
-  <div id="amBar" class="ambar" hidden><span id="amDirty"></span><button type="button" id="amSave">저장하고 적용</button><button type="button" class="small" id="amUndo">되돌리기</button></div>
+   <p>🔔 기한이 <b>3일 남았을 때 · 끝난 날 · 늘어났을 때</b> 디스코드 DM이 자동으로 가요. (3일 전·끝남 알림은 낮 10시~밤 10시에만)<br>바꾼 뒤에는 위에 뜨는 <b>저장하고 적용</b>을 꼭 눌러 주세요. 1~3분 안에 반영돼요.<br>디스코드에서 VIP·VVIP 역할을 빼면 따로 안 해도 10분 안에 자동으로 막혀요.</p></div>
+  
   <div class="row" style="gap:8px;align-items:center;margin:4px 0"><p class="note" id="amMsg" style="margin:0;flex:1"></p><button type="button" class="small" id="amRe">🔄 새로 불러오기</button></div><div id="amList"></div></details>
   <details class="sec" id="secUs"><summary class="gp">멤버 사용 현황<small id="secUsN"></small></summary><div class="sorts" id="usF"><button type="button" class="chip on" data-f="">전체</button><button type="button" class="chip" data-f="idle">7일 넘게 안 씀</button><button type="button" class="chip" data-f="never">한 번도 안 씀</button></div><p class="note" id="usMsg"></p><div id="usList"></div></details>
   <p class="gp">공지</p><div class="acc" id="admAcc"></div>
@@ -1086,7 +1091,7 @@ function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase
       <div class="af"><span class="al">🚦 사용 막기</span><span class="ctl"><button type="button" class="small ${AMJ.block.includes(k)?"on":""}" data-blk="${k}">${AMJ.block.includes(k)?"✅ 다시 쓰게 하기":"⛔ 지금 막기"}</button></span></div>
       <div class="af"><span class="al">🔑 입장 코드</span><span class="ctl"><code>${rv!==old?"새 코드 발급 예정":esc(x.c)}</code><button type="button" class="small" data-cp="${esc(x.c)}">복사</button><button type="button" class="small" data-rev="${k}" data-n="${esc(x.n)}">🔄 새 코드로 바꾸기</button></span></div>`}
     </div></div>`}).join("")||'<p class="note">없어요</p>';
-  const n=JSON.stringify(AMJ)!==AM0;$("amBar").hidden=!n;if(n)$("amDirty").textContent="⚠ 바꾼 내용이 아직 적용 안 됐어요. 오른쪽 버튼을 눌러야 적용돼요."}
+  payDraw();const n=JSON.stringify(AMJ)!==AM0;$("amBar").hidden=!n;if(n)$("amDirty").textContent="⚠ 바꾼 내용이 아직 적용 안 됐어요. 오른쪽 버튼을 눌러야 적용돼요."}
 async function amLoad(){$("amMsg").textContent="불러오는 중…";try{MEM=await loadMembers()}catch(e){$("amMsg").textContent="멤버 코드표를 열 수 없어요. 동기화가 한 번 돌고 나면 다시 열어 주세요.";return}
   let a=null;try{const r=await fetch("https://raw.githubusercontent.com/"+GHR+"/main/admin.json?t="+Date.now(),{cache:"no-store"});if(r.ok)a=await r.json()}catch(e){}
   AMJ={exp:{},block:[],rev:{},...(a||{})};AM0=JSON.stringify(AMJ);MEM.rev0={...AMJ.rev};
@@ -1101,7 +1106,16 @@ $("amList").addEventListener("click",async e=>{const b=e.target.closest("button"
   if(b.dataset.ext){const k=b.dataset.ext,t=kstDay(),fr=b.dataset.from;const n=fr&&fr>=t?new Date(Date.parse(fr)+864e5).toISOString().slice(0,10):t;AMJ.exp[k]=addM1(n);amDraw();return}
   if(b.dataset.blk){const k=b.dataset.blk,i=AMJ.block.indexOf(k);if(i>=0)AMJ.block.splice(i,1);else AMJ.block.push(k);amDraw();return}
   if(b.dataset.rev){if(!confirm(`${b.dataset.n} 님의 코드를 새로 만들까요?\n예전 코드는 바로 막히고, 새 코드는 디스코드 DM으로 보내져요.`))return;const k=b.dataset.rev;AMJ.rev[k]=((MEM.rev0[k]||0)+1);amDraw()}});
-["secAm","secUs"].forEach(id=>{const d=$(id);try{d.open=localStorage.getItem("wm-forge-"+id)==="1"}catch(_){}d.addEventListener("toggle",()=>{try{localStorage.setItem("wm-forge-"+id,d.open?"1":"0")}catch(_){}})});
+["secPay","secAm","secUs"].forEach(id=>{const d=$(id);try{d.open=localStorage.getItem("wm-forge-"+id)==="1"}catch(_){}d.addEventListener("toggle",()=>{try{localStorage.setItem("wm-forge-"+id,d.open?"1":"0")}catch(_){}})});
+function payDraw(){if(!MEM||!AMJ)return;const pr=AMJ.price||{};if(document.activeElement!==$("prV"))$("prV").value=pr.VIP??"";if(document.activeElement!==$("prVV"))$("prVV").value=pr.VVIP??"";
+  const ym=kstDay().slice(0,7),t=kstDay(),L=MEM.list.filter(x=>x.t!=="ADMIN"&&!x.x),on=L.filter(x=>amStat(x)[0]!=="off"),c=k=>on.filter(x=>x.t===k).length;
+  const nw=L.filter(x=>x.a&&x.a.startsWith(ym)).length,endM=on.filter(x=>{const e=amExp(x);return e&&e!==NOEXP&&e.startsWith(ym)}).length,off=L.length-on.length,noE=on.filter(x=>{const e=amExp(x);return!e||e===NOEXP}).length;
+  const pv=+pr.VIP||0,pvv=+pr.VVIP||0,sum=c("VIP")*pv+c("VVIP")*pvv,won=n=>n.toLocaleString("ko-KR")+"원";
+  $("secPayN").textContent=`${ym.slice(5)*1}월 · 지금 ${on.length}명${pv||pvv?" · 약 "+won(sum):""}`;
+  $("payOut").innerHTML=`<div class="hs"><div class="hst"><b>${c("VIP")}</b><small>VIP 쓰는 중</small></div><div class="hst"><b>${c("VVIP")}</b><small>VVIP 쓰는 중</small></div><div class="hst"><b>${nw}</b><small>이번 달 새로 들어옴</small></div><div class="hst"><b>${endM}</b><small>이번 달 끝나는 사람</small></div></div>
+  <div class="hsb">💰 한 달 예상 금액 <b>${pv||pvv?won(sum):"가격을 넣어 주세요"}</b>${pv||pvv?` <small>(VIP ${c("VIP")}명 × ${won(pv)} + VVIP ${c("VVIP")}명 × ${won(pvv)})</small>`:""}</div>
+  <div class="hsb">⛔ 막힌 사람 <b>${off}명</b> · 📅 기한 없는 사람 <b>${noE}명</b></div>`}
+["prV","prVV"].forEach((id,i)=>$(id).addEventListener("input",()=>{AMJ.price={...(AMJ.price||{})};const v=$(id).value.trim();const k=i?"VVIP":"VIP";if(v==="")delete AMJ.price[k];else AMJ.price[k]=Math.max(0,Math.round(+v));if(!Object.keys(AMJ.price).length)delete AMJ.price;amDraw()}));
 $("amRe").onclick=()=>{if(JSON.stringify(AMJ)!==AM0&&!confirm("저장 안 한 변경이 있어요. 버리고 새로 불러올까요?"))return;amLoad();usLoad()};
 $("amUndo").onclick=()=>{AMJ=JSON.parse(AM0);amDraw()};
 $("amSave").onclick=async()=>{$("amSave").disabled=true;$("amDirty").textContent="저장하는 중…";try{await ghPut("admin.json",AMJ,"관리: 멤버 설정");await ghSync().catch(()=>{});AM0=JSON.stringify(AMJ);$("amMsg").textContent="✓ 저장했어요. 1~3분 안에 코드에 반영되고, 새 코드는 DM으로 보내져요."}catch(x){$("amDirty").textContent=x.message}$("amSave").disabled=false;amDraw()};
