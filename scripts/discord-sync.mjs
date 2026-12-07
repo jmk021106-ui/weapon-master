@@ -49,7 +49,14 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8"))
 const ADM = readJson("admin.json", {});
 const EXP = ADM.exp || {}, BLOCK = new Set(ADM.block || []), REV = ADM.rev || {};
 const todayKST = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-const expired = k => !!EXP[k] && EXP[k] < todayKST;
+// 자동 사용 기한: VIP·VVIP 역할을 처음 확인한 날부터 한 달 (그날 포함, 한 달 뒤 전날까지).
+// start.json 에 시작일을 적어 둡니다. 처음 만들 때 이미 있던 멤버는 "old"(자동 기한 없음, 관리자가 직접 입력).
+// 관리자가 직접 넣은 기한(admin.json)이 항상 먼저입니다. 역할이 빠졌다가 다시 받으면 그날부터 다시 한 달.
+const START0 = readJson("start.json", null), START = { ...(START0 || {}) }, initStart = !START0;
+const addM = d => { const [y, m, dd] = d.split("-").map(Number); const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); const t = new Date(Date.UTC(y, m, Math.min(dd, last))); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+const autoExp = k => START[k] && START[k] !== "old" ? addM(START[k]) : "";
+const effExp = k => EXP[k] || autoExp(k);
+const expired = k => !!effExp(k) && effExp(k) < todayKST;
 const codes = {}, codeExp = {}, tiers = new Map();
 for (const m of members) {
   if (!m.user || m.user.bot) continue;
@@ -57,13 +64,18 @@ for (const m of members) {
   const tier = ADMIN_ROLE_ID && roles.includes(ADMIN_ROLE_ID) ? "ADMIN" : roles.includes(VVIP_ROLE_ID) ? "VVIP" : roles.includes(VIP_ROLE_ID) ? "VIP" : null;
   if (!tier) continue;
   const k = idKey(m.user.id), rev = REV[k] || 0;
+  if (tier !== "ADMIN" && !(k in START)) START[k] = initStart ? "old" : todayKST;
   const st = tier === "ADMIN" ? "ok" : BLOCK.has(k) ? "block" : expired(k) ? "exp" : "ok";
   tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st });
   if (st !== "ok") continue;
   const h = sha(norm(codeFor(m.user.id, rev)));
   codes[h] = tier;
-  if (tier !== "ADMIN" && EXP[k]) codeExp[h] = EXP[k];
+  if (tier !== "ADMIN" && effExp(k)) codeExp[h] = effExp(k);
 }
+{ const live = new Set([...tiers.values()].filter(x => x.tier !== "ADMIN").map(x => x.k));
+  for (const k of Object.keys(START)) if (!live.has(k)) delete START[k];
+  const so = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  if (JSON.stringify(so(START)) !== JSON.stringify(so(START0 || {})) || initStart) fs.writeFileSync("start.json", JSON.stringify(so(START), null, 1) + "\n"); }
 
 const sent = readJson("sent.json", {});
 let dmOk = 0, dmFail = 0;
@@ -72,7 +84,7 @@ for (const [id, { tier, name, k, rev, st }] of tiers) {
   const want = rev ? `${tier}#${rev}` : tier;
   if (sent[k] === want) continue; // 이미 안내함 (같은 등급·같은 코드)
   const first = !sent[k], prevRev = first ? 0 : +(String(sent[k]).split("#")[1] || 0);
-  const lb = tier === "ADMIN" ? "관리자" : tier, exp = EXP[k] && tier !== "ADMIN" ? `\n이용 기간: ${EXP[k]}까지` : "";
+  const lb = tier === "ADMIN" ? "관리자" : tier, exp = effExp(k) && effExp(k) < "9999" && tier !== "ADMIN" ? `\n이용 기간: ${effExp(k)}까지` : "";
   const text = first
     ? `무기마스터 합성 추천기 입장 코드가 나왔어요.\n\n입장 코드: **${codeFor(id, rev)}**\n등급: ${lb}${exp}\n사이트: ${SITE}\n\n다른 사람에게 알려 주지 마세요. 디스코드 등급이 없어지거나 기간이 끝나면 코드도 자동으로 막혀요.`
     : prevRev !== rev
@@ -101,7 +113,7 @@ fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
 
 // 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
 const ORDER = { ADMIN: 0, VVIP: 1, VIP: 2 };
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: EXP[x.k] || "" }))
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "" }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);
