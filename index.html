@@ -319,7 +319,7 @@ img.ic{border-radius:5px;object-fit:cover}
    <div><span>🔑 입장 코드</span><em>코드가 남에게 퍼졌으면 <b>새 코드로 바꾸기</b>. 예전 코드는 막히고 새 코드는 디스코드 DM으로 가요.</em></div>
    <p>바꾼 뒤에는 위에 뜨는 <b>저장하고 적용</b>을 꼭 눌러 주세요. 1~3분 안에 반영돼요.<br>디스코드에서 VIP·VVIP 역할을 빼면 따로 안 해도 10분 안에 자동으로 막혀요.</p></div>
   <div id="amBar" class="ambar" hidden><span id="amDirty"></span><button type="button" id="amSave">저장하고 적용</button><button type="button" class="small" id="amUndo">되돌리기</button></div>
-  <p class="note" id="amMsg"></p><div id="amList"></div>
+  <div class="row" style="gap:8px;align-items:center;margin:4px 0"><p class="note" id="amMsg" style="margin:0;flex:1"></p><button type="button" class="small" id="amRe">🔄 새로 불러오기</button></div><div id="amList"></div>
   <p class="gp">멤버 사용 현황</p><div class="sorts" id="usF"><button type="button" class="chip on" data-f="">전체</button><button type="button" class="chip" data-f="idle">7일 넘게 안 씀</button><button type="button" class="chip" data-f="never">한 번도 안 씀</button></div><p class="note" id="usMsg"></p><div id="usList"></div>
   <p class="gp">공지</p><div class="acc" id="admAcc"></div>
   <p class="gp">접속 현황</p><a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com" target="_blank" rel="noopener">📈 접속 기록 보기 (GoatCounter)</a> <a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com/?filter=%EC%98%A4%EB%A5%98" target="_blank" rel="noopener">⚠ 사이트 오류 기록</a><p class="note">오류 기록은 GoatCounter에 "오류/…"로 남아요.</p>
@@ -1108,6 +1108,7 @@ $("amList").addEventListener("click",async e=>{const b=e.target.closest("button"
   if(b.dataset.ext){const k=b.dataset.ext,t=kstDay(),fr=b.dataset.from;const n=fr&&fr>=t?new Date(Date.parse(fr)+864e5).toISOString().slice(0,10):t;AMJ.exp[k]=addM1(n);amDraw();return}
   if(b.dataset.blk){const k=b.dataset.blk,i=AMJ.block.indexOf(k);if(i>=0)AMJ.block.splice(i,1);else AMJ.block.push(k);amDraw();return}
   if(b.dataset.rev){if(!confirm(`${b.dataset.n} 님의 코드를 새로 만들까요?\n예전 코드는 바로 막히고, 새 코드는 디스코드 DM으로 보내져요.`))return;const k=b.dataset.rev;AMJ.rev[k]=((MEM.rev0[k]||0)+1);amDraw()}});
+$("amRe").onclick=()=>{if(JSON.stringify(AMJ)!==AM0&&!confirm("저장 안 한 변경이 있어요. 버리고 새로 불러올까요?"))return;amLoad();usLoad()};
 $("amUndo").onclick=()=>{AMJ=JSON.parse(AM0);amDraw()};
 $("amSave").onclick=async()=>{$("amSave").disabled=true;$("amDirty").textContent="저장하는 중…";try{await ghPut("admin.json",AMJ,"관리: 멤버 설정");await ghSync().catch(()=>{});AM0=JSON.stringify(AMJ);$("amMsg").textContent="✓ 저장했어요. 1~3분 안에 코드에 반영되고, 새 코드는 DM으로 보내져요."}catch(x){$("amDirty").textContent=x.message}$("amSave").disabled=false;amDraw()};
 $("ntPush").onclick=async()=>{const o={id:Date.now(),text:$("ntText").value.trim()};$("ntMsg").textContent="적용하는 중…";try{await ghPut("notice.json",o,"공지 수정");$("ntMsg").textContent=o.text?"✓ 적용했어요. 1~2분 뒤 모두에게 보여요.":"✓ 공지를 내렸어요."}catch(x){$("ntMsg").textContent=x.message}};
