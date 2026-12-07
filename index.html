@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>무기마스터 합성 추천기</title>
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
+<meta name="theme-color" content="#1b1730">
 <script data-goatcounter="https://mandu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -89,6 +92,13 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .fusec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px}.fuh{text-align:center;color:var(--mute);font-size:12px;margin-bottom:6px}.fuh::before,.fuh::after{content:" ◇ ";opacity:.6}
 .fugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fugrid .fupill{width:100%}
 .fuwrap{display:flex;flex-wrap:wrap;gap:6px}
+.ginst{margin-left:auto;white-space:nowrap;font-size:13px!important;padding:5px 10px!important;min-height:0!important;border-radius:10px;background:linear-gradient(90deg,#ffd45c,#ff8a2b);color:#2a1200;border:0;font-weight:800}
+.tcbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}.tcbox input{width:100%}
+.tct{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.tct th,.tct td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}.tct th:first-child,.tct td:first-child{text-align:left}.tct thead th{color:var(--mute);font-weight:700;font-size:12px}.tct b{color:var(--gold)}
+.bkban{display:flex;align-items:center;gap:6px;background:#2a2246;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:13px}.bkban span{flex:1}
+.cwt{width:100%;border-collapse:collapse;font-size:13px}.cwt td,.cwt th{padding:6px;border-bottom:1px solid var(--line);text-align:center}.cwt td:first-child{text-align:left;color:var(--mute);white-space:nowrap}.cwt th{word-break:keep-all}.cwt .up{color:#7be3a0;font-weight:800}.cwt .dup{color:#ff9b9b}
+.nwi{padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}.nwi b{color:var(--gold)}
+
 .gbar{background:#0d0a18;border-bottom:1px solid #2c2550;position:sticky;top:0;z-index:50}.gin{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:0 max(4vw,14px);height:44px}.glogo{color:#fff;text-decoration:none;font-weight:900;font-size:15px;white-space:nowrap}.gnav{display:flex;gap:2px;overflow-x:auto;height:100%;scrollbar-width:none}.gnav a{display:flex;align-items:center;padding:0 11px;color:var(--mute);text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}.gnav a.on{color:#fff;border-bottom-color:var(--gold)}
 body:not([data-page="main"]) #tabs,body:not([data-page="main"]) .top .goal,body:not([data-page="main"]) .top .savedrow{display:none!important}
 #memBtn,#manBtn{display:none!important}.gnav a.adm{display:none}body[data-tier="ADMIN"] .gnav a.adm{display:flex}
@@ -211,7 +221,7 @@ img.ic{border-radius:5px;object-fit:cover}
   </div>
 </section>
 <div id="app" hidden>
-<div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav></div></div>
+<div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=trait" data-p="trait">특성 강화</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav><button type="button" class="ginst vv" id="instBtn" hidden>📲 앱 설치</button></div></div>
 <header class="top">
   <div class="t1"><h1>무기마스터 합성 추천기 <span id="tierBadge" class="tierb"></span></h1>
     <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button><button class="small" id="memBtn" type="button" hidden>멤버 코드</button><button class="small" id="manBtn" type="button">📖 사용법</button></div></div>
@@ -230,6 +240,7 @@ img.ic{border-radius:5px;object-fit:cover}
   <button type="button" data-t="set"><span>⚙</span>설정</button>
 </nav>
 <main class="wrap">
+  <div class="bkban" id="bkBan" hidden><span id="bkTxt"></span><button type="button" class="small" id="bkGo">지금 백업</button><button type="button" class="small" id="bkX">나중에</button></div>
   <section class="pane" id="p-rec">
     <details class="cmp vv" id="cmpBox"><summary>🔍 직접 골라 비교<small style="margin-left:auto;color:var(--mute);font-weight:400;font-size:12px">VVIP</small></summary>
       <div class="cg"><select id="cA"></select><select id="cB"></select></div>
@@ -247,6 +258,7 @@ img.ic{border-radius:5px;object-fit:cover}
 
   <section class="pane" id="p-w" hidden>
     <div class="whead"><h2>내 무기 <span class="note" id="cnt"></span></h2><button class="go fab" id="addW" type="button">＋ 무기 추가</button></div>
+    <div class="row vv" style="gap:6px;margin:-4px 0 10px"><button type="button" class="small" id="cmpW">⚖️ 무기 두 개 비교</button></div>
     <div class="row" id="wFilt" style="gap:6px;margin-bottom:8px"></div>
     <input id="wQ" type="text" placeholder="무기 이름 검색" autocomplete="off" style="width:100%;margin-bottom:10px">
     <div class="list" id="list"></div>
@@ -259,6 +271,15 @@ img.ic{border-radius:5px;object-fit:cover}
     <div id="hList" class="note"></div>
   </section>
 
+  <section class="pane pgx" id="pg-trait" hidden>
+  <p class="gp">특성 강화 계산기</p>
+  <div class="tcbox"><div class="grid2">
+    <div><label for="tcA">무기 공격력 레벨</label><input id="tcA" type="number" inputmode="numeric" min="1"></div>
+    <div><label for="tcH">무기 HP 레벨</label><input id="tcH" type="number" inputmode="numeric" min="1"></div>
+    <div style="grid-column:1/-1"><label for="tcG">가진 골드</label><input id="tcG" type="text" placeholder="예: 1.5M" autocomplete="off"></div></div>
+    <p class="note">레벨은 설정에 넣은 값으로 채워져 있어요. 골드는 게임에 보이는 그대로 넣어 주세요.</p></div>
+  <div id="tcOut"></div>
+</section>
   <section class="pane pgx" id="pg-dogam" hidden><div id="dgSlot"></div><p class="gp vv">아이콘 변경</p><div class="acc vv" id="dgAcc"></div></section>
   <section class="pane pgx" id="pg-guide" hidden><div id="guideMan" class="manimgs"></div><div class="acc" id="guideAcc"></div></section>
   <section class="pane pgx" id="pg-admin" hidden>
@@ -275,7 +296,7 @@ img.ic{border-radius:5px;object-fit:cover}
   <div id="amBar" class="ambar" hidden><span id="amDirty"></span><button type="button" id="amSave">저장하고 적용</button><button type="button" class="small" id="amUndo">취소</button></div>
   <p class="note" id="amMsg"></p><div id="amList"></div>
   <p class="gp">공지</p><div class="acc" id="admAcc"></div>
-  <p class="gp">접속 현황</p><a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com" target="_blank" rel="noopener">📈 접속 기록 보기 (GoatCounter)</a>
+  <p class="gp">접속 현황</p><a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com" target="_blank" rel="noopener">📈 접속 기록 보기 (GoatCounter)</a> <a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com/?filter=%EC%98%A4%EB%A5%98" target="_blank" rel="noopener">⚠ 사이트 오류 기록</a><p class="note">오류 기록은 GoatCounter에 "오류/…"로 남아요.</p>
 </section>
   <section class="pane" id="p-set" hidden>
     <p class="gp">내 특성</p>
@@ -400,6 +421,13 @@ img.ic{border-radius:5px;object-fit:cover}
   <p class="note" id="vdMsg"></p><div class="vdbar"><i id="vdBarI"></i></div>
   <div id="vdList"></div>
   <div class="row" id="vdAct" style="gap:8px;margin-top:12px" hidden><button type="button" id="vdGo">선택한 무기 등록</button><button type="button" class="small" id="vdAll">모두 선택</button></div>
+</div></div>
+<div class="ov" id="shCmp" hidden><div class="sheet" role="dialog" aria-label="무기 비교">
+  <div class="shh"><b>⚖️ 무기 비교</b><button type="button" class="small x" data-close="shCmp">닫기</button></div>
+  <div class="grid2"><select id="cwA"></select><select id="cwB"></select></div><div id="cwOut" style="margin-top:10px"></div>
+</div></div>
+<div class="ov" id="shNew" hidden><div class="sheet" role="dialog" aria-label="새 기능">
+  <div class="shh"><b id="nwT">🆕 새로 바뀐 것</b><button type="button" class="small x" id="nwX">확인</button></div><div id="nwList"></div>
 </div></div>
 <div class="ov" id="shMan" hidden><div class="sheet" role="dialog" aria-label="사용 설명서">
   <div class="shh"><b>📖 사용 설명서</b><button type="button" class="small x" data-close="shMan">닫기</button></div>
@@ -541,7 +569,7 @@ const KEY="wm-forge-v2:";const UKEY="wm-forge-users";
 let nick="",st={w:[],m:[0,0,0,0,0,0],sample:false};
 const hm=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 const mark=(t,bad)=>{const s=$("saved");s.textContent=t;s.classList.toggle("bad",!!bad)};
-const save=()=>{if(!nick)return;st.cfg={t:+$("target").value||50000,n:+$("sims").value||2000,ta:$("tA").value.trim(),th:$("tH").value.trim(),gl:getGL()};try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
+const save=()=>{if(!nick)return;st.bk=st.bk||{n:0,t:Date.now()};st.bk.n++;st.cfg={t:+$("target").value||50000,n:+$("sims").value||2000,ta:$("tA").value.trim(),th:$("tH").value.trim(),gl:getGL()};try{localStorage.setItem(KEY+nick,JSON.stringify(st));mark(`✓ 저장됨 ${hm()} · 무기 ${st.w.length}개`)}catch(e){mark("⚠ 이 브라우저에서는 저장이 안 돼요. 공유 글로 백업해 두세요",true)}};
 const recent=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||"[]")}catch(e){return[]}};
 /* ---------- access ---------- */
 const ACC_KEY="wm-forge-code",ACC_CACHE="wm-forge-tierc",CODES_URLS=["https://raw.githubusercontent.com/jmk021106-ui/weapon-master/main/codes.json","codes.json"];
@@ -996,7 +1024,7 @@ function cardHTML(r,i,mx){const B=bigOf(r),bw=MODE==="v"?r.mean:MODE==="s"?r.saf
       <div class="one">전설 유지 ${Math.round(r.leg*100)}% · 평균 ${fmt(r.mean)}</div></div>
     <div class="right">${gainB(r)}<div class="big">${B[0]}</div><div class="sub">${B[1]}</div></div>
     <div class="more" style="grid-column:1/-1"><div class="bar"><i style="width:${(bw/mx*100).toFixed(1)}%"></i></div>
-      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span>목표 도달 <b>${pct(r.p)}</b></span><span class="vv">안 떨어질 확률 <b>${pct(r.safe)}</b></span><span class="vv">효율 <b>${(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)}%</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${origHTML(r)}${prevHTML(r.a,r.b)}
+      <div class="stats"><span>평균 결과 <b>${fmt(r.mean)}</b></span><span>상위 10% <b>${fmt(r.hi)}</b></span><span>전설 유지 <b>${Math.round(r.leg*100)}%</b></span><span>목표 도달 <b>${pct(r.p)}</b></span><span class="vv">안 떨어질 확률 <b>${pct(r.safe)}</b></span><span class="vv">효율 <b>${(r.eff>=0?"+":"")+(r.eff*100).toFixed(0)}%</b></span><span class="vv">목표까지 평균 <b>${r.p>0?(r.p>=1?"1번":"약 "+Math.ceil(1/r.p)+"번"):"—"}</b></span><span class="vv">예상 전투력 <b>${pwF(r.pw)}</b></span></div>${origHTML(r)}${prevHTML(r.a,r.b)}
       <button class="go go2" data-sa="${esc(r.a.id)}" data-sb="${esc(r.b.id)}" data-sm="${r.mi}">이 조합으로 합성 →</button></div></div>`}
 $("run").onclick=()=>{tab("rec");run()};
 function drawCmp(){const ok=[...st.w].filter(x=>x.v>=30000).sort((a,b)=>b.v-a.v),o=ok.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})${x.r?" · 랭킹":""}</option>`).join("");
@@ -1049,17 +1077,73 @@ $("ntPush").onclick=async()=>{const o={id:Date.now(),text:$("ntText").value.trim
 $("bpPush").onclick=async()=>{const L=(BPX||BPG).filter(e=>e.n&&e.t).map(({n,t,k})=>({n,t,k})).sort((a,b)=>a.n.localeCompare(b.n,"ko"));if(!confirm(`도면 표 ${L.length}개를 모두에게 적용할까요?`))return;$("bpMsg").textContent="적용하는 중…";try{await ghPut("blueprints.json",{list:L},"도면 표 수정");BPG=L;BPX=null;try{localStorage.removeItem(BPE);localStorage.setItem(BPK,JSON.stringify(BPG))}catch(_){}drawBp();$("bpMsg").textContent="✓ 적용했어요. 1~2분 뒤 모두에게 보여요."}catch(x){$("bpMsg").textContent=x.message}};
 document.getElementById("gnav").addEventListener("click",e=>{const l=e.target.closest("a");if(!l)return;e.preventDefault();const u=l.getAttribute("href").split("#")[0];location.href=u+location.hash});document.querySelector(".glogo").addEventListener("click",e=>{e.preventDefault();location.href="./"+location.hash});
 
-const PAGE=(()=>{const p=new URLSearchParams(location.search).get("p");return ["dogam","guide","admin"].includes(p)?p:"main"})();
+const PAGE=(()=>{const p=new URLSearchParams(location.search).get("p");return ["trait","dogam","guide","admin"].includes(p)?p:"main"})();
 document.body.dataset.page=PAGE;
 function drawGuide(){const b=$("guideMan");if(!b)return;const [d,N]=manSet();b.innerHTML=`<p class="gp">사용 설명서</p><p class="note">글씨가 작으면 그림을 눌러 크게 보세요.</p>`+Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("")+`<p class="gp">계산 규칙</p>`}
-let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;document.querySelectorAll("#gnav a").forEach(a=>a.classList.toggle("on",a.dataset.p===PAGE));
+
+/* ---------- 특성 강화 계산기 ---------- */
+const tCost=L=>184.2e3*1.000876**(L-740);
+function tcInit(){if(!$("tcA").value&&$("tL").value)$("tcA").value=$("tL").value;if(!$("tcH").value&&$("tLH").value)$("tcH").value=$("tLH").value;tcCalc()}
+function tcPlan(a,h,G,mode){let s=0,na=0,nh=0;for(let i=0;i<5000;i++){let pick=mode==="a"?"a":mode==="h"?"h":(na<=nh?"a":"h");const c=tCost(pick==="a"?a+na+1:h+nh+1);if(s+c>G)break;s+=c;pick==="a"?na++:nh++}return {na,nh,s}}
+function tcCalc(){const a=Math.round(+$("tcA").value),h=Math.round(+$("tcH").value),G=pv($("tcG").value);const o=$("tcOut");
+  if(!(a>0&&h>0)){o.innerHTML='<p class="note">두 레벨을 넣어 주세요.</p>';return}
+  const nx=`<p class="note" style="margin-top:12px">다음 1레벨 비용 · 공격력 <b>${fmt1(tCost(a+1))}</b> · HP <b>${fmt1(tCost(h+1))}</b> (레벨마다 약 0.09%씩 올라요)</p>`;
+  if(!(G>0)){o.innerHTML=nx+'<p class="note">가진 골드를 넣으면 몇 레벨까지 올릴 수 있는지 보여 줘요.</p>';return}
+  const pct=n=>"+"+((1.05**n-1)*100).toFixed(n>=20?0:1)+"%";
+  const rows=[["공격력만",tcPlan(a,h,G,"a")],["HP만",tcPlan(a,h,G,"h")],["번갈아",tcPlan(a,h,G,"b")]];
+  o.innerHTML=nx+`<table class="tct"><thead><tr><th>이렇게 쓰면</th><th>공격력</th><th>HP</th><th>쓰는 골드</th></tr></thead><tbody>${rows.map(([n,r])=>`<tr><td>${n}</td><td>Lv ${a+r.na}<br><b>${pct(r.na)}</b></td><td>Lv ${h+r.nh}<br><b>${pct(r.nh)}</b></td><td>${fmt1(r.s)}</td></tr>`).join("")}</tbody></table>
+  <p class="note" style="margin-top:8px">같은 레벨이면 공격력과 HP 비용이 같고, 1레벨마다 ×1.05씩 올라요. 무기 가치는 그대로예요.</p>`}
+["tcA","tcH","tcG"].forEach(id=>$(id).addEventListener("input",tcCalc));
+
+/* ---------- 무기 비교 (VVIP) ---------- */
+$("cmpW").onclick=()=>{if(!FULL())return;const L=[...st.w].sort((x,y)=>y.v-x.v),op=L.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})</option>`).join("");$("cwA").innerHTML=op;$("cwB").innerHTML=op;if(L[1])$("cwB").value=L[1].id;cwDraw();openSh("shCmp")};
+$("cwA").onchange=$("cwB").onchange=()=>cwDraw();
+function cwDraw(){const A=st.w.find(x=>x.id===$("cwA").value),B=st.w.find(x=>x.id===$("cwB").value);if(!A||!B){$("cwOut").innerHTML="";return}
+  const num=(x,y,f)=>{const p=f(x),q=f(y);return [p,q]};const cell=(p,q,txt)=>{const pa=txt(p),qa=txt(q);return [pa,qa]};
+  const row=(lab,p,q,show)=>{const a=p>0?p:0,b=q>0?q:0;if(!a&&!b)return "";return `<tr><td>${lab}</td><td class="${a>b?"up":""}">${a?show(p):"—"}</td><td class="${b>a?"up":""}">${b?show(q):"—"}</td></tr>`};
+  const sp=x=>+x.sp||1;let h=`<table class="cwt"><tr><th></th><th>${esc(A.n)}</th><th>${esc(B.n)}</th></tr>`;
+  h+=row("무기 가치",A.v,B.v,fmt);h+=row("공격력",pv(A.atk),pv(B.atk),v=>fmt1(v));h+=row("HP",pv(A.hp),pv(B.hp),v=>fmt1(v));
+  h+=`<tr><td>공격 속도</td><td class="${sp(A)<sp(B)?"up":""}">${sp(A)}</td><td class="${sp(B)<sp(A)?"up":""}">${sp(B)}</td></tr>`;
+  ["냉기","화염","번개","암흑"].forEach((k,i)=>h+=row(k+" 피해",pv((A.dv||[])[i]),pv((B.dv||[])[i]),v=>fmt1(v)));
+  GL_A.forEach((k,i)=>h+=row(k,+(A.a||[])[i],+(B.a||[])[i],v=>v));GL_Z.forEach((k,i)=>h+=row(k,+(A.z||[])[i],+(B.z||[])[i],v=>v));
+  const lst=(a,b)=>a.map(x=>b.includes(x)?`<span class="dup">${esc(x)}(겹침)</span>`:esc(x)).join(", ")||"—";
+  h+=`<tr><td>보석</td><td>${lst(A.g,B.g)}</td><td>${lst(B.g,A.g)}</td></tr><tr><td>스킬</td><td>${lst(A.s,B.s)}</td><td>${lst(B.s,A.s)}</td></tr><tr><td>융합속성</td><td>${(A.fu||[]).map(esc).join(", ")||"—"}</td><td>${(B.fu||[]).map(esc).join(", ")||"—"}</td></tr></table>`;
+  const dg=A.g.filter(x=>B.g.includes(x)).length+A.s.filter(x=>B.s.includes(x)).length;
+  h+=`<p class="note" style="margin-top:8px">초록 글씨가 더 높은 쪽이에요. 겹치는 보석·스킬 ${dg}개는 합성하면 하나로 합쳐져요.</p>`;$("cwOut").innerHTML=h}
+
+/* ---------- 백업 알림 ---------- */
+function bkCheck(){const b=st.bk;if(!b||!st.w||st.w.length<3||st.sample)return;let x=0;try{x=+localStorage.getItem("wm-forge-bkx")||0}catch(_){}if(Date.now()-x<864e5)return;
+  const d=Math.floor((Date.now()-b.t)/864e5);if(b.n>=15||(b.n>0&&d>=7)){$("bkTxt").textContent=`마지막 백업 뒤 ${b.n}번 바뀌었어요. 기기를 바꾸면 목록이 사라질 수 있어요.`;$("bkBan").hidden=false}}
+$("bkGo").onclick=()=>{tab("set");const io=$("io");const d=io&&io.closest("details");if(d)d.open=true;$("exp").click();io&&io.scrollIntoView({block:"center"})};
+$("bkX").onclick=()=>{try{localStorage.setItem("wm-forge-bkx",Date.now())}catch(_){}$("bkBan").hidden=true};
+
+/* ---------- 새 기능 알림 ---------- */
+async function newsCheck(){try{const r=await fetch("changelog.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();let seen=0;try{seen=+localStorage.getItem("wm-forge-cl")||0}catch(_){}
+  if(!(j.v>seen))return;const full=TIER==="VVIP"||TIER==="ADMIN";const L=(j.items||[]).filter(x=>!x.t||full||x.t!=="VVIP");if(!L.length){try{localStorage.setItem("wm-forge-cl",j.v)}catch(_){}return}
+  $("nwT").textContent="🆕 "+(j.title||"새로 바뀐 것");$("nwList").innerHTML=L.map(x=>`<div class="nwi">${x.t==="VVIP"?'<span class="tierb VVIP">VVIP</span> ':""}${x.h}</div>`).join("");$("nwX").onclick=()=>{try{localStorage.setItem("wm-forge-cl",j.v)}catch(_){}closeSh("shNew")};openSh("shNew")}catch(e){}}
+
+/* ---------- 앱 설치 (VVIP) ---------- */
+let INSTP=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream,STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTP=e;instShow()});
+function instSetup(){if(!(TIER==="VVIP"||TIER==="ADMIN")||STANDALONE)return;if(!document.querySelector('link[rel="manifest"]')){const l=document.createElement("link");l.rel="manifest";l.href="manifest.json";document.head.appendChild(l)}
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});instShow()}
+function instShow(){$("instBtn").hidden=!((TIER==="VVIP"||TIER==="ADMIN")&&!STANDALONE&&(INSTP||IOS))}
+$("instBtn").onclick=async()=>{if(INSTP){INSTP.prompt();try{await INSTP.userChoice}catch(_){}INSTP=null;instShow()}else alert("아이폰은 Safari 아래쪽 공유 버튼(□↑)을 누르고 '홈 화면에 추가'를 고르면 앱처럼 설치돼요.")};
+
+/* ---------- 오류 기록 ---------- */
+let ERRN=0;function errLog(m){if(ERRN++>=3)return;const g=window.goatcounter;if(!g||!g.count)return;try{g.count({path:"오류/"+String(m).slice(0,80),title:"오류: "+String(m).slice(0,80)+" · "+(PAGE||"")+" · "+(TIER||""),event:true})}catch(_){}}
+window.addEventListener("error",e=>errLog((e.message||"오류")+(e.lineno?" @"+e.lineno:"")));
+window.addEventListener("unhandledrejection",e=>errLog("Promise: "+((e.reason&&e.reason.message)||e.reason||"")));
+
+let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;setTimeout(()=>{instSetup();newsCheck();if(PAGE==="main")bkCheck()},600);document.querySelectorAll("#gnav a").forEach(a=>a.classList.toggle("on",a.dataset.p===PAGE));
   const mv=(id,to,open)=>{const el=$(id);if(el){$(to).appendChild(el);if(open&&el.tagName==="DETAILS")el.open=true}};
   if(PAGE==="main"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");mv("ntBox","admAcc");mv("ruleBox","guideAcc");return}
   document.querySelectorAll("#app main .pane").forEach(x=>x.hidden=true);
   if(PAGE==="admin"&&TIER!=="ADMIN"){location.replace("./");return}
-  const T={dogam:"무기 도감",guide:"가이드",admin:"관리"}[PAGE];const h=document.querySelector(".top h1");if(h&&h.firstChild)h.firstChild.textContent="무기마스터 "+T+" ";
+  const T={trait:"특성 강화",dogam:"무기 도감",guide:"가이드",admin:"관리"}[PAGE];const h=document.querySelector(".top h1");if(h&&h.firstChild)h.firstChild.textContent="무기마스터 "+T+" ";
   if(PAGE==="dogam"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");$("bpBox").open=true;if(typeof drawBp==="function")drawBp()}
   if(PAGE==="guide"){drawGuide();mv("ruleBox","guideAcc",true)}
+  if(PAGE==="trait"){tcInit()}
   if(PAGE==="admin"){mv("ntBox","admAcc",true);ghStat();if(!ghTok())$("ghBox").open=true;amLoad()}
   $("pg-"+PAGE).hidden=false}
 window.addEventListener("storage",e=>{try{if(e.key===IKEY){CI=JSON.parse(e.newValue||"{}")||{};refreshAll();if(typeof drawBp==="function")drawBp()}else if(e.key===DKEY){DGS=JSON.parse(e.newValue||"{}")||{};if(typeof drawDgCnt==="function")drawDgCnt()}}catch(_){}});
@@ -1077,7 +1161,7 @@ $("wQ").oninput=()=>drawList();
 $("wFilt").onclick=e=>{if(e.target.id==="wMiss"){WF=!WF;drawList()}};
 
 /* ---------- share ---------- */
-$("exp").onclick=()=>{$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,dv,z,a,atk,hp,sp,fu,r})=>({n,v,g,s,d,dv,z,a,atk,hp,sp,fu,r})),m:st.m,fo:st.fo||[],h:st.h||[]});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
+$("exp").onclick=()=>{st.bk={n:0,t:Date.now()};try{localStorage.setItem(KEY+nick,JSON.stringify(st))}catch(_){}if($("bkBan"))$("bkBan").hidden=true;$("io").value=JSON.stringify({w:st.w.map(({n,v,g,s,d,dv,z,a,atk,hp,sp,fu,r})=>({n,v,g,s,d,dv,z,a,atk,hp,sp,fu,r})),m:st.m,fo:st.fo||[],h:st.h||[]});$("ioMsg").textContent="목록을 글로 만들었어요. 복사해서 공유하세요."};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("io").value);$("ioMsg").textContent="복사했어요."}catch(e){$("io").select();$("ioMsg").textContent="자동 복사가 막혔어요. 글을 길게 눌러 복사하세요."}};
 $("imp").onclick=()=>{try{const o=JSON.parse($("io").value);if(!Array.isArray(o.w))throw 0;st={w:o.w.filter(x=>x&&x.n&&+x.v).map(x=>({id:Math.random().toString(36).slice(2),n:String(x.n),v:+x.v,g:(x.g||[]).map(String).slice(0,8),s:(x.s||[]).map(String).slice(0,8),d:(x.d||[0,0,0,0]).map(v=>v?1:0),dv:Array.isArray(x.dv)?x.dv.map(v=>String(v||'').slice(0,12)):undefined,z:(x.z||[0,0,0,0]).map(v=>Math.max(0,+v||0)),a:(x.a||[0,0,0,0]).map(v=>Math.max(0,+v||0)),atk:String(x.atk||'').slice(0,12),hp:String(x.hp||'').slice(0,12),sp:+x.sp>0?+x.sp:'',fu:(x.fu||[]).map(String).filter(f=>FUS[f]),r:!!x.r})),m:Array.isArray(o.m)?o.m.map(v=>+v||0):st.m,fo:Array.isArray(o.fo)?o.fo.filter(f=>FUG[f]):[],h:Array.isArray(o.h)?o.h.slice(-200):[],sample:false};save();drawList();drawFus();drawSyn();drawMats();$("ioMsg").textContent=`${st.w.length}개를 불러왔어요.`;run()}catch(e){$("ioMsg").textContent="글 형식이 맞지 않아요. '내 목록 글로 만들기'로 만든 글을 붙여 넣어 주세요."}};
 $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sample:false};save();drawList();drawFus();drawSyn();drawMats();$("res").innerHTML="";$("resNote").textContent="";$("clear").textContent="모두 지우기";delete $("clear").dataset.ok}else{$("clear").dataset.ok=1;$("clear").textContent="한 번 더 누르면 지워져요"}};
@@ -1376,7 +1460,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_V="30";const manSet=()=>document.body.dataset.view==="VIP"?["vip",9]:["vvip",6];
+const MAN_V="31";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",7];
 $("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
