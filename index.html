@@ -230,10 +230,20 @@ img.ic{border-radius:5px;object-fit:cover}
       <div class="row" style="gap:8px"><input id="gNick" type="text" maxlength="20" placeholder="닉네임" autocomplete="off" style="flex:1"><button class="go" type="submit" id="gGo">입장</button></div>
       <p class="note" id="gMsg" style="margin:0;color:var(--gold)"></p>
     </form>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+      <p class="note" style="margin:0 0 8px;font-size:14px">처음 오셨나요? 입장 전에 혜택을 먼저 확인해 보세요.</p>
+      <div class="row" style="gap:8px"><button type="button" id="preVip" style="flex:1">⭐ VIP 혜택</button><button type="button" id="preVvip" style="flex:1">💎 VVIP 혜택</button></div>
+    </div>
     <div id="gRecent" style="margin-top:14px"></div>
     <p class="note" style="margin-top:14px;font-size:12px">입장 시 닉네임과 접속 기록이 관리자에게 남습니다.</p>
   </div>
 </section>
+<div class="ov" id="shPre" hidden><div class="sheet" role="dialog" aria-label="VIP·VVIP 혜택">
+  <div class="shh"><b>혜택 안내</b><button type="button" class="small x" data-close="shPre">닫기</button></div>
+  <div class="sorts" id="preTabs"><button type="button" class="chip on" data-k="vip">⭐ VIP</button><button type="button" class="chip" data-k="vvip">💎 VVIP</button></div>
+  <div id="preImgs" class="manimgs"></div>
+  <p class="note" style="margin:6px 0 0">입장 코드는 디스코드 봇에게 받을 수 있어요. 코드를 받으면 첫 화면에서 입력해 들어오세요.</p>
+</div></div>
 <div id="app" hidden>
 <div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=trait" data-p="trait" class="vv">특성 강화</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav><button type="button" class="ginst vv" id="instBtn" hidden>📲 <span class="gix">앱 </span>설치</button></div></div>
 <header class="top">
@@ -1537,6 +1547,10 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
 const MAN_V="34";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",7];
+const PRE={vip:["announce/vip_1.png","announce/vip_2.png"],vvip:["announce/vvip_1.png","announce/vvip_2.png","announce/vvip_3.png"]};
+function showPre(k){[...$("preTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));$("preImgs").innerHTML=PRE[k].map((u,i)=>`<img loading="lazy" alt="${k==="vip"?"VIP":"VVIP"} 혜택 ${i+1}/2" src="${u}?v=1">`).join("");$("preImgs").parentElement.scrollTop=0}
+$("preVip").onclick=()=>{showPre("vip");openSh("shPre")};$("preVvip").onclick=()=>{showPre("vvip");openSh("shPre")};
+$("preTabs").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)showPre(k)};
 $("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
