@@ -1,6 +1,6 @@
 {
- "name": "무기마스터 합성보조",
- "short_name": "무기마스터 합성보조",
+ "name": "무기합성보조",
+ "short_name": "무기합성보조",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
