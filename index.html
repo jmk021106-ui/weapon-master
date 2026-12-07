@@ -234,7 +234,7 @@ img.ic{border-radius:5px;object-fit:cover}
   </div>
 </section>
 <div id="app" hidden>
-<div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=trait" data-p="trait" class="vv">특성 강화</a><a href="./?p=gem" data-p="gem" class="vv">보석 강화</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav><button type="button" class="ginst vv" id="instBtn" hidden>📲 <span class="gix">앱 </span>설치</button></div></div>
+<div class="gbar"><div class="gin"><a class="glogo" href="./">⚒️ 무기마스터</a><nav class="gnav" id="gnav"><a href="./" data-p="main">합성 추천</a><a href="./?p=trait" data-p="trait" class="vv">특성 강화</a><a href="./?p=dogam" data-p="dogam">무기 도감</a><a href="./?p=guide" data-p="guide">가이드</a><a href="./?p=admin" data-p="admin" class="adm">관리</a></nav><button type="button" class="ginst vv" id="instBtn" hidden>📲 <span class="gix">앱 </span>설치</button></div></div>
 <header class="top">
   <div class="t1"><h1>무기마스터 합성 추천기 <span id="tierBadge" class="tierb"></span></h1>
     <div class="hr"><span class="who" id="who"></span><span class="viewsw" id="viewSw" hidden><button type="button" data-v="VVIP" class="on">VVIP 화면</button><button type="button" data-v="VIP">VIP 화면</button></span><button class="small" id="swap" type="button">닉네임 바꾸기</button><button class="small" id="memBtn" type="button" hidden>멤버 코드</button><button class="small" id="manBtn" type="button">📖 사용법</button></div></div>
@@ -283,15 +283,6 @@ img.ic{border-radius:5px;object-fit:cover}
     <div class="row" style="margin:4px 0 14px;gap:8px"><button class="go" id="synOpen" type="button">합성 직접 기록하기</button><button type="button" id="synUndo" hidden>마지막 합성 취소</button></div><p class="note" id="synUndoMsg"></p>
     <div id="hStat" class="vv"></div><div id="hList" class="note"></div>
   </section>
-
-  <section class="pane pgx" id="pg-gem" hidden>
-  <p class="gp">보석 강화 우선순위</p>
-  <div class="tcbox"><div class="grid2">
-    <div style="grid-column:1/-1"><label for="gpW">어떤 무기 기준으로 볼까요?</label><select id="gpW"></select></div>
-    <div style="grid-column:1/-1"><label>몇 레벨 올리면</label><div class="sorts" id="gpN"><button type="button" class="chip on" data-n="1">+1</button><button type="button" class="chip" data-n="3">+3</button><button type="button" class="chip" data-n="5">+5</button></div></div></div>
-    <p class="note">지금 보석 레벨은 설정 › 보석 레벨 값을 써요. 보석 레벨은 무기 가치에는 영향이 없고, 무기 수치(전투력)만 올려 줘요.</p></div>
-  <div id="gpOut"></div>
-</section>
 
   <section class="pane pgx" id="pg-trait" hidden>
   <p class="gp">특성 강화 계산기</p>
@@ -569,7 +560,7 @@ const pv=t=>{const m=String(t||"").trim().match(/^([\d.]+)\s*([A-Za-z]{0,2})$/);
 const ADD=["명중","회피","치명타","방어"];
 const GL_A=["명중","회피","치명타","방어"],GL_Z=["냉기 저항","화염 저항","번개 저항","암흑 저항"],GL_D=["냉기 피해","화염 피해","번개 피해","암흑 피해"],GL_ALL=["명중","치명타","회피","방어","냉기 피해","화염 피해","번개 피해","암흑 피해","냉기 저항","화염 저항","번개 저항","암흑 저항"];
 const GL_DEF={"명중":7,"치명타":9,"회피":7,"방어":10,"냉기 피해":7,"화염 피해":7,"번개 피해":7,"암흑 피해":8,"냉기 저항":7,"화염 저항":8,"번개 저항":7,"암흑 저항":7};
-let GLX={};const gemBonus=(n,add=0)=>{const el=document.getElementById("gl_"+GL_ALL.indexOf(n));let L=el?Math.max(0,Math.floor(+el.value||0)):0;if(L>0)L+=add+(GLX[n]||0);return L>0?150+12*(L-1):0};
+const gemBonus=(n,add=0)=>{const el=document.getElementById("gl_"+GL_ALL.indexOf(n));let L=el?Math.max(0,Math.floor(+el.value||0)):0;if(L>0)L+=add;return L>0?150+12*(L-1):0};
 const NT_URLS=["https://raw.githubusercontent.com/jmk021106-ui/weapon-master/main/notice.json","notice.json"];let NT=null;
 function drawNotice(n){const el=$("notice");if(!el)return;NT=n||NT;let dis="";try{dis=localStorage.getItem("wm-forge-nt-x")||""}catch(e){}
   if(!NT||!String(NT.text||"").trim()||dis===String(NT.id)){el.hidden=true;return}
@@ -1118,7 +1109,7 @@ $("ntPush").onclick=async()=>{const o={id:Date.now(),text:$("ntText").value.trim
 $("bpPush").onclick=async()=>{const L=(BPX||BPG).filter(e=>e.n&&e.t).map(({n,t,k})=>({n,t,k})).sort((a,b)=>a.n.localeCompare(b.n,"ko"));if(!confirm(`도면 표 ${L.length}개를 모두에게 적용할까요?`))return;$("bpMsg").textContent="적용하는 중…";try{await ghPut("blueprints.json",{list:L},"도면 표 수정");BPG=L;BPX=null;try{localStorage.removeItem(BPE);localStorage.setItem(BPK,JSON.stringify(BPG))}catch(_){}drawBp();$("bpMsg").textContent="✓ 적용했어요. 1~2분 뒤 모두에게 보여요."}catch(x){$("bpMsg").textContent=x.message}};
 document.getElementById("gnav").addEventListener("click",e=>{const l=e.target.closest("a");if(!l)return;e.preventDefault();const u=l.getAttribute("href").split("#")[0];location.href=u+location.hash});document.querySelector(".glogo").addEventListener("click",e=>{e.preventDefault();location.href="./"+location.hash});
 
-const PAGE=(()=>{const p=new URLSearchParams(location.search).get("p");return ["trait","gem","dogam","guide","admin"].includes(p)?p:"main"})();
+const PAGE=(()=>{const p=new URLSearchParams(location.search).get("p");return ["trait","dogam","guide","admin"].includes(p)?p:"main"})();
 document.body.dataset.page=PAGE;
 function drawGuide(){const b=$("guideMan");if(!b)return;const [d,N]=manSet();b.innerHTML=`<p class="gp">사용 설명서</p><p class="note">글씨가 작으면 그림을 눌러 크게 보세요.</p>`+Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("")+`<p class="gp">계산 규칙</p>`}
 
@@ -1151,23 +1142,6 @@ function cwDraw(){const A=st.w.find(x=>x.id===$("cwA").value),B=st.w.find(x=>x.i
   h+=`<tr><td>보석</td><td>${lst(A.g,B.g)}</td><td>${lst(B.g,A.g)}</td></tr><tr><td>스킬</td><td>${lst(A.s,B.s)}</td><td>${lst(B.s,A.s)}</td></tr><tr><td>융합속성</td><td>${(A.fu||[]).map(esc).join(", ")||"—"}</td><td>${(B.fu||[]).map(esc).join(", ")||"—"}</td></tr></table>`;
   const dg=A.g.filter(x=>B.g.includes(x)).length+A.s.filter(x=>B.s.includes(x)).length;
   h+=`<p class="note" style="margin-top:8px">초록 글씨가 더 높은 쪽이에요. 겹치는 보석·스킬 ${dg}개는 합성하면 하나로 합쳐져요.</p>`;$("cwOut").innerHTML=h}
-
-/* ---------- 보석 강화 우선순위 (VVIP) ---------- */
-let GPN=1;
-function gpInit(){const L=[...st.w].filter(x=>pwOf(x)).sort((a,b)=>b.v-a.v);$("gpW").innerHTML=L.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${fmt(x.v)})</option>`).join("");gpCalc()}
-function gpPow(x,n,add){const p=pwOf(x);if(!p)return NaN;GLX=n?{[n]:add}:{};try{return pwCalc(p.atk,p.hp,p.d,p.z,x.g)}finally{GLX={}}}
-function gpCalc(){const o=$("gpOut"),x=st.w.find(w=>w.id===$("gpW").value);
-  if(!x){o.innerHTML='<p class="note" style="margin-top:12px">공격력·HP가 들어간 무기가 있어야 계산할 수 있어요. 내 무기에서 공격력·HP를 채워 주세요.</p>';return}
-  const lv=getGL(),base=gpPow(x),has=new Set(x.g||[]);
-  const R=GL_ALL.map(n=>{const L=+lv[n]||0;if(!has.has(n))return {n,L,no:1};if(!(L>0))return {n,L,zero:1};const p=gpPow(x,n,GPN);const d=GL_D.includes(n);
-    const inc=d?fmtU(dmgBonus(n,bpGemAdd(x,n)+GPN)-dmgBonus(n,bpGemAdd(x,n))):"+"+(12*GPN);return {n,L,pct:base>0?(p/base-1)*100:0,inc}});
-  const ok=R.filter(r=>r.pct!=null).sort((a,b)=>b.pct-a.pct),rest=R.filter(r=>r.pct==null);
-  const best=ok[0];
-  o.innerHTML=(best?`<p class="note" style="margin-top:12px">${esc(x.n)}에는 <b style="color:var(--gold)">${esc(best.n)}</b> 보석을 먼저 올리는 게 제일 세져요.</p>`:"")+
-  `<table class="tct"><thead><tr><th>순위 · 보석</th><th>레벨</th><th>늘어나는 수치</th><th>예상 전투력</th></tr></thead><tbody>${ok.map((r,i)=>`<tr><td>${i+1}. ${gemIcon(r.n,20)} ${esc(r.n)}</td><td>${r.L} → ${r.L+GPN}</td><td>${r.inc}</td><td><b>+${r.pct<0.1?r.pct.toFixed(2):r.pct.toFixed(1)}%</b></td></tr>`).join("")}
-  ${rest.map(r=>`<tr class="mute"><td>${gemIcon(r.n,20)} ${esc(r.n)}</td><td>${r.L||"—"}</td><td colspan="2">${r.no?"이 무기에 없는 보석":"보석 레벨 0"}</td></tr>`).join("")}</tbody></table>
-  <p class="note" style="margin-top:8px">같은 보석이 여러 무기에 있으면 그 무기들도 같이 세져요. 강화 비용은 계산에 넣지 않았어요.</p>`}
-$("gpW").onchange=gpCalc;$("gpN").onclick=e=>{const b=e.target.closest("button");if(!b)return;GPN=+b.dataset.n;[...$("gpN").children].forEach(c=>c.classList.toggle("on",c===b));gpCalc()};
 
 /* ---------- 합성 결과 모아보기 (VVIP) ---------- */
 function drawHS(){const el=$("hStat");if(!el)return;const H=(st.h||[]).filter(r=>r&&r.v>0);if(!H.length||!FULL()){el.innerHTML="";return}
@@ -1224,12 +1198,11 @@ let PGDONE=false;function setupPage(){if(PGDONE)return;PGDONE=true;setTimeout(()
   if(PAGE==="main"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");mv("ntBox","admAcc");mv("ruleBox","guideAcc");return}
   document.querySelectorAll("#app main .pane").forEach(x=>x.hidden=true);
   if(PAGE==="admin"&&TIER!=="ADMIN"){location.replace("./");return}
-  if((PAGE==="trait"||PAGE==="gem")&&TIER==="VIP"){location.replace("./"+location.hash);return}
-  const T={trait:"특성 강화",gem:"보석 강화",dogam:"무기 도감",guide:"가이드",admin:"관리"}[PAGE];const h=document.querySelector(".top h1");if(h&&h.firstChild)h.firstChild.textContent="무기마스터 "+T+" ";
+  if(PAGE==="trait"&&TIER==="VIP"){location.replace("./"+location.hash);return}
+  const T={trait:"특성 강화",dogam:"무기 도감",guide:"가이드",admin:"관리"}[PAGE];const h=document.querySelector(".top h1");if(h&&h.firstChild)h.firstChild.textContent="무기마스터 "+T+" ";
   if(PAGE==="dogam"){mv("bpGrp","dgSlot");mv("icBox","dgAcc");$("bpBox").open=true;if(typeof drawBp==="function")drawBp()}
   if(PAGE==="guide"){drawGuide();mv("ruleBox","guideAcc",true)}
   if(PAGE==="trait"){tcInit();useLog("특성계산")}
-  if(PAGE==="gem"){gpInit();useLog("보석순위")}
   if(PAGE==="admin"){mv("ntBox","admAcc",true);ghStat();if(!ghTok())$("ghBox").open=true;amLoad();usLoad()}
   $("pg-"+PAGE).hidden=false}
 window.addEventListener("storage",e=>{try{if(e.key===IKEY){CI=JSON.parse(e.newValue||"{}")||{};refreshAll();if(typeof drawBp==="function")drawBp()}else if(e.key===DKEY){DGS=JSON.parse(e.newValue||"{}")||{};if(typeof drawDgCnt==="function")drawDgCnt()}}catch(_){}});
@@ -1546,7 +1519,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
   if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
-const MAN_V="33";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",8];
+const MAN_V="34";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",7];
 $("manBtn").onclick=()=>{const b=$("manImgs");const [d,N]=manSet();b.innerHTML=Array.from({length:N},(_,i)=>`<a href="manual/${d}/${i+1}.jpg?v=${MAN_V}" target="_blank" rel="noopener"><img loading="lazy" alt="사용 설명서 ${i+1}/${N}" src="manual/${d}/${i+1}.jpg?v=${MAN_V}"></a>`).join("");openSh("shMan");b.parentElement.scrollTop=0};
 $("memBtn").onclick=async()=>{if(TIER!=="ADMIN")return;openSh("shMem");$("memList").innerHTML="";$("memMsg").textContent="코드표를 여는 중…";
   try{MEM=await loadMembers();drawMem()}catch(e){$("memMsg").textContent=e.message==="none"?"아직 코드표가 없어요. 깃허브 Actions에서 '디스코드 등급 동기화'를 한 번 실행해 주세요.":e.message==="key"?"이 관리자 코드로는 열 수 없어요. 다음 동기화(최대 1시간) 뒤에 다시 해 주세요.":"코드표를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."}};
