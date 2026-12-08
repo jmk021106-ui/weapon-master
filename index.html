@@ -83,6 +83,8 @@ body.lock{overflow:hidden}
 .amrow .ac button.on{background:#1f3b2a;color:#7be3a0;border-color:#3d7a52}
 details.sec{margin:0 0 4px}details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 4px;border-bottom:1px solid var(--line)}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:"펼치기 ›";margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}details.sec[open]>summary::after{content:"접기 ⌄"}details.sec>summary small{font-size:12px;font-weight:400;color:var(--mute)}details.sec[open]{padding-bottom:10px}
 .pay{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.pay label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.pay input{width:96px}
+.unc{background:#ffd84a33;outline:1px solid #ffd84a99;border-radius:4px;padding:0 3px}input.unc{background:#ffd84a22!important;border-color:#ffd84a!important}.vdrow.hasunc{border-left:3px solid #ffd84a;padding-left:6px}.vq{color:#ffd84a;font-weight:700}
+.vtip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 8px;font-size:13px}.vtip ul{margin:6px 0 4px;padding-left:18px}.vtip li{margin:2px 0}.vtip p{margin:4px 0 0;color:var(--mute);font-size:12px}
 .vwarn{display:block;color:#ffb347;font-size:11px;font-weight:400}
 .amhelp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:13px;line-height:1.55}.amhelp>b{display:block;margin-bottom:6px;color:var(--gold)}.amhelp div{display:grid;grid-template-columns:90px 1fr;gap:8px;margin:6px 0}.amhelp div span{font-weight:700}.amhelp em{font-style:normal}.amhelp p{margin:8px 0 0;color:var(--mute);font-size:12px}.amrow .ac code{font-size:13px}.amrow .ac input[type=date]{min-height:32px;padding:2px 6px;width:auto}.amrow .ac button{font-size:12px!important;padding:4px 10px!important;min-height:0!important}
 .vdbar{height:6px;background:#16122a;border-radius:9px;overflow:hidden;margin:6px 0 10px}.vdbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd45c,#ff8a2b);transition:width .2s}.vdrow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}.vdrow input[type=text]{width:100%;min-height:34px}.vdrow .vv2{font-weight:900;color:var(--gold);text-align:right}.vdrow .dt{grid-column:2/-1;font-size:12px;color:var(--mute)}.vdrow .tg{font-size:11px;border-radius:6px;padding:1px 6px;margin-left:6px}.tg.new{background:#1f3b2a;color:#7be3a0}.tg.upd{background:#2a2246;color:#ffd45c}
@@ -452,6 +454,7 @@ img.ic{border-radius:5px;object-fit:cover}
 </div></div>
 <div class="ov" id="shVid" hidden><div class="sheet" role="dialog" aria-label="영상으로 무기 등록">
   <div class="shh"><b>🎬 영상으로 무기 등록</b><button type="button" class="small x" id="vdClose">닫기</button></div>
+  <div class="vtip"><b>📹 이렇게 찍으면 정확해요</b><ul><li>무기 상세 화면을 <b>위에서부터 천천히</b> 내려 주세요.</li><li><b>무기 가치·보석·스킬·기본 속성·특수 속성</b>이 보일 때 각각 <b>1초씩 멈춰</b> 주세요.</li><li>다음 무기로 넘어간 뒤에도 <b>1초</b> 멈춰 주세요 (이름·가치 읽는 시간).</li><li>화면 녹화는 <b>원본 화질</b> 그대로 올려 주세요.</li></ul><p>읽은 뒤 확실하지 않은 칸은 <span class="unc">노란색</span>으로 알려 드려요.</p></div>
   <p class="note" id="vdMsg"></p><div class="vdbar"><i id="vdBarI"></i></div>
   <div id="vdList"></div>
   <div class="row" id="vdAct" style="gap:8px;margin-top:12px" hidden><button type="button" id="vdGo">선택한 무기 등록</button><button type="button" class="small" id="vdAll">모두 선택</button></div>
@@ -501,6 +504,7 @@ img.ic{border-radius:5px;object-fit:cover}
       <div class="synbar" id="synBar" hidden></div>
       <div class="ocbox"><button type="button" class="ghost" id="ocPick">📷 무기 화면 사진으로 채우기</button> <button type="button" class="ghost" id="vdPick">🎬 영상으로 여러 무기 한 번에</button>
       <p class="note" style="margin:6px 0 0">게임의 무기 상세 화면을 캡처해서 올리면 이름·가치·공격력·HP·속성 수치를 읽어 채워요. 화면을 내려 가며 찍은 여러 장을 같이 골라도 돼요. 보석·스킬도 그림으로 읽어요(틀린 건 직접 고쳐 주세요).</p>
+      <p class="note vv" style="margin:4px 0 0">🎬 영상은 무기 화면을 <b>천천히</b> 내리면서 <b>가치·보석·스킬·기본 속성·특수 속성에서 1초씩 멈추면</b> 가장 정확해요.</p>
       <input id="ocFile" type="file" accept="image/*" multiple hidden><input id="vdFile" type="file" accept="video/*" hidden><p class="note" id="ocMsg" style="margin:6px 0 0"></p></div>
       <p class="note" style="margin:0 0 10px">게임 무기 화면 순서대로 위에서부터 채우면 돼요. 없는 항목은 비워 두세요.</p>
       <div class="grid2">
@@ -537,6 +541,7 @@ img.ic{border-radius:5px;object-fit:cover}
 
 <script>
 {
+const VQL={n:"이름",v:"가치",atk:"공격력",hp:"HP",sp:"공격 속도",dv0:"냉기 피해",dv1:"화염 피해",dv2:"번개 피해",dv3:"암흑 피해",dvx:"빠진 속성 피해",g:"보석",s:"스킬"};
 const GEMS=[["명중","#5fe0e0"],["치명타","#b98cff"],["회피","#ffb347"],["방어","#6be38a"],["냉기 피해","#5b9dff"],["화염 피해","#ff6b6b"],["번개 피해","#ffd84a"],["암흑 피해","#ff7ad9"],["냉기 저항","#a9d6ff"],["화염 저항","#ffaaaa"],["번개 저항","#ffe9a0"],["암흑 저항","#ffb6ec"]];
 const SKILLS={"공격형":["파부침주","기절","피닉스의 피","반월참","둔화","스킬 봉인","광폭","회오리","출혈","생사의 문","전쟁 강타","회전 베기","천둥의 일격","메테오","난무","돌진","도발","방어 파괴 일격","행운의 일격","처형","언데드 소환"],"능력치·보조":["방어 토템","부활","탐욕","흡혈","속박 토템","회피","반사","치명타","회복","회피 토템","철벽 방어","천신 강림","공격력","방어","치유 토템","명중 토템","치명타 토템","HP 토템","재생","HP","공격력 토템","명중","약화 토템"],"화염":["화염 지배","화염 노바","화염 토템","화염 폭풍"],"냉기":["냉기 토템","냉기 노바","아이스 실드","냉기 지배"],"번개":["번개 노바","연쇄 번개","번개 토템","번개 지배"],"암흑":["암흑 속박","암흑 노바","암흑 토템","암흑 지배"],"기타":["미확인 스킬"]};
 const FUS={"원소마스터":"#ffc93c","비법 융합":"#ffc93c","신성한 가호":"#ffc93c","원소 합류":"#ffc93c","전쟁군주":"#ffc93c","정복":"#ffc93c","허리케인":"#c79bff","혹한의 번개":"#c79bff","도체":"#c79bff","파멸의 벼락":"#c79bff","절연체":"#c79bff","번개 섬광":"#c79bff","번개 포식":"#c79bff","팬텀":"#c79bff","격리":"#c79bff","폭풍의 눈":"#c79bff","금강불괴":"#c79bff","화산":"#c79bff","이클립스":"#c79bff","지옥불":"#c79bff","난기류":"#c79bff","대재앙":"#c79bff","우박":"#c79bff","얼음 화살":"#c79bff","천벌":"#c79bff","소멸의 그림자":"#c79bff","사악한 번개":"#c79bff","리치의 힘":"#c79bff","악몽":"#c79bff","암흑의 장막":"#c79bff","강인함":"#7fb8ff","흐름":"#7fb8ff","날카로운 눈빛":"#7fb8ff","정밀":"#7fb8ff","연옥":"#7fb8ff","화염 갑옷":"#7fb8ff","절대영도":"#7fb8ff","얼음 보호막":"#7fb8ff","뇌신의 화신":"#7fb8ff","과부하":"#7fb8ff","혼돈":"#7fb8ff","환영 보법":"#7fb8ff","화염 숙련":"#7fb8ff","냉기 숙련":"#7fb8ff","번개 숙련":"#7fb8ff","암흑 숙련":"#7fb8ff","암흑의 심장":"#7fb8ff","번개의 심장":"#7fb8ff","냉기의 심장":"#7fb8ff","화염의 심장":"#7fb8ff"};
@@ -812,8 +817,9 @@ function parseDet(raw){
       let last=0;for(const m of s.matchAll(/(\d{1,3}\.\d)([A-Za-z])(?![A-Za-z])/g)){const lab=s.slice(last,m.index);last=m.index+m[0].length;if(/전투|확률|속도/.test(lab))continue;
         const k=/냉|LH|LHI/.test(lab)?0:/화|하염|SHO|\bst\b/.test(lab)?1:/번|HTH|H\s?T\s?H/.test(lab)?2:/암|\bOS\b|^\s*2\s/.test(lab)?3:-1;
         if(!/피|해|DISH|DIGH|IGH|ISH|DSH/.test(lab)&&k<0)continue;un.push([k,m[1]+m[2]])}}
-      un.forEach(([k,x])=>{if(k>=0&&out[k]==null)out[k]=x});un.forEach(([k,x],j)=>{if(k>=0)return;let nx=4;for(let q=j+1;q<un.length;q++)if(un[q][0]>=0){nx=un[q][0];break}let pv2=-1;for(let q=j-1;q>=0;q--)if(un[q][0]>=0){pv2=un[q][0];break}for(let q=pv2+1;q<nx;q++)if(out[q]==null){out[q]=x;break}});
-      if(out.some(x=>x!=null))o.dv=out}}
+      const gs=[0,0,0,0];un.forEach(([k,x])=>{if(k>=0&&out[k]==null)out[k]=x});un.forEach(([k,x],j)=>{if(k>=0)return;let nx=4;for(let q=j+1;q<un.length;q++)if(un[q][0]>=0){nx=un[q][0];break}let pv2=-1;for(let q=j-1;q>=0;q--)if(un[q][0]>=0){pv2=un[q][0];break}for(let q=pv2+1;q<nx;q++)if(out[q]==null){out[q]=x;gs[q]=1;break}});
+      if(out.some(x=>x!=null)){o.dv=out;o.dvg=gs}
+      {let c=0;for(let i=st0;i<L.length;i++){if(/특수\s*저|자동|일괄|보석|스킬/.test(L[i]))break;if(/피\s*해|DISH|DIGH/.test(L[i]))c++}if(si>=0&&c)o.dvn=c}}}
   let vi=L.findIndex(s=>/무기\s*가[치지]/.test(s));if(vi<0)vi=L.findIndex(s=>/@\s*\d{5}/.test(s));
   {const m=t.match(/([가-힣A-Za-z ]{1,12}?)\s*(스킬|보석|속성)\s*감정/);if(m)o.bp={t:m[2]==="스킬"?"s":m[2]==="보석"?"g":"a",k:m[1].replace(/\s+/g," ").trim()}}
   if(vi>0)for(let i=vi-1;i>=Math.max(0,vi-3);i--){let s=L[i].replace(/(전설|일반|탁월|영웅|희귀|고급|신화|에픽)\s*$/,"").replace(/[^가-힣A-Za-z0-9\s]/g," ").replace(/\s+/g," ").trim();s=s.replace(/\s(전설|일반|탁월|영웅|희귀|고급|신화)$/,"");if((s.match(/[가-힣]/g)||[]).length>=2&&!/속성|정보|가치/.test(s)){o.n=s;break}}
@@ -870,7 +876,7 @@ $("vdClose").onclick=()=>{VDSTOP=true;closeSh("shVid");openSh("shForm")};
 function vSeek(v,t){return new Promise(ok=>{const done=()=>{v.removeEventListener("seeked",done);ok()};v.addEventListener("seeked",done);v.currentTime=t;setTimeout(done,3000)})}
 function vSig(c){const t=document.createElement("canvas");t.width=24;t.height=48;const g=t.getContext("2d");g.drawImage(c,c.width*.08,c.height*.3,c.width*.84,c.height*.56,0,0,24,48);const d=g.getImageData(0,0,24,48).data,o=new Uint8Array(24*48);for(let i=0;i<o.length;i++)o[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;return o}
 const vDiff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length/255};
-function vVote(R,o){R.c=R.c||{};const TL=Math.log10(pv($("tA").value)||1e15),ok=(x,lim)=>{const q=pv(x);return q>0&&Math.abs(Math.log10(q)-TL)<=lim&&/^\d{1,3}(\.\d)?[A-Za-z]$/.test(String(x))};const add=(k,x)=>{if(x==null||x==="")return;if(/^(atk|hp)/.test(k)&&!ok(x,2.5))return;if(/^dv/.test(k)&&!ok(x,4.5))return;let w=1;if(k==="n"){const r=vNameBP(x,o.bp);x=r[0];w=r[1]}if(k==="atk"&&o.atkW)w=o.atkW;const m=R.c[k]=R.c[k]||{};m[x]=(m[x]||0)+w};for(const k of ["n","v","atk","hp","sp"])add(k,o[k]);for(const k of ["a","z","dv"])if(o[k])o[k].forEach((x,i)=>add(k+i,x));if(o.gl&&o.gl.length)add("gl",JSON.stringify(o.gl));if(o.sl&&o.sl.length)add("sl",JSON.stringify(o.sl))}
+function vVote(R,o){R.c=R.c||{};const TL=Math.log10(pv($("tA").value)||1e15),ok=(x,lim)=>{const q=pv(x);return q>0&&Math.abs(Math.log10(q)-TL)<=lim&&/^\d{1,3}(\.\d)?[A-Za-z]$/.test(String(x))};const add=(k,x)=>{if(x==null||x==="")return;if(/^(atk|hp)/.test(k)&&!ok(x,2.5))return;if(/^dv/.test(k)&&!ok(x,4.5))return;let w=1;if(k==="n"){const r=vNameBP(x,o.bp);x=r[0];w=r[1]}if(k==="atk"&&o.atkW)w=o.atkW;const m=R.c[k]=R.c[k]||{};m[x]=(m[x]||0)+w};for(const k of ["n","v","atk","hp","sp"])add(k,o[k]);for(const k of ["a","z","dv"])if(o[k])o[k].forEach((x,i)=>add(k+i,x));if(o.dvg)o.dvg.forEach((q,i)=>{if(q&&o.dv[i]!=null){R.c["dg"+i]=R.c["dg"+i]||{};R.c["dg"+i][o.dv[i]]=1}});if(o.dvn)R.dvn=Math.max(R.dvn||0,o.dvn);if(o.gl&&o.gl.length)add("gl",JSON.stringify(o.gl));if(o.sl&&o.sl.length)add("sl",JSON.stringify(o.sl))}
 /* 영상 프레임을 무기별로 묶기: 가치가 보이면 새 무기, 가치 없이 이름만 보이는 프레임(넘어가는 중)은 다음 무기 이름으로 미뤄 둠 */
 function vFeed(S,o){const top=R=>{const m=(R.c||{}).n;return m?Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]:null};
   if(o.v&&(!S.cur||(S.cur.v&&S.cur.v!==o.v))){S.cur={fr:0,v:o.v};S.G.push(S.cur);for(const q of S.stash)vVote(S.cur,{n:q.n,bp:q.bp});S.stash=[]}
@@ -887,12 +893,19 @@ function vFinish(S){const near=(a,b)=>{if(!a||!b)return false;const x=String(a),
   if(hs.length>=4){const md=hs[hs.length>>1];for(const o of out){const l=lg(o.hp);if(l==null||Math.abs(l-md)<=1.7)continue;const m=String(o.hp).match(/^([\d.]+)([A-Za-z])$/);let fx=null;
     if(m)for(const u of ["P","T","E"]){if(u===m[2]||UNIT[u]==null)continue;const q=lg(m[1]+u);if(q!=null&&Math.abs(q-md)<=1){fx=m[1]+u;break}}o.hp=fx}}
   return out.filter(x=>x.v&&(x.fr>=2||x.atk||x.hp))}
-function vJoin(A,B){A.c=A.c||{};for(const [k,m] of Object.entries(B.c||{})){const t=A.c[k]=A.c[k]||{};for(const [x,n] of Object.entries(m))t[x]=(t[x]||0)+n}}
+function vJoin(A,B){A.c=A.c||{};if(B.dvn)A.dvn=Math.max(A.dvn||0,B.dvn);for(const [k,m] of Object.entries(B.c||{})){const t=A.c[k]=A.c[k]||{};for(const [x,n] of Object.entries(m))t[x]=(t[x]||0)+n}}
 function vPick(R){const best=k=>{const m=(R.c||{})[k];if(!m)return null;return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]};const o={fr:R.fr};
   o.v=+best("v")||R.v;o.n=best("n");o.atk=best("atk");o.hp=best("hp");const sp=best("sp");if(sp)o.sp=+sp;
   for(const k of ["a","z"]){const a=[0,1,2,3].map(i=>{const x=best(k+i);return x==null?null:+x});if(a.some(x=>x!=null))o[k]=a}
   const d=[0,1,2,3].map(i=>best("dv"+i));for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(d[i]!=null&&d[i]===d[j]){const ci=R.c["dv"+i][d[i]],cj=R.c["dv"+j][d[j]];if(ci>=cj)d[j]=null;else d[i]=null}
-  if(d.some(x=>x!=null))o.dv=d;const gl=icPick(R.c.gl),sl=icPick(R.c.sl);if(gl)o.g=gl.slice(0,8);if(sl)o.s=sl.slice(0,8);return o}
+  if(d.some(x=>x!=null))o.dv=d;const gl=icPick(R.c.gl),sl=icPick(R.c.sl);if(gl)o.g=gl.slice(0,8);if(sl)o.s=sl.slice(0,8);
+  /* 확인 필요: 한 번만 읽혔거나, 다른 값이 비슷하게 많이 읽힌 칸 */
+  const weak=(k,need=2)=>{const m=(R.c||{})[k];if(!m)return false;const E=Object.values(m).sort((a,b)=>b-a);return E[0]<need||(E[1]||0)>=E[0]*.6};
+  const U=[];if(weak("n",3))U.push("n");if(weak("v"))U.push("v");for(const k of ["atk","hp"])if(!o[k]||weak(k))U.push(k);if(o.sp&&weak("sp"))U.push("sp");
+  (o.dv||[]).forEach((q,i)=>{if(q!=null&&(weak("dv"+i)||(R.c["dg"+i]&&R.c["dg"+i][q])))U.push("dv"+i)});
+  {const nd=(o.dv||[]).filter(x=>x!=null).length;if((R.dvn||0)>nd)U.push("dvx")}
+  const icw=m=>{if(!m)return false;const E=Object.entries(m);const tot=E.reduce((a,e)=>a+e[1],0);if(tot<2)return true;const L=Math.max(...E.map(e=>JSON.parse(e[0]).length));const S=E.filter(e=>JSON.parse(e[0]).length===L);const n=S.reduce((a,e)=>a+e[1],0);return S.length>1&&S.sort((a,b)=>b[1]-a[1])[0][1]<n*.7};
+  if(icw(R.c.gl))U.push("g");if(icw(R.c.sl))U.push("s");o.unc=U;return o}
 let VNSET=null;
 function vNameBP(raw,bp){const r=vName(raw);if(VNSET&&VNSET.has(r))return [r,3];
   if(bp&&typeof BPG!=="undefined"&&BPG&&BPG.length){let C=BPG.filter(e=>(e.t||"")===bp.t&&e.k&&simName(bp.k,e.k)>=.75).map(e=>e.n);
@@ -919,7 +932,8 @@ $("vdFile").onchange=async()=>{const f=$("vdFile").files[0];if(!f)return;VDSTOP=
   msg(`무기 ${VD.length}개를 찾았어요. 이름·가치를 확인하고 등록할 무기를 고르세요. 보석·스킬도 그림으로 읽었어요. 빠지거나 틀린 건 등록 뒤 고쳐 주세요.`);drawVd()};
 function drawVd(){const ex=n=>st.w.find(x=>wKey(x.n)===wKey(n));
   $("vdList").innerHTML=VD.map((x,i)=>{const e=ex(x.n),dm=(x.dv||[]).map((q,j)=>q?["냉기","화염","번개","암흑"][j]+" "+q:"").filter(Boolean).join(" · ");
-    return `<div class="vdrow"><input type="checkbox" data-vi="${i}" ${x.off?"":"checked"}><div><input type="text" data-vn="${i}" value="${esc(x.n||"")}" placeholder="무기 이름"><span class="tg ${e?"upd":"new"}">${e?"기존 무기 수정":"새 무기"}</span></div><div class="vv2">${fmt(x.v)}${e&&e.v!==x.v&&String(e.v).length===String(x.v).length&&[...String(e.v)].filter((c,j)=>c!==String(x.v)[j]).length===1?`<small class="vwarn">⚠ 지금 ${fmt(e.v)} · 한 자리만 달라요. 맞는지 확인</small>`:""}</div><div class="dt">공격력 ${esc(x.atk||"—")} · HP ${esc(x.hp||"—")}${x.sp?" · 속도 "+x.sp:""}${dm?" · "+esc(dm):""}${x.g&&x.g.length?`<br>보석 ${x.g.map(g=>gemIcon(g,16)+esc(g)).join(" ")}`:""}${x.s&&x.s.length?`<br>스킬 ${x.s.map(n=>skIcon(n,16)+esc(n)).join(" ")}`:""}</div></div>`}).join("");$("vdAct").hidden=false}
+    const U=x.unc||[],u=(k,t)=>U.includes(k)?`<span class="unc">${t}</span>`:t,dm2=(x.dv||[]).map((q,j)=>q?u("dv"+j,["냉기","화염","번개","암흑"][j]+" "+esc(q)):"").filter(Boolean).join(" · ");
+    return `<div class="vdrow${U.length?" hasunc":""}"><input type="checkbox" data-vi="${i}" ${x.off?"":"checked"}><div><input type="text" data-vn="${i}" value="${esc(x.n||"")}" placeholder="무기 이름"${U.includes("n")?' class="unc"':""}><span class="tg ${e?"upd":"new"}">${e?"기존 무기 수정":"새 무기"}</span>${U.length?`<small class="vwarn">⚠ 노란 칸 확인: ${U.map(k=>VQL[k]).join(" · ")}</small>`:""}</div><div class="vv2">${u("v",fmt(x.v))}${e&&e.v!==x.v&&String(e.v).length===String(x.v).length&&[...String(e.v)].filter((c,j)=>c!==String(x.v)[j]).length===1?`<small class="vwarn">⚠ 지금 ${fmt(e.v)} · 한 자리만 달라요. 맞는지 확인</small>`:""}</div><div class="dt">공격력 ${u("atk",esc(x.atk||"—"))} · HP ${u("hp",esc(x.hp||"—"))}${x.sp?" · 속도 "+u("sp",x.sp):""}${dm2?" · "+dm2:""}${x.g&&x.g.length?`<br>보석 ${u("g",x.g.map(g=>gemIcon(g,16)+esc(g)).join(" "))}`:""}${x.s&&x.s.length?`<br>스킬 ${u("s",x.s.map(n=>skIcon(n,16)+esc(n)).join(" "))}`:""}</div></div>`}).join("");$("vdAct").hidden=false}
 $("vdList").addEventListener("change",e=>{const i=e.target.dataset.vi;if(i!==undefined)VD[i].off=!e.target.checked;const j=e.target.dataset.vn;if(j!==undefined){VD[j].n=e.target.value.trim();drawVd()}});
 $("vdAll").onclick=()=>{VD.forEach(x=>x.off=false);drawVd()};
 $("vdGo").onclick=()=>{const L=VD.filter(x=>!x.off&&x.n&&x.v);if(!L.length)return;let a=0,u=0;
@@ -928,8 +942,8 @@ $("vdGo").onclick=()=>{const L=VD.filter(x=>!x.off&&x.n&&x.v);if(!L.length)retur
     if(R.g&&R.g.length)form.g=R.g.filter(g=>GEMS.some(([n])=>n===g));if(R.s&&R.s.length)form.s=[...R.s];
     $("fName").value=R.n;$("fVal").value=R.v;if(R.atk)$("fAtk").value=R.atk;if(R.hp)$("fHp").value=R.hp;if(R.sp)$("fSp").value=R.sp;
     if(R.a)R.a.forEach((q,i)=>{if(q!=null)$("a"+i).value=q});if(R.z)R.z.forEach((q,i)=>{if(q!=null)$("z"+i).value=q});if(R.dv)R.dv.forEach((q,i)=>{if(q!=null){$("v"+i).value=q;form.d[i]=1}});
-    $("fSave").click()}
-  closeSh("shVid");closeSh("shForm");resetForm();drawList();mark(`✓ 영상에서 무기 ${a}개 추가 · ${u}개 수정했어요. 보석·스킬이 맞는지 한 번 확인해 주세요.`)};
+    $("fSave").click();const w=st.w.find(q=>wKey(q.n)===wKey(R.n));if(w){if(R.unc&&R.unc.length)w.vq=[...R.unc];else delete w.vq}}
+  save();closeSh("shVid");closeSh("shForm");resetForm();drawList();{const q=st.w.filter(w=>w.vq&&w.vq.length).length;mark(`✓ 영상에서 무기 ${a}개 추가 · ${u}개 수정했어요.${q?` ⚠ 표시된 무기 ${q}개는 눌러서 노란 칸을 확인해 주세요.`:""}`)}};
 $("ocPick").onclick=()=>{useLog("사진등록");$("ocFile").value="";$("ocFile").click()};
 $("ocFile").onchange=async()=>{if(!FULL())return;const fs=[...$("ocFile").files];if(!fs.length)return;const R={};
   try{$("ocMsg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCRD();await loadSkRef();
@@ -1000,7 +1014,7 @@ function drawList(){if(typeof fillPics==="function")fillPics();if($("bpBox")&&$(
   $("list").innerHTML=w.length?w.map(x=>{
     const leg=x.v>=30000;
     const fs=fusOf(x);
-    return `<div class="w"><div class="wl">${wIcon(x.n,40)||(PIC()?'<span class="noimg"></span>':"")}<div><div class="wname">${esc(x.n)}</div><div class="wsub">보석 ${x.g.length} · 스킬 ${x.s.length}${(x.fu||[]).length?` · <span style="color:${FUS[x.fu[0]]||"#fff"}">융합 ${esc(x.fu.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
+    return `<div class="w"><div class="wl">${wIcon(x.n,40)||(PIC()?'<span class="noimg"></span>':"")}<div><div class="wname">${esc(x.n)}</div><div class="wsub">${x.vq&&x.vq.length?`<span class="vq">⚠ 확인: ${x.vq.map(k=>VQL[k]).join("·")}</span> `:""}보석 ${x.g.length} · 스킬 ${x.s.length}${(x.fu||[]).length?` · <span style="color:${FUS[x.fu[0]]||"#fff"}">융합 ${esc(x.fu.join(", "))}</span>`:""}${x.r?' · <span style="color:var(--bad)">랭킹</span>':""}${miss(x)?' · <span style="color:var(--gold)">⚠ 공격력·HP 비어 있음</span>':""}${leg?"":' · <span style="color:var(--bad)">전설 아님</span>'}</div></div></div>
       <div class="wval">${fmt(x.v)}</div><div class="det">
       ${[
         (x.atk||x.hp||x.sp)?`${x.atk?`<span class="tag">공격 ${esc(x.atk)}</span>`:""}${x.hp?`<span class="tag">HP ${esc(x.hp)}</span>`:""}${x.sp?`<span class="tag">공속 ${esc(String(x.sp))}</span>`:""}`:"",
@@ -1018,6 +1032,7 @@ $("list").onclick=e=>{
   const x=st.w.find(w=>w.id===id);if(!x)return;
   if(e.target.dataset.x){delete st.u;st.w=st.w.filter(w=>w.id!==id);save();drawList();drawFus();drawSyn();return}
   form={g:[...x.g],s:[...x.s],d:[...(x.d||[0,0,0,0])],f:[...(x.fu||[])],edit:id};$("fName").value=x.n;$("fVal").value=x.v;$("fAtk").value=x.atk||"";$("fHp").value=x.hp||"";$("fSp").value=x.sp||"";$("fRank").checked=!!x.r;setZ(x.z);setA(x.a);setV(x.dv||(x.d||[]).map(f=>f?"?":""));$("fMsg").textContent="";openSh("shForm");drawForm();$("fName").focus();
+  if(x.vq&&x.vq.length){const F={n:"fName",v:"fVal",atk:"fAtk",hp:"fHp",sp:"fSp",dv0:"v0",dv1:"v1",dv2:"v2",dv3:"v3"};x.vq.forEach(k=>{if(F[k])$(F[k]).classList.add("ocfill")});$("fMsg").textContent=`⚠ 영상에서 확실하지 않았던 칸이에요: ${x.vq.map(k=>VQL[k]).join(" · ")}. 게임 화면과 맞춰 보고 저장하면 표시가 없어져요.`}
 };
 
 /* ---------- materials ---------- */
