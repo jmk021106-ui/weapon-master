@@ -1465,6 +1465,11 @@ async function readGrid(t,im,ocr){const W=im.width,H=im.height;
   const cols2=fill(cols.slice(),cs||W*.219,W*.06,W*.94),rows2=fill(rows.slice(),rs||W*.27,1e9,-1e9);cols.length=0;cols.push(...cols2);rows.length=0;rows.push(...rows2);
   const got=new Map();for(const a of anc){const k=near(cols,a.x)+","+near(rows,a.y);if(!got.has(k))got.set(k,{v:a.v,x:a.x,y:a.y})}
   let ocr2=null;
+  /* 스킬은 그림으로도 맞춤: 글자가 잘리거나 못 읽어도 아이콘 모양이 확실하면 그 스킬 */
+  if(t==="sk"){try{await loadSkRef();const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data,V=ICV.sk();
+    for(let ci=0;ci<cols.length;ci++)for(let ri=0;ri<rows.length;ri++){const sz=Math.round(W*.15),x0=Math.round(cols[ci]-sz/2),y0=Math.round(rows[ri]-W*.095-sz/2);if(x0<0||y0<0||x0+sz>W||y0+sz>H)continue;
+      const f=icSkFeat(icCrop(d,W,x0,y0,sz,sz),sz,sz);let b1=[null,9],b2=9;for(const [n,rs] of SKREF||[]){let bd=9;for(const r of rs){let s=0;for(let i=0;i<r.length;i++)s+=Math.abs(f[i]-r[i]);s/=r.length*255;if(s<bd)bd=s}if(bd<b1[1]){b2=b1[1];b1=[n,bd]}else if(bd<b2)b2=bd}
+      if(b1[0]&&b1[1]<.05&&b2-b1[1]>.03){const v=V.find(x=>x[0]===b1[0]);if(v)got.set(ci+","+ri,{v,x:cols[ci],y:rows[ri]})}}}catch(e){}}
   for(let ci=0;ci<cols.length;ci++)for(let ri=0;ri<rows.length;ri++){const k=ci+","+ri;if(got.has(k))continue;const cx=cols[ci],cy=rows[ri];
     const cv=binMin(im,cx-W*.11,cy-W*.025,W*.22,W*.05,2);let tx="";try{tx=icClean(t,(await withPsm(ocr,7,()=>ocr.recognize(cv))).data.text)}catch(e){}
     let [v,s]=tx?icBest(t,tx):[null,0];
