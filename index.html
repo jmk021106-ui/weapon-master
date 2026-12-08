@@ -776,7 +776,7 @@ $("fSave").onclick=()=>{
 
 /* ---------- weapon screen OCR ---------- */
 let OCRD=null;
-async function getOCRD(){if(OCRD)return OCRD;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor+eng");try{await w.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}OCRD=w;return OCRD}
+async function getOCRD(){if(OCRD)return OCRD;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor");try{await w.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}OCRD=w;return OCRD}
 function detCanvas(im){const W=im.width,H=im.height,x=W*.08,y=H*.3,w=W*.84,h=H*.56,c=document.createElement("canvas");c.width=Math.round(w);c.height=Math.round(h);
   const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;
   for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])>140?0:255;d[i]=d[i+1]=d[i+2]=v}g.putImageData(id,0,0);return c}
@@ -908,11 +908,11 @@ $("vdFile").onchange=async()=>{const f=$("vdFile").files[0];if(!f)return;VDSTOP=
   const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(f);
   try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(()=>no(new Error("t")),15000)})}catch(e){try{wl&&wl.release()}catch(_){}msg("이 영상은 열 수 없어요. 휴대폰 화면 녹화 설정에서 영상 형식을 H.264(기본)로 바꾸거나, 사진으로 올려 주세요.");return}
   const D=v.duration,c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext("2d");
-  const VS={G:[],cur:null,stash:[]},G=VS.G;let prev=null,n=0;
+  const VS={G:[],cur:null,stash:[]},G=VS.G;let prev=null,n=0,icHot=false;
   for(let k=0,t=.2;t<D&&!VDSTOP;k++,t=.2+k*.25){await vSeek(v,t);g.drawImage(v,0,0,c.width,c.height);$("vdBarI").style.width=(t/D*100).toFixed(0)+"%";
-    if(k%2){/* 사이 프레임은 보석·스킬 그림만 봐요 (빨리 넘긴 영상 대비) */try{const ic=icDetect(c);if(VS.cur&&(ic.g.length||ic.s.length))vVote(VS.cur,{gl:ic.g,sl:ic.s})}catch(e){}continue}
+    if(k%2){/* 사이 프레임은 보석·스킬 그림만 봐요 (빨리 넘긴 영상 대비). 바로 앞 화면에 보석·스킬이 보였을 때만 */if(!icHot)continue;try{const ic=icDetect(c);if(VS.cur&&(ic.g.length||ic.s.length))vVote(VS.cur,{gl:ic.g,sl:ic.s})}catch(e){}continue}
     const sg=vSig(c);if(prev&&vDiff(sg,prev)<.015)continue;prev=sg;n++;msg(`영상 읽는 중… ${Math.round(t/D*100)}% · 찾은 무기 ${G.length}개`);
-    let txt="";try{txt=(await ocr.recognize(detCanvas(c))).data.text}catch(e){}const po=parseDet(txt);try{const ic=icDetect(c);po.gl=ic.g;po.sl=ic.s}catch(e){}vFeed(VS,po)}
+    let txt="";try{txt=(await ocr.recognize(detCanvas(c))).data.text}catch(e){}const po=parseDet(txt);icHot=/보석|스킬/.test(txt);try{const ic=icDetect(c);po.gl=ic.g;po.sl=ic.s;if(ic.g.length||ic.s.length)icHot=true}catch(e){}vFeed(VS,po)}
   URL.revokeObjectURL(v.src);try{wl&&wl.release()}catch(e){}if(VDSTOP)return;
   VD=vFinish(VS);$("vdBarI").style.width="100%";
   if(!VD.length){msg("무기를 찾지 못했어요. 무기 상세 화면(무기 가치가 보이는 화면)을 천천히 넘기며 녹화해 주세요.");return}
@@ -1429,7 +1429,7 @@ async function icRead2(t){if(!FULL())return;const fs=[...$(t+"File").files];if(!
     drawIcP(t);$(t+"Msg").textContent=found?`${t==="mat"?"사진":"칸"} ${found}개를 읽었어요. 아이콘 ${hit}개를 찾았어요. 확인하고 저장을 눌러 주세요.`:(t==="mat"?"재료 선택 화면을 찾지 못했어요. 가운데 재료와 \"선택\" 버튼이 보이게 캡처해 주세요.":"융합속성 이름을 찾지 못했어요. 융합 속성 목록이 보이게 캡처해 주세요.");
   }catch(e){$(t+"Msg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}}
 let OCRE=null;
-async function getOCRE(){if(OCRE)return OCRE;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor+eng");OCRE=w;return OCRE}
+async function getOCRE(){if(OCRE)return OCRE;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor");OCRE=w;return OCRE}
 function binMin(im,x,y,w,h,S){S=S||1;const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*S));c.height=Math.max(1,Math.round(h*S));const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;for(let k=0;k<d.length;k+=4){const v=Math.min(d[k],d[k+1],d[k+2])>150?0:255;d[k]=d[k+1]=d[k+2]=v}g.putImageData(id,0,0);return c}
 async function withPsm(ocr,psm,fn){try{await ocr.setParameters({tessedit_pageseg_mode:String(psm)})}catch(e){}try{return await fn()}finally{try{await ocr.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}}}
 const icClean=(t,s)=>String(s||"").replace(t==="gem"?/보석/g:/$^/,"").replace(/[^가-힣A-Za-z]/g,"");
