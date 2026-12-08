@@ -594,7 +594,7 @@ const bpList=()=>(typeof TIER!=="undefined"&&TIER==="ADMIN"&&BPX)?BPX:BPG;
 const bpKey=n=>String(n||"").replace(/\s*\(일반\)\s*$/,"").replace(/[^가-힣A-Za-z0-9]/g,"");
 function bpOf(x){const k=bpKey(x&&x.n);if(!k)return null;return bpList().find(e=>bpKey(e.n)===k)||null}
 const bpGemAdd=(x,gn)=>{const b=bpOf(x);return b&&b.t==="g"&&b.k===gn?3:0};
-async function loadSPIC(){try{const r=await fetch("dogam/index.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const m={};for(const[n,f]of Object.entries(j.map||{}))m[bpKey(n)]="dogam/"+f+"?v="+(j.v||1);SPIC=m;if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList()}catch(e){}}
+async function loadSPIC(){try{const r=await fetch("dogam/index.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const m={};for(const[n,f]of Object.entries(j.map||{}))m[bpKey(n)]="dogam/"+f+"?v="+(j.v||1);SPIC=m;SPICN=Object.keys(j.map||{});if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList()}catch(e){}}
 async function loadBP(){for(const u of BP_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.list)){BPG=j.list;try{localStorage.setItem(BPK,JSON.stringify(BPG))}catch(e){}if(BPX&&BPX.every(e=>BPG.some(g=>bpKey(g.n)===bpKey(e.n)&&(g.t||"")===(e.t||"")&&(g.k||"")===(e.k||"")))){BPX=null;try{localStorage.removeItem(BPE)}catch(e){}}if(typeof drawBp==="function")drawBp();if(typeof drawList==="function"&&!$("app").hidden)drawList();return}}}catch(e){}}}
 const fmtU=v=>{if(!(v>0))return "0";const e=Math.floor(Math.log10(v));const k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();return k?(Math.floor(v/10**k[1]*10)/10)+k[0]:String(Math.floor(v))};
 const dmgBonus=(n,add=0)=>{const L=gemBonus(n,add);return L?pv($("tA").value)*L/750:0};
@@ -1354,7 +1354,7 @@ $("clear").onclick=()=>{if($("clear").dataset.ok){st={w:[],m:[0,0,0,0,0,0],sampl
 
 let icTarget="";
 const wKey=n=>"w:"+String(n).replace(/\s*\(일반\)\s*$/,"").trim();
-let SPIC={};const spic=n=>SPIC[bpKey(n)]||"";
+let SPIC={},SPICN=[],DGN=[];fetch("dogam/names.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.names)DGN=j.names}).catch(()=>{});const spic=n=>SPIC[bpKey(n)]||"";
 const wIcon=(n,s)=>PIC()&&(CI[wKey(n)]||spic(n))?`<img src="${CI[wKey(n)]||spic(n)}" alt="" style="width:${s}px;height:${s}px;border-radius:6px;vertical-align:middle;margin-right:6px;object-fit:cover">`:"";
 const fuPill=(f,extra="",attrs="",tag="span")=>`<${tag} class="fupill ${extra}" ${attrs}><span class="fuic" ${attrs}>${PIC()&&CI["f:"+f]?`<img src="${CI["f:"+f]}" alt="" ${attrs}>`:""}</span><span class="fun" style="color:${FUS[f]||"#fff"}" ${attrs}>${esc(f)}</span>${tag==="button"&&extra.includes("rm")?`<span class="fux" ${attrs}>✕</span>`:""}</${tag}>`;
 const fuIcon=(f,sz=20)=>PIC()&&CI["f:"+f]?`<img class="ic" src="${CI["f:"+f]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:5px;object-fit:cover">`:"";
@@ -1537,16 +1537,23 @@ async function ocrStack(ocr,im,ts,mk){
   const out=ts.map(()=>[]);for(const l of lines){if(!l.bbox)continue;const s=Math.floor((l.bbox.y0+l.bbox.y1)/2/(LH+G));if(s>=0&&s<out.length)out[s].push([l.bbox.y0,l.text])}
   return out.map(a=>a.sort((p,q)=>p[0]-q[0]).map(p=>p[1]).join(" ").trim())}
 $("dgFile").onchange=async()=>{if(!FULL())return;const fs=[...$("dgFile").files];if(!fs.length)return;drawDgW();
-  const names=[...new Set(st.w.map(x=>wKey(x.n).slice(2)))];let found=0,hit=0,kept=0;
+  const names=[...new Set(st.w.map(x=>wKey(x.n).slice(2)))];let found=0,hit=0,kept=0;const ALLT=[];
+  const ALLN=[...new Set([...names,...(typeof BPG!=="undefined"&&BPG?BPG.map(e=>e.n):[]),...SPICN,...DGN])].filter(Boolean);
   try{$("dgMsg").textContent="글자 읽는 도구를 준비하고 있어요… (처음 한 번만 오래 걸려요)";const ocr=await getOCR();
     for(let f=0;f<fs.length;f++){$("dgMsg").textContent=`사진 ${f+1}/${fs.length} 읽는 중…`;
       const im=await loadImg(fs[f]),ts=findTiles(im);found+=ts.length;if(!ts.length)continue;
       let txts=null;try{txts=await ocrStack(ocr,im,ts)}catch(e){}
       if(!txts){txts=[];for(let i=0;i<ts.length;i++){$("dgMsg").textContent=`사진 ${f+1}/${fs.length} · 칸 ${i+1}/${ts.length} 읽는 중…`;let t="";try{t=(await ocr.recognize(cropLabel(im,ts[i]))).data.text.trim()}catch(e){}txts.push(t)}}
-      for(let i=0;i<ts.length;i++){const txt=txts[i]||"";let best=null,bs=0;for(const n of names){const v=simName(txt,n);if(v>bs){bs=v;best=n}}
-        const n=bs>=.55?best:null,img=cropArt(im,ts[i]);const ex=DGT.findIndex(t=>(n&&t.n===n)||(!n&&dgClean(txt).length>1&&dgClean(t.txt)===dgClean(txt)));
-        const ent={img,n,txt:n||prettyName(txt)};if(ex>=0)DGT[ex]=ent;else DGT.push(ent);
-        if(n)hit++;else if(dgClean(txt).length>1)kept++}}
+      for(let i=0;i<ts.length;i++){const txt=txts[i]||"";const c=ALLN.map(n=>[n,simName(txt,n)]).filter(x=>x[1]>=.3).sort((p,q)=>q[1]-p[1]).slice(0,6);ALLT.push({txt,c,img:cropArt(im,ts[i])})}}
+    /* 알려진 무기 이름 전체와 맞추고, 확실한 칸부터 이름을 정해서 한 번 쓴 이름은 다른 칸에 다시 안 줌 */
+    const own=new Set(names),used=new Set(),top=t=>{const c=t.c.filter(x=>x[1]>=.85||!used.has(x[0]));return[c[0]||[null,0],c[1]||[null,0]]};
+    const sure=([a,b])=>a[0]&&(a[1]>=.85||(a[1]>=.6&&a[1]-b[1]>=.08)||(a[1]>=.5&&a[1]-b[1]>=.2));
+    let left=ALLT.slice();while(left.length){let bi=-1,bv=-1;for(let j=0;j<left.length;j++){const[a,b]=top(left[j]);const v=sure([a,b])?a[1]-b[1]+a[1]:-1;if(v>bv){bv=v;bi=j}}
+      if(bv<0)break;const t=left.splice(bi,1)[0];t.canon=top(t)[0][0];used.add(t.canon)}
+    for(const t of ALLT){const txt=t.txt,canon=t.canon||null;const n=canon&&own.has(canon)?canon:null,img=t.img;
+        const nm=canon||prettyName(txt);const ex=DGT.findIndex(t=>(n&&t.n===n)||(!n&&dgClean(nm).length>1&&dgClean(t.txt)===dgClean(nm)));
+        const ent={img,n,txt:nm,raw:txt};if(ex>=0)DGT[ex]=ent;else DGT.push(ent);
+        if(n)hit++;else if(dgClean(txt).length>1)kept++}
     drawDg();
     $("dgMsg").textContent=found?`칸 ${found}개를 읽었어요. 내 무기 ${hit}개, 보관할 그림 ${kept}개예요. 확인하고 저장을 눌러 주세요.`:"도감 칸을 찾지 못했어요. 도감 화면 전체가 나오게 캡처해 주세요.";
   }catch(e){$("dgMsg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}};
