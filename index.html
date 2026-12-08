@@ -1444,7 +1444,7 @@ async function icRead2(t){if(!FULL())return;const fs=[...$(t+"File").files];if(!
     drawIcP(t);$(t+"Msg").textContent=found?`${t==="mat"?"사진":"칸"} ${found}개를 읽었어요. 아이콘 ${hit}개를 찾았어요. 확인하고 저장을 눌러 주세요.`:(t==="mat"?"재료 선택 화면을 찾지 못했어요. 가운데 재료와 \"선택\" 버튼이 보이게 캡처해 주세요.":"융합속성 이름을 찾지 못했어요. 융합 속성 목록이 보이게 캡처해 주세요.");
   }catch(e){$(t+"Msg").textContent="글자 읽는 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요."}}
 let OCRE=null;
-async function getOCRE(){if(OCRE)return OCRE;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor");OCRE=w;return OCRE}
+async function getOCRE(){if(OCRE)return OCRE;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor+eng");OCRE=w;return OCRE}
 function binMin(im,x,y,w,h,S){S=S||1;const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*S));c.height=Math.max(1,Math.round(h*S));const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;for(let k=0;k<d.length;k+=4){const v=Math.min(d[k],d[k+1],d[k+2])>150?0:255;d[k]=d[k+1]=d[k+2]=v}g.putImageData(id,0,0);return c}
 async function withPsm(ocr,psm,fn){try{await ocr.setParameters({tessedit_pageseg_mode:String(psm)})}catch(e){}try{return await fn()}finally{try{await ocr.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}}}
 const icClean=(t,s)=>String(s||"").replace(t==="gem"?/보석/g:/$^/,"").replace(/[^가-힣A-Za-z]/g,"");
@@ -1457,6 +1457,12 @@ async function readGrid(t,im,ocr){const W=im.width,H=im.height;
   if(!anc.length)return [];
   const cl=(vals,tol)=>{const s=[...vals].sort((a,b)=>a-b),o=[];for(const v of s){const l=o[o.length-1];if(l&&v-l[l.length-1]<=tol)l.push(v);else o.push([v])}return o.map(a=>a.reduce((x,y)=>x+y,0)/a.length)};
   const cols=cl(anc.map(a=>a.x),W*.04),rows=cl(anc.map(a=>a.y),W*.04),near=(arr,v)=>arr.reduce((b,c,i)=>Math.abs(c-v)<Math.abs(arr[b]-v)?i:b,0);
+  /* 칸 간격이 일정하니, 이름을 하나도 못 읽은 줄·칸(맨 왼쪽 줄 등)도 간격으로 채워 넣음 */
+  const fill=(arr,step,lo,hi)=>{if(!step)return arr;arr.sort((a,b)=>a-b);const o=[arr[0]];for(let i=1;i<arr.length;i++){const d=arr[i]-arr[i-1],m=Math.round(d/step);for(let j=1;j<m;j++)o.push(arr[i-1]+d*j/m);o.push(arr[i])}
+    while(o[0]-step>lo)o.unshift(o[0]-step);while(o[o.length-1]+step<hi)o.push(o[o.length-1]+step);return o};
+  const stepOf=(arr,mn)=>{const d=[...arr].sort((a,b)=>a-b).slice(1).map((v,i,a2)=>v-[...arr].sort((a,b)=>a-b)[i]).filter(x=>x>mn);return d.length?Math.min(...d):0};
+  const cs=stepOf(cols,W*.12),rs=stepOf(rows,W*.15);
+  const cols2=fill(cols.slice(),cs||W*.219,W*.06,W*.94),rows2=fill(rows.slice(),rs||W*.27,1e9,-1e9);cols.length=0;cols.push(...cols2);rows.length=0;rows.push(...rows2);
   const got=new Map();for(const a of anc){const k=near(cols,a.x)+","+near(rows,a.y);if(!got.has(k))got.set(k,{v:a.v,x:a.x,y:a.y})}
   let ocr2=null;
   for(let ci=0;ci<cols.length;ci++)for(let ri=0;ri<rows.length;ri++){const k=ci+","+ri;if(got.has(k))continue;const cx=cols[ci],cy=rows[ri];
