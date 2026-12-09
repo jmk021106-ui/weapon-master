@@ -261,7 +261,7 @@ if (GC) {
       if (!d.ok) throw new Error(`내려받기 ${d.status}`);
       let buf = Buffer.from(await d.arrayBuffer()); if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
       const rows = csv(buf.toString("utf8")); const hd = rows.shift() || [];
-      if (hd[0] === "2" && hd[1] === "Path") hd.shift(); else if (hd[0] === "2,Path") hd[0] = "Path";
+      if (/^\d+$/.test(hd[0] || "") && hd[1] === "Path") hd.shift(); else if (/^\d+,?Path$/.test(hd[0] || "")) hd[0] = "Path";
       if (hd[0] !== "Path" || hd.indexOf("Date") < 0) throw new Error("내보내기 형식이 바뀌었어요: " + hd.slice(0, 3).join(","));
       const iD = hd.indexOf("Date");
       for (const row of rows) { let p = row[0] || ""; try { p = decodeURIComponent(p); } catch {}
