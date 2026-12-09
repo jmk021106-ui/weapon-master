@@ -287,13 +287,13 @@ if (GC && dueU) {
       const mem = byH.get((m || mm)[1]); if (!mem) continue;
       const u = U.get(mem.k) || { f: {}, m: {}, days: new Set(), dd: {} }; U.set(mem.k, u);
       let c = 0; for (const s of h.stats || []) if ((s.daily || 0) > 0) {
-        c += s.daily; u.days.add(s.day); const e = u.dd[s.day] || (u.dd[s.day] = [0, 0]);
-        if (mm) e[1] += s.daily; else if (m[2] === "입장") e[0] += s.daily;
+        c += s.daily; u.days.add(s.day); const e = u.dd[s.day] || (u.dd[s.day] = [0, 0, {}, {}]);
+        if (mm) { e[1] += s.daily; e[3][mm[2]] = (e[3][mm[2]] || 0) + s.daily; } else { if (m[2] === "입장") e[0] += s.daily; e[2][m[2]] = (e[2][m[2]] || 0) + s.daily; }
       }
       if (c) { if (mm) u.m[mm[2]] = (u.m[mm[2]] || 0) + c; else u.f[m[2]] = (u.f[m[2]] || 0) + c; }
     }
     const rows = list.map(x => { const u = U.get(x.k); const d = u ? [...u.days].sort() : [];
-      return { n: x.n, u: x.u, t: x.t, e: x.e, l: d[d.length - 1] || "", d: d.length, f: u ? u.f : {}, m: u ? u.m : {}, dd: u ? Object.entries(u.dd).sort((a, b) => b[0].localeCompare(a[0])).map(([k, v]) => [k, v[0], v[1]]) : [] }; });
+      return { n: x.n, u: x.u, t: x.t, e: x.e, l: d[d.length - 1] || "", d: d.length, f: u ? u.f : {}, m: u ? u.m : {}, dd: u ? Object.entries(u.dd).sort((a, b) => b[0].localeCompare(a[0])).map(([k, v]) => [k, v[0], v[1], v[2], v[3]]) : [] }; });
     const plainU = JSON.stringify(rows), uh = sha(CODE_SALT + ":usage:" + plainU);
     if (uh === prevU.h) { console.log("사용 기록 그대로"); } else {
     const gcm = (key, data) => { const iv = randomBytes(12); const c = createCipheriv("aes-256-gcm", key, iv); const ct = Buffer.concat([c.update(data), c.final(), c.getAuthTag()]); return { iv: iv.toString("base64"), ct: ct.toString("base64") }; };
