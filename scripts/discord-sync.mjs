@@ -62,6 +62,8 @@ const codes = {}, codeExp = {}, tiers = new Map();
 // 관리자가 직접 만든 코드(디스코드 멤버가 아닌 공용 계정): admin.json 의 extra = { 이름: "VIP" | "VVIP" }
 const EXTRA = Object.entries(ADM.extra || {}).filter(([, t]) => t === "VIP" || t === "VVIP");
 const pseudo = EXTRA.map(([n, t]) => ({ user: { id: "extra:" + n, username: "직접 만든 코드" }, nick: n, roles: [t === "VVIP" ? VVIP_ROLE_ID : VIP_ROLE_ID], extra: true }));
+// 체험 코드: admin.json 의 trial = { 메모: { t: "VIP"|"VVIP", exp: "끝나는 시각(ISO)" } } — 끝나는 시각이 지나면 자동으로 막혀요.
+for (const [n, v] of Object.entries(ADM.trial || {})) if (v && (v.t === "VIP" || v.t === "VVIP") && v.exp) pseudo.push({ user: { id: "trial:" + n, username: "체험 코드" }, nick: n, roles: [v.t === "VVIP" ? VVIP_ROLE_ID : VIP_ROLE_ID], extra: true, trial: v.exp });
 for (const m of [...members, ...pseudo]) {
   if (!m.user || m.user.bot) continue;
   const roles = m.roles || [];
@@ -69,10 +71,11 @@ for (const m of [...members, ...pseudo]) {
   if (!tier) continue;
   const k = idKey(m.user.id), rev = REV[k] || 0;
   if (tier !== "ADMIN" && !m.extra && !(k in START)) START[k] = initStart ? "old" : todayKST;
-  const st = tier === "ADMIN" ? "ok" : BLOCK.has(k) ? "block" : expired(k) ? "exp" : "ok";
+  const st = tier === "ADMIN" ? "ok" : BLOCK.has(k) ? "block" : m.trial ? (Date.parse(m.trial) <= Date.now() ? "exp" : "ok") : expired(k) ? "exp" : "ok";
   const h = sha(norm(codeFor(m.user.id, rev)));
-  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st, extra: !!m.extra, h });
+  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st, extra: !!m.extra, h, trial: m.trial || "" });
   if (st !== "ok") continue;
+  if (m.trial) { codes[h] = tier; codeExp[h] = m.trial; continue; }
   codes[h] = tier;
   if (tier !== "ADMIN" && effExp(k)) codeExp[h] = effExp(k);
 }
@@ -271,7 +274,7 @@ if (GC) {
   for (const [h10, , kind, nick, t, md] of V.v) { const k = byH10.get(h10); if (!k) continue; const L = VIS.get(k) || []; VIS.set(k, L); L.push([t, kind, nick, md || ""]); }
   for (const L of VIS.values()) { L.sort((a, b) => b[0].localeCompare(a[0])); L.splice(60); }
 }
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last, d.nicks, d.model || "", d.g]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "", vs: VIS.get(x.k) || [] }))
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: x.trial || effExp(x.k), tr: x.trial ? 1 : 0, a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last, d.nicks, d.model || "", d.g]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "", vs: VIS.get(x.k) || [] }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);
