@@ -248,7 +248,7 @@ if (GC) {
     if (f || r.length) { r.push(f); rows.push(r); } return rows; };
   const GH = { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" };
   let added = 0;
-  const dueX = new Date().getUTCMinutes() < 10 || process.env.GITHUB_EVENT_NAME === "workflow_dispatch" || !V0; // GoatCounter 내보내기는 1시간에 한 번만 돼요
+  const dueX = true; // 실행될 때마다(약 10분마다) 새 접속 기록만 가져와요
   if (dueX) try {
     const r = await fetch(`${GC_SITE}/api/v0/export`, { method: "POST", headers: GH, body: JSON.stringify({ format: "csv", start_from_hit_id: V.last || 0 }) });
     if (!r.ok) throw new Error(`내보내기 시작 ${r.status} ${(await r.text()).slice(0, 150)}`);
