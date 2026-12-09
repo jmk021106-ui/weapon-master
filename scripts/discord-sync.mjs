@@ -126,7 +126,7 @@ if (GC) {
       }
       const b = DB[x.k]; if (!b) continue;
       if (x.st === "ok") { x.st = "dev"; delete codes[x.h]; delete codeExp[x.h]; }
-      if (!b.u && !x.extra) b.u = (await dm(id, `무기마스터 합성 추천기 입장 코드가 최근 ${DEV_DAYS}일 동안 **기기 ${b.n}대**에서 쓰여서 **자동으로 잠겼어요.**\n한 코드는 기기 ${DEV_MAX}대까지만 쓸 수 있고, 다른 사람과 같이 쓰면 안 돼요.\n모두 본인 기기라면 관리자에게 말해 주세요. 확인되면 다시 풀어 드려요.`)) ? 1 : 0;
+      if (!b.u && !x.extra) b.u = (await dm(id, `무기마스터 합성 추천기 입장 코드가 최근 ${DEV_DAYS}일 동안 **기기 ${b.n}대**에서 쓰여서 **자동으로 잠겼어요.**\n입장 코드는 다른 사람과 같이 쓰면 안 되고, 공유하면 영구적으로 이용이 제한될 수 있어요.\n모두 본인 기기라면 관리자에게 말해 주세요. 확인되면 다시 풀어 드려요.`)) ? 1 : 0;
       if (!b.a && admins.length) { let s = 0; for (const a of admins) s += await dm(a, `⚠ **코드 공유 의심** — ${x.name} (@${x.user}, ${x.tier})\n최근 ${DEV_DAYS}일 동안 기기 ${b.n}대에서 써서 자동으로 잠갔어요.\n기기: ${b.kinds.join(", ")}\n관리 페이지 › 멤버 관리에서 확인하고 풀 수 있어요.\n${SITE}?p=admin`) ? 1 : 0; b.a = s ? 1 : 0; }
     }
     const live = new Set([...tiers.values()].map(x => x.k)); for (const k of Object.keys(DB)) if (!live.has(k)) delete DB[k];

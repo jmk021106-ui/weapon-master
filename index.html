@@ -617,7 +617,7 @@ const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 async function sha256h(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function fetchCodes(){for(const u of CODES_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.codes)return j}}catch(e){}}return null}
 const kstDay=(d=Date.now())=>new Date(d+9*3600e3).toISOString().slice(0,10);
-const LOCKM="여러 기기에서 쓰여서 코드가 잠겼어요. 한 코드는 기기 3대까지 쓸 수 있어요. 본인 기기라면 관리자에게 말해 주세요.";let LOCKD=false;
+const LOCKM="여러 기기에서 쓰여서 코드가 잠겼어요. 코드를 다른 사람과 같이 쓰면 안 돼요. 모두 본인 기기라면 관리자에게 말해 주세요.";let LOCKD=false;
 async function checkTier(code){const c=normCode(code);if(c.length<6)return null;const h=await sha256h(c);const j=await fetchCodes();
   if(!j){try{const k=JSON.parse(localStorage.getItem(ACC_CACHE)||"null");if(k&&k.h===h&&k.tier&&Date.now()-k.t<864e5)return k.tier}catch(e){}return "ERR"}
   let tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;CHASH=h.slice(0,10);LOCKD=!!(j.lock&&j.lock[h]);if(tier&&tier!=="ADMIN"&&j.exp&&j.exp[h]&&j.exp[h]<kstDay())tier=null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
