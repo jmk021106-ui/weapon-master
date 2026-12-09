@@ -105,7 +105,7 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .tcbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}.tcbox input{width:100%}
 .tct{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.tct th,.tct td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}.tct th:first-child,.tct td:first-child{text-align:left}.tct thead th{color:var(--mute);font-weight:700;font-size:12px}.tct b{color:var(--gold)}.tct tr.mute td{color:var(--mute);font-size:12px}.tct td img{vertical-align:middle}
 .hs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px}.hst{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.hst b{display:block;font-size:18px;color:var(--gold)}.hst b.neg{color:#ff7a7a}.hst b.pos{color:#7be38f}.hst small{color:var(--mute);font-size:11px}
-.usrow[data-us]{cursor:pointer}.usdet{padding:6px 4px 10px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}.usdet p{margin:4px 0}.usdet b{color:var(--ink)}.usdet ul{margin:2px 0 0;padding-left:16px}.usdet li{margin:2px 0}.usrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.usrow .mn{flex:1;min-width:0}.usrow .mn b{display:block}.usrow small{color:var(--mute);font-size:11px}.usr{text-align:right;white-space:nowrap}.usr b{display:block;font-size:13px}.usr b.neg{color:#ff9a7a}
+.ctl b.neg,.ah.neg{color:#ff8a8a}.usrow[data-us]{cursor:pointer}.usdet{padding:6px 4px 10px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}.usdet p{margin:4px 0}.usdet b{color:var(--ink)}.usdet ul{margin:2px 0 0;padding-left:16px}.usdet li{margin:2px 0}.usrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.usrow .mn{flex:1;min-width:0}.usrow .mn b{display:block}.usrow small{color:var(--mute);font-size:11px}.usr{text-align:right;white-space:nowrap}.usr b{display:block;font-size:13px}.usr b.neg{color:#ff9a7a}
 .hsb{font-size:13px;margin:6px 0}.hsb small{color:var(--mute)}.hsl{width:100%;height:60px;margin-top:6px;background:var(--panel2);border-radius:10px}
 @media(max-width:420px){.hs{grid-template-columns:repeat(2,1fr)}}
 .bkban{display:flex;align-items:center;gap:6px;background:#2a2246;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:13px}.bkban span{flex:1}
@@ -617,16 +617,17 @@ const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 async function sha256h(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function fetchCodes(){for(const u of CODES_URLS){try{const r=await fetch(u+(u.startsWith("http")?"?t="+Date.now():""),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.codes)return j}}catch(e){}}return null}
 const kstDay=(d=Date.now())=>new Date(d+9*3600e3).toISOString().slice(0,10);
+const LOCKM="여러 기기에서 쓰여서 코드가 잠겼어요. 한 코드는 기기 3대까지 쓸 수 있어요. 본인 기기라면 관리자에게 말해 주세요.";let LOCKD=false;
 async function checkTier(code){const c=normCode(code);if(c.length<6)return null;const h=await sha256h(c);const j=await fetchCodes();
   if(!j){try{const k=JSON.parse(localStorage.getItem(ACC_CACHE)||"null");if(k&&k.h===h&&k.tier&&Date.now()-k.t<864e5)return k.tier}catch(e){}return "ERR"}
-  let tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;CHASH=h.slice(0,10);if(tier&&tier!=="ADMIN"&&j.exp&&j.exp[h]&&j.exp[h]<kstDay())tier=null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
+  let tier=["ADMIN","VVIP","VIP"].includes(j.codes[h])?j.codes[h]:null;CHASH=h.slice(0,10);LOCKD=!!(j.lock&&j.lock[h]);if(tier&&tier!=="ADMIN"&&j.exp&&j.exp[h]&&j.exp[h]<kstDay())tier=null;try{localStorage.setItem(ACC_CACHE,JSON.stringify({h,tier,t:Date.now()}))}catch(e){}return tier}
 let VIEW="VVIP";function applyView(){const v=TIER==="ADMIN"?VIEW:TIER;document.body.dataset.view=v||"";if(typeof PAGE!=="undefined"&&PAGE==="guide"&&typeof drawGuide==="function")drawGuide();if($("viewSw")){$("viewSw").hidden=TIER!=="ADMIN";[...$("viewSw").children].forEach(b=>b.classList.toggle("on",b.dataset.v===VIEW))}if(v==="VIP"&&["w","e","s"].includes($("resSort").value)){$("resSort").value="p";[...$("sorts").children].forEach(b=>b.classList.toggle("on",b.dataset.s==="p"));if(typeof LAST!=="undefined"&&LAST)drawRes(...LAST)}setTimeout(()=>{try{if(!$("app").hidden){refreshAll();for(const f of [drawBp,drawFus,drawForm,drawMats,drawSyn]){try{if(typeof f==="function")f()}catch(e){}}}}catch(e){}},0)}
 function applyTier(t){TIER=t;setTimeout(()=>{if(typeof setupPage==="function"&&!$("app").hidden)setupPage()},0);if(typeof drawBp==="function")setTimeout(drawBp,0);if($("memBtn"))$("memBtn").hidden=t!=="ADMIN";document.body.dataset.tier=t||"";applyView();const b=$("tierBadge");if(b){b.textContent=t==="ADMIN"?"관리자":(t||"");b.className="tierb "+(t||"")}}
 const FULL=()=>document.body.dataset.view==="VVIP";const PIC=()=>{const v=document.body.dataset.view||(typeof TIER!=="undefined"&&TIER!=="ADMIN"?TIER:"");return v!=="VIP"};
 const savedCode=()=>{try{return localStorage.getItem(ACC_KEY)||""}catch(e){return ""}};
 function drawCodeBox(){const c=savedCode();$("gCodeRow").hidden=!!c;$("gCodeSaved").hidden=!c;if(c)$("gCodeSaved").innerHTML=`입장 코드 저장됨 (${esc(c.slice(0,5))}••••) · <a href="#" id="gCodeChg" style="color:var(--gold)">코드 바꾸기</a>`}
 function lockOut(msg){try{localStorage.removeItem(ACC_KEY)}catch(e){}applyTier(null);history.replaceState(null,"",location.pathname+location.search);showGate();$("gMsg").textContent=msg}
-setInterval(async()=>{const c=savedCode();if(!c||$("app").hidden)return;const t=await checkTier(c);if(t==="ERR")return;if(!t)lockOut("이용 권한이 없어요. 디스코드 등급이나 이용 기간을 확인하고, 관리자에게 문의해 주세요.");else if(t!==TIER)applyTier(t)},600000);
+setInterval(async()=>{const c=savedCode();if(!c||$("app").hidden)return;const t=await checkTier(c);if(t==="ERR")return;if(!t)lockOut(LOCKD?LOCKM:"이용 권한이 없어요. 디스코드 등급이나 이용 기간을 확인하고, 관리자에게 문의해 주세요.");else if(t!==TIER)applyTier(t)},600000);
 let MEM=null,MEMF="";
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function loadMembers(file="members.enc.json"){const urls=CODES_URLS.map(u=>u.replace("codes.json",file));let j=null;
@@ -666,7 +667,7 @@ function gcLog(n){let t=0;const f=()=>{const g=window.goatcounter;if(g&&g.count)
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
   if(!TIER){showGate();$("gNick").value=n;return}
-  gcLog(n);{let f=0;try{f=sessionStorage.getItem("wm-in")}catch(_){}if(!f){useLog("입장");try{sessionStorage.setItem("wm-in","1")}catch(_){}}}pgLog();
+  gcLog(n);{let f=0;try{f=sessionStorage.getItem("wm-in")}catch(_){}if(!f){useLog("입장");try{sessionStorage.setItem("wm-in","1")}catch(_){}}}pgLog();devLog();
   nick=n;st={w:[],m:[0,0,0,0,0,0],sample:false};
   try{const s=JSON.parse(localStorage.getItem(KEY+n)||"null");if(s&&Array.isArray(s.w))st=s}catch(e){}
   try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
@@ -1188,7 +1189,7 @@ let AMJ=null,AM0="",AMF="";
 const dDay=e=>Math.round((Date.parse(e)-Date.parse(kstDay()))/864e5);
 const addM1=d=>{const[y,m,dd]=d.split("-").map(Number);const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();const t=new Date(Date.UTC(y,m,Math.min(dd,last)));t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)};
 const NOEXP="9999-12-31",amAuto=x=>x.a&&x.a!=="old"?addM1(x.a):"",amExp=x=>AMJ.exp[x.k]||amAuto(x);
-function amStat(x){if(x.t==="ADMIN")return["ok","관리자"];const k=x.k;if(AMJ.block.includes(k))return["off","⛔ 막힘 (직접 차단)"];const e=amExp(x);if(e){const d=dDay(e);if(d<0)return["off","⛔ 막힘 (기간 끝남)"];if(d<=3)return["soon",d===0?"⏰ 오늘까지":"⏰ "+d+"일 남음"]}return["ok","✅ 사용 중"]}
+function amStat(x){if(x.t==="ADMIN")return["ok","관리자"];const k=x.k;if(AMJ.block.includes(k))return["off","⛔ 막힘 (직접 차단)"];if(x.ab&&!((AMJ.devok||{})[k]>=x.ab))return["off","⚠ 잠김 (기기 여러 대)"];const e=amExp(x);if(e){const d=dDay(e);if(d<0)return["off","⛔ 막힘 (기간 끝남)"];if(d<=3)return["soon",d===0?"⏰ 오늘까지":"⏰ "+d+"일 남음"]}return["ok","✅ 사용 중"]}
 function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase();const lb=t=>t==="ADMIN"?"관리자":t;
   const L=MEM.list.filter(x=>{const s=amStat(x)[0];return(!AMF||(AMF==="soon"?s==="soon":AMF==="off"?s==="off":AMF==="noexp"?(x.t!=="ADMIN"&&(!amExp(x)||amExp(x)===NOEXP)):x.t===AMF))&&(!q||(x.n+" "+(x.u||"")).toLowerCase().includes(q))});
   {const all=MEM.list.filter(x=>x.t!=="ADMIN"),off=all.filter(x=>amStat(x)[0]==="off").length,soon=all.filter(x=>amStat(x)[0]==="soon").length;$("secAmN").textContent=`${all.length}명${soon?` · 곧 끝남 ${soon}`:""}${off?` · 막힘 ${off}`:""}`}
@@ -1199,6 +1200,8 @@ function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase
         return `<input type="date" data-exp="${k}" value="${none?"":esc(ef)}" aria-label="사용 기한"><button type="button" class="small" data-ext="${k}" data-from="${none?"":esc(ef)}">+1달 연장</button>${!none?`<button type="button" class="small" data-expx="${k}" data-au="${au?1:""}">기한 없애기</button>`:""}${man&&au?`<button type="button" class="small" data-expr="${k}">자동 기한으로</button>`:""}
         <small class="ah">${none?"기한 없음":man?"직접 정한 날짜":au?`자동 · 역할 받은 날(${esc(x.a.slice(5).replace("-","/"))})부터 한 달`:""}</small>`})()}</span></div>
       ${x.t==="VIP"&&AMJ.oldp&&AMJ.oldp[k]!=null?`<div class="af"><span class="al">💰 가격</span><span class="ctl"><b style="font-size:13px">${(+AMJ.oldp[k]).toLocaleString("ko-KR")}원</b><small class="ah">예전 가격 · 다음 연장 때 기본 가격으로 바뀌어요</small><button type="button" class="small" data-oldx="${k}">지금 기본 가격으로</button></span></div>`:""}
+      ${(()=>{const dv=x.dv||[],ok=(AMJ.devok||{})[k]||"",since=new Date(Date.now()+9*3600e3-6*864e5).toISOString().slice(0,10),act=dv.filter(d=>d[2]>=since&&d[2]>ok),locked=x.ab&&!(ok>=x.ab),md=d=>d.slice(5).replace("-","/");
+        return `<div class="af"><span class="al">📱 기기</span><span class="ctl"><b style="font-size:13px" class="${locked||act.length>3?"neg":""}">최근 7일 ${act.length}대</b><small class="ah">${dv.length?dv.slice(0,8).map(d=>`${esc(d[0])} (${md(d[2])})`).join(" · "):"기록 없음"}</small>${locked?`<small class="ah neg">⚠ ${md(x.ab)} 기기 ${esc(String(act.length||""))}대로 자동 잠금 · 본인·관리자에게 DM 보냄</small><button type="button" class="small" data-devok="${k}">✅ 확인했어요·잠금 풀기</button>`:(ok&&ok>=(x.ab||"")&&x.ab?`<small class="ah">잠금 풀림 (${md(ok)}) · 그날까지 쓴 기기는 안 셈</small>`:"")}${!locked&&dv.length?`<button type="button" class="small" data-devok="${k}">기기 수 다시 세기</button>`:""}</span></div>`})()}
       <div class="af"><span class="al">🚦 사용 막기</span><span class="ctl"><button type="button" class="small ${AMJ.block.includes(k)?"on":""}" data-blk="${k}">${AMJ.block.includes(k)?"✅ 다시 쓰게 하기":"⛔ 지금 막기"}</button></span></div>
       <div class="af"><span class="al">🔑 입장 코드</span><span class="ctl"><code>${rv!==old?"새 코드 발급 예정":esc(x.c)}</code><button type="button" class="small" data-cp="${esc(x.c)}">복사</button><button type="button" class="small" data-rev="${k}" data-n="${esc(x.n)}">🔄 새 코드로 바꾸기</button></span></div>`}
     </div></div>`}).join("")||'<p class="note">없어요</p>';
@@ -1215,6 +1218,7 @@ $("amList").addEventListener("click",async e=>{const b=e.target.closest("button"
   if(b.dataset.cp){try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent="복사됨"}catch(_){prompt("복사해 주세요",b.dataset.cp)}return}
   if(b.dataset.expx){const k=b.dataset.expx;if(b.dataset.au)AMJ.exp[k]=NOEXP;else delete AMJ.exp[k];amDraw();return}
   if(b.dataset.oldx){delete AMJ.oldp[b.dataset.oldx];amDraw();return}
+  if(b.dataset.devok){AMJ.devok=AMJ.devok||{};AMJ.devok[b.dataset.devok]=kstDay();amDraw();return}
   if(b.dataset.expr){delete AMJ.exp[b.dataset.expr];amDraw();return}
   if(b.dataset.ext){const k=b.dataset.ext,t=kstDay(),fr=b.dataset.from;const n=fr&&fr>=t?new Date(Date.parse(fr)+864e5).toISOString().slice(0,10):t;AMJ.exp[k]=addM1(n);if(AMJ.oldp&&AMJ.oldp[k]!=null){delete AMJ.oldp[k]}amDraw();return}
   if(b.dataset.blk){const k=b.dataset.blk,i=AMJ.block.indexOf(k);if(i>=0)AMJ.block.splice(i,1);else AMJ.block.push(k);amDraw();return}
@@ -1286,6 +1290,13 @@ function drawHS(){const el=$("hStat");if(!el)return;const H=(st.h||[]).filter(r=
 const PGN={main:"합성추천",trait:"특성계산",dogam:"무기도감",guide:"설명서",admin:"관리"};let PGT=null;
 function pgLog(){if(!CHASH||PGT||typeof PAGE==="undefined")return;const p=PGN[PAGE]||PAGE;useLog("화면:"+p);
   PGT=setInterval(()=>{if(document.visibilityState!=="visible")return;const g=window.goatcounter;if(g&&g.count){try{g.count({path:"분/"+CHASH+"/"+p,title:"이용시간: "+p,event:true})}catch(_){}}},60000)}
+/* 기기 기록: 이 기기(브라우저)마다 무작위 ID 하나. 한 코드가 여러 기기에서 쓰이는지 확인용 */
+function devKind(){const u=navigator.userAgent,app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  const os=/iPhone|iPod/.test(u)?"아이폰":/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"아이패드":/Android/.test(u)?"안드로이드":/Windows/.test(u)?"윈도우PC":/Mac/.test(u)?"맥":"기타";
+  const br=/SamsungBrowser/.test(u)?"삼성인터넷":/Whale/.test(u)?"웨일":/Edg/.test(u)?"엣지":/FxiOS|Firefox/.test(u)?"파이어폭스":/KAKAOTALK/.test(u)?"카톡":/Discord/.test(u)?"디스코드":/CriOS|Chrome/.test(u)?"크롬":/Safari/.test(u)?"사파리":"브라우저";
+  return os+" "+(app?"앱":br)}
+function devLog(){if(!CHASH)return;let id="";try{id=localStorage.getItem("wm-dev")||"";if(!/^[0-9a-z]{6,16}$/.test(id)){id=Math.random().toString(36).slice(2,12).padEnd(10,"0");localStorage.setItem("wm-dev",id)}}catch(_){id="nostore"}
+  let t=0;const go=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"기기/"+CHASH+"/"+id+"/"+devKind(),title:"기기",event:true})}catch(_){}}else if(t++<20)setTimeout(go,500)};go()}
 function useLog(f){if(!CHASH||USED.has(f))return;USED.add(f);let t=0;const go=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"사용/"+CHASH+"/"+f,title:"사용: "+f+" · "+(TIER||""),event:true})}catch(_){}}else if(t++<20)setTimeout(go,500)};go()}
 
 /* ---------- 멤버 사용 현황 (관리자) ---------- */
@@ -1678,7 +1689,7 @@ async function tryEnter(n){const c=savedCode()||$("gCode").value;if(!normCode(c)
   n=String(n||"").trim();if(!n){$("gMsg").textContent="닉네임을 넣어 주세요.";$("gNick").focus();return}
   $("gMsg").textContent="코드를 확인하고 있어요…";$("gGo").disabled=true;const t=await checkTier(c);$("gGo").disabled=false;
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해 주세요.";return}
-  if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent="등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
+  if(!t){try{localStorage.removeItem(ACC_KEY)}catch(e){}drawCodeBox();$("gMsg").textContent=LOCKD?LOCKM:"등록되지 않았거나 이용 기간이 끝난 코드예요. 디스코드 등급을 확인하거나 관리자에게 문의해 주세요.";return}
   try{localStorage.setItem(ACC_KEY,normCode(c).replace(/^(..)(....)(....)$/,"$1-$2-$3"))}catch(e){}applyTier(t);$("gMsg").textContent="";enter(n)}
 const MAN_V="35";const manSet=()=>document.body.dataset.view==="VIP"?["vip",10]:["vvip",7];
 const PRE={vip:["announce/vip_1.png","announce/vip_2.png"],vvip:["announce/vvip_1.png","announce/vvip_2.png","announce/vvip_3.png"]};
@@ -1711,7 +1722,7 @@ window.addEventListener("hashchange",()=>{const n=hn();if(n&&n!==nick){if(TIER)e
 drawForm();
 loadBP();loadSPIC();loadNotice();(async()=>{const n=hn(),c=savedCode();showGate();if(n)$("gNick").value=n;if(!c)return;$("gMsg").textContent="코드를 확인하고 있어요…";const t=await checkTier(c);
   if(t==="ERR"){$("gMsg").textContent="코드를 확인하지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.";return}
-  if(!t){lockOut("이용 권한이 없어요. 디스코드 등급이나 이용 기간을 확인하고, 관리자에게 문의해 주세요.");if(n)$("gNick").value=n;return}
+  if(!t){lockOut(LOCKD?LOCKM:"이용 권한이 없어요. 디스코드 등급이나 이용 기간을 확인하고, 관리자에게 문의해 주세요.");if(n)$("gNick").value=n;return}
   applyTier(t);$("gMsg").textContent="";if(n)enter(n)})();
 }
 </script>

@@ -69,12 +69,71 @@ for (const m of [...members, ...pseudo]) {
   const k = idKey(m.user.id), rev = REV[k] || 0;
   if (tier !== "ADMIN" && !m.extra && !(k in START)) START[k] = initStart ? "old" : todayKST;
   const st = tier === "ADMIN" ? "ok" : BLOCK.has(k) ? "block" : expired(k) ? "exp" : "ok";
-  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st, extra: !!m.extra });
-  if (st !== "ok") continue;
   const h = sha(norm(codeFor(m.user.id, rev)));
+  tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st, extra: !!m.extra, h });
+  if (st !== "ok") continue;
   codes[h] = tier;
   if (tier !== "ADMIN" && effExp(k)) codeExp[h] = effExp(k);
 }
+// ── 기기 수 제한: 한 코드를 최근 7일 동안 서로 다른 기기 DEV_MAX대보다 많이 쓰면 자동으로 잠그고, 본인과 관리자에게 DM ──
+// 기기 기록은 사이트가 GoatCounter에 남기는 "기기/코드해시/기기ID/종류" 기록에서 읽어요.
+// 관리자가 관리 페이지에서 "확인했어요·잠금 풀기"를 누르면 admin.json devok[k]=그날 → 그날까지의 기기는 세지 않아요.
+const GC = process.env.GOATCOUNTER_TOKEN, GC_SITE = process.env.GOATCOUNTER_SITE || "https://mandu.goatcounter.com";
+const DEV_MAX = 3, DEV_DAYS = 7;
+let HITS = null;
+async function gcHits() {
+  if (HITS) return HITS;
+  const end = new Date(); end.setUTCMinutes(0, 0, 0); end.setUTCHours(end.getUTCHours() + 1);
+  const start = new Date(end.getTime() - 30 * 864e5);
+  const hits = [], ex = [];
+  for (let pg = 0; pg < 60; pg++) {
+    const q = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: "100", group: "day" });
+    ex.forEach(x => q.append("exclude_paths", x));
+    const r = await fetch(`${GC_SITE}/api/v0/stats/hits?${q}`, { headers: { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" } });
+    if (r.status === 429) { await sleep(2000); pg--; continue; }
+    if (!r.ok) throw new Error(`GoatCounter ${r.status} ${(await r.text()).slice(0, 200)}`);
+    const j = await r.json(); (j.hits || []).forEach(h => { hits.push(h); ex.push(String(h.path_id)); });
+    if (!j.more || !(j.hits || []).length) break;
+    await sleep(300);
+  }
+  return HITS = hits;
+}
+const DEVS = new Map(); // k → [{id, kind, first, last}]
+const DB0 = readJson("devblock.json", null), DB = { ...(DB0 || {}) }, DEVOK = ADM.devok || {};
+if (GC) {
+  try {
+    const byH10 = new Map([...tiers.values()].map(x => [x.h.slice(0, 10), x]));
+    for (const h of await gcHits()) {
+      const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)/.exec(decodeURIComponent(h.path || "")); if (!mm) continue;
+      const x = byH10.get(mm[1]); if (!x) continue;
+      const days = (h.stats || []).filter(s => (s.daily || 0) > 0).map(s => s.day).sort(); if (!days.length) continue;
+      const L = DEVS.get(x.k) || []; DEVS.set(x.k, L);
+      const e = L.find(d => d.id === mm[2]);
+      if (e) { e.first = e.first < days[0] ? e.first : days[0]; e.last = e.last > days[days.length - 1] ? e.last : days[days.length - 1]; }
+      else L.push({ id: mm[2], kind: mm[3], first: days[0], last: days[days.length - 1] });
+    }
+    const since = new Date(Date.parse(todayKST) - (DEV_DAYS - 1) * 864e5).toISOString().slice(0, 10);
+    const admins = [...tiers.entries()].filter(([, x]) => x.tier === "ADMIN" && !x.extra).map(([id]) => id);
+    const dm = async (id, text) => { if (DRY_RUN) { console.log("[연습] DM: " + text.split("\n")[0]); return true; } try { const ch = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: id }) }); await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: text }) }); await sleep(1200); return true; } catch (e) { console.log(`기기 알림 DM 실패 (${e.status || "?"})`); return false; } };
+    for (const [id, x] of tiers) {
+      if (x.tier === "ADMIN" || x.extra) { delete DB[x.k]; continue; }
+      const ok = DEVOK[x.k] || "";
+      if (DB[x.k] && ok && DB[x.k].at <= ok) delete DB[x.k]; // 관리자가 풀어 줌
+      const act = (DEVS.get(x.k) || []).filter(d => d.last >= since && d.last > ok);
+      if (!DB[x.k] && act.length > DEV_MAX && x.st === "ok") {
+        DB[x.k] = { at: todayKST, n: act.length, kinds: act.map(d => d.kind) };
+        console.log(`기기 ${act.length}대 → 자동 잠금: ${mask(x.name)}`);
+      }
+      const b = DB[x.k]; if (!b) continue;
+      if (x.st === "ok") { x.st = "dev"; delete codes[x.h]; delete codeExp[x.h]; }
+      if (!b.u && !x.extra) b.u = (await dm(id, `무기마스터 합성 추천기 입장 코드가 최근 ${DEV_DAYS}일 동안 **기기 ${b.n}대**에서 쓰여서 **자동으로 잠겼어요.**\n한 코드는 기기 ${DEV_MAX}대까지만 쓸 수 있고, 다른 사람과 같이 쓰면 안 돼요.\n모두 본인 기기라면 관리자에게 말해 주세요. 확인되면 다시 풀어 드려요.`)) ? 1 : 0;
+      if (!b.a && admins.length) { let s = 0; for (const a of admins) s += await dm(a, `⚠ **코드 공유 의심** — ${x.name} (@${x.user}, ${x.tier})\n최근 ${DEV_DAYS}일 동안 기기 ${b.n}대에서 써서 자동으로 잠갔어요.\n기기: ${b.kinds.join(", ")}\n관리 페이지 › 멤버 관리에서 확인하고 풀 수 있어요.\n${SITE}?p=admin`) ? 1 : 0; b.a = s ? 1 : 0; }
+    }
+    const live = new Set([...tiers.values()].map(x => x.k)); for (const k of Object.keys(DB)) if (!live.has(k)) delete DB[k];
+  } catch (e) { console.log("기기 기록을 못 가져왔어요: " + e.message); }
+}
+{ const so = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  if (JSON.stringify(so(DB)) !== JSON.stringify(so(DB0 || {}))) fs.writeFileSync("devblock.json", JSON.stringify(so(DB), null, 1) + "\n"); }
 { const live = new Set([...tiers.values()].filter(x => x.tier !== "ADMIN").map(x => x.k));
   for (const k of Object.keys(START)) if (!live.has(k)) delete START[k];
   const so = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
@@ -140,18 +199,20 @@ for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
   if (ok || fail) console.log(`기한 알림 DM 성공 ${ok} / 실패 ${fail}`);
 }
 // 등급이 없어진 사람은 안내 기록도 지워서, 나중에 다시 등급을 받으면 다시 안내합니다.
-const keep = new Set([...tiers.values()].filter(x => x.st === "ok").map(x => x.k));
+const keep = new Set([...tiers.values()].filter(x => x.st === "ok" || x.st === "dev").map(x => x.k));
 for (const k of Object.keys(sent)) if (!keep.has(k)) delete sent[k];
 
 const sortObj = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const prev = readJson("codes.json", { codes: {} });
 const changed = JSON.stringify(sortObj(prev.codes || {})) !== JSON.stringify(sortObj(codes)) || JSON.stringify(sortObj(prev.exp || {})) !== JSON.stringify(sortObj(codeExp));
-if (changed) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes), exp: sortObj(codeExp) }, null, 1) + "\n");
+const lock = Object.fromEntries([...tiers.values()].filter(x => x.st === "dev").map(x => [x.h, "dev"]));
+const changed2 = changed || JSON.stringify(sortObj(prev.lock || {})) !== JSON.stringify(sortObj(lock));
+if (changed2) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes), exp: sortObj(codeExp), lock: sortObj(lock) }, null, 1) + "\n");
 fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
 
 // 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
 const ORDER = { ADMIN: 0, VVIP: 1, VIP: 2 };
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0 }))
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "" }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);
@@ -169,26 +230,11 @@ console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN
 
 // 멤버별 사용 기록: GoatCounter에 쌓인 "사용/…" 기록을 1시간에 한 번 모아서 관리자만 열 수 있게 암호화해 둡니다.
 // 저장소 Secrets에 GOATCOUNTER_TOKEN(통계 읽기 권한 API 키)이 있어야 동작해요.
-const GC = process.env.GOATCOUNTER_TOKEN, GC_SITE = process.env.GOATCOUNTER_SITE || "https://mandu.goatcounter.com";
 const prevU = readJson("usage.enc.json", {});
 const dueU = new Date().getUTCMinutes() < 10 || !prevU.updated || process.env.FORCE_USAGE;
 if (GC && dueU) {
   try {
-    const end = new Date(); end.setUTCMinutes(0, 0, 0); end.setUTCHours(end.getUTCHours() + 1);
-    const start = new Date(end.getTime() - 30 * 864e5);
-    const hits = []; const ex = [];
-    for (let pg = 0; pg < 40; pg++) {
-      const q = new URLSearchParams({ start: start.toISOString(), end: end.toISOString(), limit: "100", group: "day" });
-      ex.forEach(x => q.append("exclude_paths", x));
-      const r = await fetch(`${GC_SITE}/api/v0/stats/hits?${q}`, { headers: { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" } });
-      if (r.status === 429) { await sleep(2000); pg--; continue; }
-      if (!r.ok) {
-        throw new Error(`GoatCounter ${r.status} ${(await r.text()).slice(0, 200)}`);
-      }
-      const j = await r.json(); (j.hits || []).forEach(h => { hits.push(h); ex.push(String(h.path_id)); });
-      if (!j.more || !(j.hits || []).length) break;
-      await sleep(300);
-    }
+    const hits = await gcHits();
     const byH = new Map(list.map(x => [sha(norm(x.c)).slice(0, 10), x]));
     const U = new Map();
     for (const h of hits) {
