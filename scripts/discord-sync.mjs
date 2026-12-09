@@ -229,7 +229,8 @@ if (GC) {
     if (f || r.length) { r.push(f); rows.push(r); } return rows; };
   const GH = { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" };
   let added = 0;
-  try {
+  const dueX = new Date().getUTCMinutes() < 10 || process.env.GITHUB_EVENT_NAME === "workflow_dispatch" || !V0; // GoatCounter 내보내기는 1시간에 한 번만 돼요
+  if (dueX) try {
     const r = await fetch(`${GC_SITE}/api/v0/export`, { method: "POST", headers: GH, body: JSON.stringify({ format: "csv", start_from_hit_id: V.last || 0 }) });
     if (!r.ok) throw new Error(`내보내기 시작 ${r.status} ${(await r.text()).slice(0, 150)}`);
     let ex = await r.json();
@@ -275,7 +276,7 @@ console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN
 // 멤버별 사용 기록: GoatCounter에 쌓인 "사용/…" 기록을 1시간에 한 번 모아서 관리자만 열 수 있게 암호화해 둡니다.
 // 저장소 Secrets에 GOATCOUNTER_TOKEN(통계 읽기 권한 API 키)이 있어야 동작해요.
 const prevU = readJson("usage.enc.json", {});
-const dueU = new Date().getUTCMinutes() < 10 || !prevU.updated || process.env.FORCE_USAGE;
+const dueU = true; // 실행될 때마다(약 10분마다) 갱신
 if (GC && dueU) {
   try {
     const hits = await gcHits();
