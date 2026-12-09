@@ -63,7 +63,9 @@ const codes = {}, codeExp = {}, tiers = new Map();
 const EXTRA = Object.entries(ADM.extra || {}).filter(([, t]) => t === "VIP" || t === "VVIP");
 const pseudo = EXTRA.map(([n, t]) => ({ user: { id: "extra:" + n, username: "직접 만든 코드" }, nick: n, roles: [t === "VVIP" ? VVIP_ROLE_ID : VIP_ROLE_ID], extra: true }));
 // 체험 코드: admin.json 의 trial = { 메모: { t: "VIP"|"VVIP", exp: "끝나는 시각(ISO)" } } — 끝나는 시각이 지나면 자동으로 막혀요.
-for (const [n, v] of Object.entries(ADM.trial || {})) if (v && (v.t === "VIP" || v.t === "VVIP") && v.exp) pseudo.push({ user: { id: "trial:" + n, username: "체험 코드" }, nick: n, roles: [v.t === "VVIP" ? VVIP_ROLE_ID : VIP_ROLE_ID], extra: true, trial: v.exp });
+// 체험 코드는 VVIP 권한으로 열리고, 사이트에서 VIP·VVIP 화면을 골라 볼 수 있어요 (codes.json trial).
+const TRIALH = {};
+for (const [n, v] of Object.entries(ADM.trial || {})) if (v && v.exp) pseudo.push({ user: { id: "trial:" + n, username: "체험 코드" }, nick: n, roles: [VVIP_ROLE_ID], extra: true, trial: v.exp });
 for (const m of [...members, ...pseudo]) {
   if (!m.user || m.user.bot) continue;
   const roles = m.roles || [];
@@ -75,7 +77,7 @@ for (const m of [...members, ...pseudo]) {
   const h = sha(norm(codeFor(m.user.id, rev)));
   tiers.set(m.user.id, { tier, name: m.nick || m.user.global_name || m.user.username, user: m.user.username, k, rev, st, extra: !!m.extra, h, trial: m.trial || "" });
   if (st !== "ok") continue;
-  if (m.trial) { codes[h] = tier; codeExp[h] = m.trial; continue; }
+  if (m.trial) { codes[h] = tier; codeExp[h] = m.trial; TRIALH[h] = 1; continue; }
   codes[h] = tier;
   if (tier !== "ADMIN" && effExp(k)) codeExp[h] = effExp(k);
 }
@@ -225,8 +227,8 @@ const sortObj = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.l
 const prev = readJson("codes.json", { codes: {} });
 const changed = JSON.stringify(sortObj(prev.codes || {})) !== JSON.stringify(sortObj(codes)) || JSON.stringify(sortObj(prev.exp || {})) !== JSON.stringify(sortObj(codeExp));
 const lock = Object.fromEntries([...tiers.values()].filter(x => x.st === "dev").map(x => [x.h, "dev"]));
-const changed2 = changed || JSON.stringify(sortObj(prev.lock || {})) !== JSON.stringify(sortObj(lock));
-if (changed2) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes), exp: sortObj(codeExp), lock: sortObj(lock) }, null, 1) + "\n");
+const changed2 = changed || JSON.stringify(sortObj(prev.lock || {})) !== JSON.stringify(sortObj(lock)) || JSON.stringify(sortObj(prev.trial || {})) !== JSON.stringify(sortObj(TRIALH));
+if (changed2) fs.writeFileSync("codes.json", JSON.stringify({ updated: new Date().toISOString(), codes: sortObj(codes), exp: sortObj(codeExp), lock: sortObj(lock), trial: sortObj(TRIALH) }, null, 1) + "\n");
 fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
 
 // 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
