@@ -1,8 +1,9 @@
 // 디스코드 VIP·VVIP 역할을 읽어서 codes.json(입장 명단)을 만들고,
 // 처음 등급을 받은 사람에게 봇이 개인 메시지로 입장 코드를 보냅니다.
 // 깃허브 Actions에서 1시간마다 실행됩니다. 비밀 값은 저장소 Secrets에 넣습니다.
-import { createHmac, createHash, randomBytes, pbkdf2Sync, createCipheriv } from "node:crypto";
+import { createHmac, createHash, randomBytes, pbkdf2Sync, createCipheriv, createDecipheriv } from "node:crypto";
 import fs from "node:fs";
+import zlib from "node:zlib";
 
 const { DISCORD_TOKEN, GUILD_ID, VIP_ROLE_ID, VVIP_ROLE_ID, ADMIN_ROLE_ID, CODE_SALT, SITE_URL, DRY_RUN } = process.env;
 for (const [k, v] of Object.entries({ DISCORD_TOKEN, GUILD_ID, VIP_ROLE_ID, VVIP_ROLE_ID, CODE_SALT })) {
@@ -213,7 +214,49 @@ fs.writeFileSync("sent.json", JSON.stringify(sortObj(sent), null, 1) + "\n");
 
 // 관리자 전용 멤버 코드표: 관리자 각자의 입장 코드로만 열리게 암호화해서 저장합니다.
 const ORDER = { ADMIN: 0, VVIP: 1, VIP: 2 };
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last, d.nicks]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "" }))
+// ── 접속 기록(시각까지): GoatCounter "Individual pageviews"를 켜 두면 CSV 내보내기로 접속 하나하나를 받아요 (1시간에 한 번).
+// 새로 생긴 것만 받아서 visits.enc.json(비밀 값으로 암호화)에 30일치를 모아 둬요.
+const VIS = new Map(); // k → [[iso, kind, nick]]
+if (GC) {
+  const vkey = createHash("sha256").update(CODE_SALT + ":visits").digest();
+  const enc = o => { const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", vkey, iv); const ct = Buffer.concat([c.update(JSON.stringify(o)), c.final(), c.getAuthTag()]); return { iv: iv.toString("base64"), ct: ct.toString("base64") }; };
+  const dec = e => { const b = Buffer.from(e.ct, "base64"), d = createDecipheriv("aes-256-gcm", vkey, Buffer.from(e.iv, "base64")); d.setAuthTag(b.subarray(b.length - 16)); return JSON.parse(Buffer.concat([d.update(b.subarray(0, b.length - 16)), d.final()]).toString()); };
+  const V0 = readJson("visits.enc.json", null); let V = { last: 0, v: [] };
+  try { if (V0 && V0.data) V = { last: V0.last || 0, v: dec(V0.data) }; } catch (e) { console.log("접속 기록 파일을 못 열었어요. 새로 모아요."); }
+  const csv = t => { const rows = []; let r = [], f = "", q = false; for (let i = 0; i < t.length; i++) { const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true; else if (c === ",") { r.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; r.push(f); rows.push(r); r = []; f = ""; } else f += c; }
+    if (f || r.length) { r.push(f); rows.push(r); } return rows; };
+  const GH = { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" };
+  let added = 0;
+  try {
+    const r = await fetch(`${GC_SITE}/api/v0/export`, { method: "POST", headers: GH, body: JSON.stringify({ format: "csv", start_from_hit_id: V.last || 0 }) });
+    if (!r.ok) throw new Error(`내보내기 시작 ${r.status} ${(await r.text()).slice(0, 150)}`);
+    let ex = await r.json();
+    for (let i = 0; i < 40 && !ex.finished_at && !ex.error; i++) { await sleep(3000); const g = await fetch(`${GC_SITE}/api/v0/export/${ex.id}`, { headers: GH }); if (g.ok) ex = await g.json(); }
+    if (ex.error) throw new Error("내보내기 오류 " + ex.error);
+    if (!ex.finished_at) throw new Error("내보내기가 아직 안 끝났어요");
+    if (ex.num_rows > 0) {
+      const d = await fetch(`${GC_SITE}/api/v0/export/${ex.id}/download`, { headers: GH });
+      if (!d.ok) throw new Error(`내려받기 ${d.status}`);
+      let buf = Buffer.from(await d.arrayBuffer()); if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
+      const rows = csv(buf.toString("utf8")); const hd = rows.shift() || [];
+      if (hd[0] === "2" && hd[1] === "Path") hd.shift(); else if (hd[0] === "2,Path") hd[0] = "Path";
+      if (hd[0] !== "Path" || hd.indexOf("Date") < 0) throw new Error("내보내기 형식이 바뀌었어요: " + hd.slice(0, 3).join(","));
+      const iD = hd.indexOf("Date");
+      for (const row of rows) { let p = row[0] || ""; try { p = decodeURIComponent(p); } catch {}
+        const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)(?:\/([^/?#]+))?/.exec(p); if (!mm) continue;
+        V.v.push([mm[1], mm[2], mm[3], mm[4] && mm[4] !== "-" ? mm[4] : "", row[iD] || row[row.length - 1]]); added++; }
+    }
+    if (ex.last_hit_id) V.last = ex.last_hit_id;
+  } catch (e) { console.log("접속 기록(시각)을 못 가져왔어요: " + e.message + " — GoatCounter Settings에서 Individual pageviews를 켜 주세요."); }
+  const cut = new Date(Date.now() - 31 * 864e5).toISOString(); V.v = V.v.filter(x => x[4] >= cut);
+  if (added || !V0 || (V0.last || 0) !== V.last) { fs.writeFileSync("visits.enc.json", JSON.stringify({ last: V.last, data: enc(V.v) }) + "\n"); console.log(`접속 기록 ${added}개 추가 · 30일치 ${V.v.length}개`); }
+  const byH10 = new Map([...tiers.values()].map(x => [x.h.slice(0, 10), x.k]));
+  for (const [h10, , kind, nick, t] of V.v) { const k = byH10.get(h10); if (!k) continue; const L = VIS.get(k) || []; VIS.set(k, L); L.push([t, kind, nick]); }
+  for (const L of VIS.values()) { L.sort((a, b) => b[0].localeCompare(a[0])); L.splice(60); }
+}
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last, d.nicks]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "", vs: VIS.get(x.k) || [] }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);
