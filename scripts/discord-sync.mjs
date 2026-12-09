@@ -268,6 +268,7 @@ if (GC) {
         const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)(?:\/([^/?#]+))?(?:\/([^/?#]+))?/.exec(p); if (!mm) continue;
         V.v.push([mm[1], mm[2], mm[3], mm[4] && mm[4] !== "-" ? mm[4] : "", row[iD] || row[row.length - 1], mm[5] && mm[5] !== "-" ? mm[5] : ""]); added++; }
     }
+    console.log(`접속 기록 내보내기 성공: 새 기록 ${ex.num_rows || 0}줄 (그중 기기 기록 ${added}개)`);
     if (ex.last_hit_id) V.last = ex.last_hit_id;
   } catch (e) { console.log("접속 기록(시각)을 못 가져왔어요: " + e.message + " — GoatCounter Settings에서 Individual pageviews를 켜 주세요."); }
   const cut = new Date(Date.now() - 31 * 864e5).toISOString(); V.v = V.v.filter(x => x[4] >= cut);
