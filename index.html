@@ -667,7 +667,7 @@ function gcLog(n){let t=0;const f=()=>{const g=window.goatcounter;if(g&&g.count)
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
   if(!TIER){showGate();$("gNick").value=n;return}
-  gcLog(n);{let f=0;try{f=sessionStorage.getItem("wm-in")}catch(_){}if(!f){useLog("입장");try{sessionStorage.setItem("wm-in","1")}catch(_){}}}pgLog();devLog();
+  gcLog(n);{let f=0;try{f=sessionStorage.getItem("wm-in")}catch(_){}if(!f){useLog("입장");try{sessionStorage.setItem("wm-in","1")}catch(_){}}}pgLog();devLog(n);
   nick=n;st={w:[],m:[0,0,0,0,0,0],sample:false};
   try{const s=JSON.parse(localStorage.getItem(KEY+n)||"null");if(s&&Array.isArray(s.w))st=s}catch(e){}
   try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
@@ -1201,7 +1201,7 @@ function amDraw(){if(!MEM||!AMJ)return;const q=$("amQ").value.trim().toLowerCase
         <small class="ah">${none?"기한 없음":man?"직접 정한 날짜":au?`자동 · 역할 받은 날(${esc(x.a.slice(5).replace("-","/"))})부터 한 달`:""}</small>`})()}</span></div>
       ${x.t==="VIP"&&AMJ.oldp&&AMJ.oldp[k]!=null?`<div class="af"><span class="al">💰 가격</span><span class="ctl"><b style="font-size:13px">${(+AMJ.oldp[k]).toLocaleString("ko-KR")}원</b><small class="ah">예전 가격 · 다음 연장 때 기본 가격으로 바뀌어요</small><button type="button" class="small" data-oldx="${k}">지금 기본 가격으로</button></span></div>`:""}
       ${(()=>{const dv=x.dv||[],ok=(AMJ.devok||{})[k]||"",since=new Date(Date.now()+9*3600e3-6*864e5).toISOString().slice(0,10),act=dv.filter(d=>d[2]>=since&&d[2]>ok),locked=x.ab&&!(ok>=x.ab),md=d=>d.slice(5).replace("-","/");
-        return `<div class="af"><span class="al">📱 기기</span><span class="ctl"><b style="font-size:13px" class="${locked||act.length>3?"neg":""}">최근 7일 ${act.length}대</b><small class="ah">${dv.length?dv.slice(0,8).map(d=>`${esc(d[0])} (${md(d[2])})`).join(" · "):"기록 없음"}</small>${locked?`<small class="ah neg">⚠ ${md(x.ab)} 기기 ${esc(String(act.length||""))}대로 자동 잠금 · 본인·관리자에게 DM 보냄</small><button type="button" class="small" data-devok="${k}">✅ 확인했어요·잠금 풀기</button>`:(ok&&ok>=(x.ab||"")&&x.ab?`<small class="ah">잠금 풀림 (${md(ok)}) · 그날까지 쓴 기기는 안 셈</small>`:"")}${!locked&&dv.length?`<button type="button" class="small" data-devok="${k}">기기 수 다시 세기</button>`:""}</span></div>`})()}
+        return `<div class="af"><span class="al">📱 기기</span><span class="ctl"><b style="font-size:13px" class="${locked||act.length>3?"neg":""}">최근 7일 ${act.length}대</b><small class="ah">${dv.length?dv.slice(0,8).map(d=>`${esc(d[0])}${d[3]&&d[3].length?" · 닉 "+d[3].map(esc).join("/"):""} (${md(d[2])})`).join("<br>"):"기록 없음"}</small>${locked?`<small class="ah neg">⚠ ${md(x.ab)} 기기 ${esc(String(act.length||""))}대로 자동 잠금 · 본인·관리자에게 DM 보냄</small><button type="button" class="small" data-devok="${k}">✅ 확인했어요·잠금 풀기</button>`:(ok&&ok>=(x.ab||"")&&x.ab?`<small class="ah">잠금 풀림 (${md(ok)}) · 그날까지 쓴 기기는 안 셈</small>`:"")}${!locked&&dv.length?`<button type="button" class="small" data-devok="${k}">기기 수 다시 세기</button>`:""}</span></div>`})()}
       <div class="af"><span class="al">🚦 사용 막기</span><span class="ctl"><button type="button" class="small ${AMJ.block.includes(k)?"on":""}" data-blk="${k}">${AMJ.block.includes(k)?"✅ 다시 쓰게 하기":"⛔ 지금 막기"}</button></span></div>
       <div class="af"><span class="al">🔑 입장 코드</span><span class="ctl"><code>${rv!==old?"새 코드 발급 예정":esc(x.c)}</code><button type="button" class="small" data-cp="${esc(x.c)}">복사</button><button type="button" class="small" data-rev="${k}" data-n="${esc(x.n)}">🔄 새 코드로 바꾸기</button></span></div>`}
     </div></div>`}).join("")||'<p class="note">없어요</p>';
@@ -1295,8 +1295,8 @@ function devKind(){const u=navigator.userAgent,app=(window.matchMedia&&matchMedi
   const os=/iPhone|iPod/.test(u)?"아이폰":/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"아이패드":/Android/.test(u)?"안드로이드":/Windows/.test(u)?"윈도우PC":/Mac/.test(u)?"맥":"기타";
   const br=/SamsungBrowser/.test(u)?"삼성인터넷":/Whale/.test(u)?"웨일":/Edg/.test(u)?"엣지":/FxiOS|Firefox/.test(u)?"파이어폭스":/KAKAOTALK/.test(u)?"카톡":/Discord/.test(u)?"디스코드":/CriOS|Chrome/.test(u)?"크롬":/Safari/.test(u)?"사파리":"브라우저";
   return os+" "+(app?"앱":br)}
-function devLog(){if(!CHASH)return;let id="";try{id=localStorage.getItem("wm-dev")||"";if(!/^[0-9a-z]{6,16}$/.test(id)){id=Math.random().toString(36).slice(2,12).padEnd(10,"0");localStorage.setItem("wm-dev",id)}}catch(_){id="nostore"}
-  let t=0;const go=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"기기/"+CHASH+"/"+id+"/"+devKind(),title:"기기",event:true})}catch(_){}}else if(t++<20)setTimeout(go,500)};go()}
+function devLog(nk){if(!CHASH)return;nk=String(nk||"").replace(/[\/?#%]/g,"").trim().slice(0,20)||"-";let id="";try{id=localStorage.getItem("wm-dev")||"";if(!/^[0-9a-z]{6,16}$/.test(id)){id=Math.random().toString(36).slice(2,12).padEnd(10,"0");localStorage.setItem("wm-dev",id)}}catch(_){id="nostore"}
+  let t=0;const go=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"기기/"+CHASH+"/"+id+"/"+devKind()+"/"+nk,title:"기기",event:true})}catch(_){}}else if(t++<20)setTimeout(go,500)};go()}
 function useLog(f){if(!CHASH||USED.has(f))return;USED.add(f);let t=0;const go=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"사용/"+CHASH+"/"+f,title:"사용: "+f+" · "+(TIER||""),event:true})}catch(_){}}else if(t++<20)setTimeout(go,500)};go()}
 
 /* ---------- 멤버 사용 현황 (관리자) ---------- */
