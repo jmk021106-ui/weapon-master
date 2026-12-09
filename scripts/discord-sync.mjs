@@ -105,15 +105,29 @@ if (GC) {
   try {
     const byH10 = new Map([...tiers.values()].map(x => [x.h.slice(0, 10), x]));
     for (const h of await gcHits()) {
-      const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)(?:\/([^/?#]+))?/.exec(decodeURIComponent(h.path || "")); if (!mm) continue;
+      const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)(?:\/([^/?#]+))?(?:\/([^/?#]+))?/.exec(decodeURIComponent(h.path || "")); if (!mm) continue;
       const x = byH10.get(mm[1]); if (!x) continue;
       const days = (h.stats || []).filter(s => (s.daily || 0) > 0).map(s => s.day).sort(); if (!days.length) continue;
       const L = DEVS.get(x.k) || []; DEVS.set(x.k, L);
       const e = L.find(d => d.id === mm[2]);
       const nk = mm[4] && mm[4] !== "-" ? mm[4] : "";
-      if (e) { e.first = e.first < days[0] ? e.first : days[0]; e.last = e.last > days[days.length - 1] ? e.last : days[days.length - 1]; if (nk && !e.nicks.includes(nk)) e.nicks.push(nk); }
-      else L.push({ id: mm[2], kind: mm[3], first: days[0], last: days[days.length - 1], nicks: nk ? [nk] : [] });
+      const md = mm[5] && mm[5] !== "-" ? mm[5] : "";
+      if (e) { e.first = e.first < days[0] ? e.first : days[0]; e.last = e.last > days[days.length - 1] ? e.last : days[days.length - 1]; if (nk && !e.nicks.includes(nk)) e.nicks.push(nk); if (md) e.model = md; }
+      else L.push({ id: mm[2], kind: mm[3], first: days[0], last: days[days.length - 1], nicks: nk ? [nk] : [], model: md });
     }
+    // 같은 폰 묶기: OS가 같고, 모델이 같거나(모르면 통과) 닉네임이 하나라도 같으면 한 대로 셈
+    for (const L of DEVS.values()) {
+      const P = L.map((_, i) => i), f = i => P[i] === i ? i : (P[i] = f(P[i]));
+      const os = d => d.kind.split(" ")[0];
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j];
+        if (os(a) !== os(b)) continue; if (a.model && b.model && a.model !== b.model) continue;
+        if (!a.nicks.some(n => b.nicks.includes(n))) continue;
+        P[f(i)] = f(j);
+      }
+      L.forEach((d, i) => d.g = f(i));
+    }
+    const grp = A => new Set(A.map(d => d.g)).size;
     const since = new Date(Date.parse(todayKST) - (DEV_DAYS - 1) * 864e5).toISOString().slice(0, 10);
     const admins = [...tiers.entries()].filter(([, x]) => x.tier === "ADMIN" && !x.extra).map(([id]) => id);
     const dm = async (id, text) => { if (DRY_RUN) { console.log("[연습] DM: " + text.split("\n")[0]); return true; } try { const ch = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: id }) }); await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: text }) }); await sleep(1200); return true; } catch (e) { console.log(`기기 알림 DM 실패 (${e.status || "?"})`); return false; } };
@@ -122,14 +136,14 @@ if (GC) {
       const ok = DEVOK[x.k] || "";
       if (DB[x.k] && ok && DB[x.k].at <= ok) delete DB[x.k]; // 관리자가 풀어 줌
       const act = (DEVS.get(x.k) || []).filter(d => d.last >= since && d.last > ok);
-      if (!DB[x.k] && act.length > DEV_MAX && x.st === "ok") {
-        DB[x.k] = { at: todayKST, n: act.length, kinds: act.map(d => d.kind) };
-        console.log(`기기 ${act.length}대 → 자동 잠금: ${mask(x.name)}`);
+      if (!DB[x.k] && grp(act) > DEV_MAX && x.st === "ok") {
+        DB[x.k] = { at: todayKST, n: grp(act), kinds: act.map(d => d.kind) };
+        console.log(`기기 ${grp(act)}대 → 자동 잠금: ${mask(x.name)}`);
       }
       const b = DB[x.k]; if (!b) continue;
       if (x.st === "ok") { x.st = "dev"; delete codes[x.h]; delete codeExp[x.h]; }
       if (!b.u && !x.extra) b.u = (await dm(id, `무기마스터 합성 추천기 입장 코드가 최근 ${DEV_DAYS}일 동안 **기기 ${b.n}대**에서 쓰여서 **자동으로 잠겼어요.**\n입장 코드는 다른 사람과 같이 쓰면 안 되고, 공유하면 영구적으로 이용이 제한될 수 있어요.\n모두 본인 기기라면 관리자에게 말해 주세요. 확인되면 다시 풀어 드려요.`)) ? 1 : 0;
-      if (!b.a && admins.length) { let s = 0; for (const a of admins) s += await dm(a, `⚠ **코드 공유 의심** — ${x.name} (@${x.user}, ${x.tier})\n최근 ${DEV_DAYS}일 동안 기기 ${b.n}대에서 써서 자동으로 잠갔어요.\n기기: ${(act.length ? act.map(d => d.kind + (d.nicks.length ? ` (닉: ${d.nicks.join("/")})` : "")) : b.kinds).join(", ")}\n관리 페이지 › 멤버 관리에서 확인하고 풀 수 있어요.\n${SITE}?p=admin`) ? 1 : 0; b.a = s ? 1 : 0; }
+      if (!b.a && admins.length) { let s = 0; for (const a of admins) s += await dm(a, `⚠ **코드 공유 의심** — ${x.name} (@${x.user}, ${x.tier})\n최근 ${DEV_DAYS}일 동안 기기 ${b.n}대에서 써서 자동으로 잠갔어요.\n기기: ${(act.length ? act.map(d => d.kind + (d.model ? " · " + d.model : "") + (d.nicks.length ? ` (닉: ${d.nicks.join("/")})` : "")) : b.kinds).join(", ")}\n관리 페이지 › 멤버 관리에서 확인하고 풀 수 있어요.\n${SITE}?p=admin`) ? 1 : 0; b.a = s ? 1 : 0; }
     }
     const live = new Set([...tiers.values()].map(x => x.k)); for (const k of Object.keys(DB)) if (!live.has(k)) delete DB[k];
   } catch (e) { console.log("기기 기록을 못 가져왔어요: " + e.message); }
@@ -246,18 +260,18 @@ if (GC) {
       if (hd[0] !== "Path" || hd.indexOf("Date") < 0) throw new Error("내보내기 형식이 바뀌었어요: " + hd.slice(0, 3).join(","));
       const iD = hd.indexOf("Date");
       for (const row of rows) { let p = row[0] || ""; try { p = decodeURIComponent(p); } catch {}
-        const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)(?:\/([^/?#]+))?/.exec(p); if (!mm) continue;
-        V.v.push([mm[1], mm[2], mm[3], mm[4] && mm[4] !== "-" ? mm[4] : "", row[iD] || row[row.length - 1]]); added++; }
+        const mm = /기기\/([0-9a-f]{10})\/([0-9a-z]{6,16})\/([^/?#]+)(?:\/([^/?#]+))?(?:\/([^/?#]+))?/.exec(p); if (!mm) continue;
+        V.v.push([mm[1], mm[2], mm[3], mm[4] && mm[4] !== "-" ? mm[4] : "", row[iD] || row[row.length - 1], mm[5] && mm[5] !== "-" ? mm[5] : ""]); added++; }
     }
     if (ex.last_hit_id) V.last = ex.last_hit_id;
   } catch (e) { console.log("접속 기록(시각)을 못 가져왔어요: " + e.message + " — GoatCounter Settings에서 Individual pageviews를 켜 주세요."); }
   const cut = new Date(Date.now() - 31 * 864e5).toISOString(); V.v = V.v.filter(x => x[4] >= cut);
   if (added || !V0 || (V0.last || 0) !== V.last) { fs.writeFileSync("visits.enc.json", JSON.stringify({ last: V.last, data: enc(V.v) }) + "\n"); console.log(`접속 기록 ${added}개 추가 · 30일치 ${V.v.length}개`); }
   const byH10 = new Map([...tiers.values()].map(x => [x.h.slice(0, 10), x.k]));
-  for (const [h10, , kind, nick, t] of V.v) { const k = byH10.get(h10); if (!k) continue; const L = VIS.get(k) || []; VIS.set(k, L); L.push([t, kind, nick]); }
+  for (const [h10, , kind, nick, t, md] of V.v) { const k = byH10.get(h10); if (!k) continue; const L = VIS.get(k) || []; VIS.set(k, L); L.push([t, kind, nick, md || ""]); }
   for (const L of VIS.values()) { L.sort((a, b) => b[0].localeCompare(a[0])); L.splice(60); }
 }
-const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last, d.nicks]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "", vs: VIS.get(x.k) || [] }))
+const list = [...tiers.entries()].map(([id, x]) => ({ n: x.name, u: x.user, t: x.tier, c: codeFor(id, x.rev), k: x.k, s: x.st, e: effExp(x.k), a: START[x.k] || "", x: x.extra ? 1 : 0, dv: (DEVS.get(x.k) || []).sort((p, q) => q.last.localeCompare(p.last)).map(d => [d.kind, d.first, d.last, d.nicks, d.model || "", d.g]), ab: DB[x.k] ? DB[x.k].at : "", ok: DEVOK[x.k] || "", vs: VIS.get(x.k) || [] }))
   .sort((a, b) => ORDER[a.t] - ORDER[b.t] || a.n.localeCompare(b.n, "ko"));
 const plain = JSON.stringify(list);
 const ph = sha(CODE_SALT + ":members:" + plain);
