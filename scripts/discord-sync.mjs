@@ -192,13 +192,18 @@ if (GC && dueU) {
     const byH = new Map(list.map(x => [sha(norm(x.c)).slice(0, 10), x]));
     const U = new Map();
     for (const h of hits) {
-      const m = /사용\/([0-9a-f]{10})\/([^/?#]+)/.exec(decodeURIComponent(h.path || "")); if (!m) continue;
-      const mem = byH.get(m[1]); if (!mem) continue;
-      const u = U.get(mem.k) || { n: mem.n, u: mem.u, t: mem.t, e: mem.e, f: {}, days: new Set() }; U.set(mem.k, u);
-      let c = 0; for (const s of h.stats || []) if ((s.daily || 0) > 0) { c += s.daily; u.days.add(s.day); }
-      if (c) u.f[m[2]] = (u.f[m[2]] || 0) + c;
+      const p = decodeURIComponent(h.path || "");
+      const m = /사용\/([0-9a-f]{10})\/([^/?#]+)/.exec(p), mm = /분\/([0-9a-f]{10})\/([^/?#]+)/.exec(p); if (!m && !mm) continue;
+      const mem = byH.get((m || mm)[1]); if (!mem) continue;
+      const u = U.get(mem.k) || { f: {}, m: {}, days: new Set(), dd: {} }; U.set(mem.k, u);
+      let c = 0; for (const s of h.stats || []) if ((s.daily || 0) > 0) {
+        c += s.daily; u.days.add(s.day); const e = u.dd[s.day] || (u.dd[s.day] = [0, 0]);
+        if (mm) e[1] += s.daily; else if (m[2] === "입장") e[0] += s.daily;
+      }
+      if (c) { if (mm) u.m[mm[2]] = (u.m[mm[2]] || 0) + c; else u.f[m[2]] = (u.f[m[2]] || 0) + c; }
     }
-    const rows = list.map(x => { const u = U.get(x.k); const d = u ? [...u.days].sort() : []; return { n: x.n, u: x.u, t: x.t, e: x.e, l: d[d.length - 1] || "", d: d.length, f: u ? u.f : {} }; });
+    const rows = list.map(x => { const u = U.get(x.k); const d = u ? [...u.days].sort() : [];
+      return { n: x.n, u: x.u, t: x.t, e: x.e, l: d[d.length - 1] || "", d: d.length, f: u ? u.f : {}, m: u ? u.m : {}, dd: u ? Object.entries(u.dd).sort((a, b) => b[0].localeCompare(a[0])).map(([k, v]) => [k, v[0], v[1]]) : [] }; });
     const plainU = JSON.stringify(rows), uh = sha(CODE_SALT + ":usage:" + plainU);
     if (uh === prevU.h) { console.log("사용 기록 그대로"); } else {
     const gcm = (key, data) => { const iv = randomBytes(12); const c = createCipheriv("aes-256-gcm", key, iv); const ct = Buffer.concat([c.update(data), c.final(), c.getAuthTag()]); return { iv: iv.toString("base64"), ct: ct.toString("base64") }; };

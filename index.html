@@ -105,7 +105,7 @@ button.fupill{cursor:pointer}button.fupill.off{opacity:.45}button.fupill.on2{box
 .tcbox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}.tcbox input{width:100%}
 .tct{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.tct th,.tct td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}.tct th:first-child,.tct td:first-child{text-align:left}.tct thead th{color:var(--mute);font-weight:700;font-size:12px}.tct b{color:var(--gold)}.tct tr.mute td{color:var(--mute);font-size:12px}.tct td img{vertical-align:middle}
 .hs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 8px}.hst{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.hst b{display:block;font-size:18px;color:var(--gold)}.hst b.neg{color:#ff7a7a}.hst b.pos{color:#7be38f}.hst small{color:var(--mute);font-size:11px}
-.usrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.usrow .mn{flex:1;min-width:0}.usrow .mn b{display:block}.usrow small{color:var(--mute);font-size:11px}.usr{text-align:right;white-space:nowrap}.usr b{display:block;font-size:13px}.usr b.neg{color:#ff9a7a}
+.usrow[data-us]{cursor:pointer}.usdet{padding:6px 4px 10px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}.usdet p{margin:4px 0}.usdet b{color:var(--ink)}.usdet ul{margin:2px 0 0;padding-left:16px}.usdet li{margin:2px 0}.usrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.usrow .mn{flex:1;min-width:0}.usrow .mn b{display:block}.usrow small{color:var(--mute);font-size:11px}.usr{text-align:right;white-space:nowrap}.usr b{display:block;font-size:13px}.usr b.neg{color:#ff9a7a}
 .hsb{font-size:13px;margin:6px 0}.hsb small{color:var(--mute)}.hsl{width:100%;height:60px;margin-top:6px;background:var(--panel2);border-radius:10px}
 @media(max-width:420px){.hs{grid-template-columns:repeat(2,1fr)}}
 .bkban{display:flex;align-items:center;gap:6px;background:#2a2246;border:1px solid var(--gold);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:13px}.bkban span{flex:1}
@@ -330,7 +330,7 @@ img.ic{border-radius:5px;object-fit:cover}
    <p>🔔 기한이 <b>3일 남았을 때 · 끝난 날 · 늘어났을 때</b> 디스코드 DM이 자동으로 가요. (3일 전·끝남 알림은 낮 10시~밤 10시에만)<br>바꾼 뒤에는 위에 뜨는 <b>저장하고 적용</b>을 꼭 눌러 주세요. 1~3분 안에 반영돼요.<br>디스코드에서 VIP·VVIP 역할을 빼면 따로 안 해도 10분 안에 자동으로 막혀요.</p></div>
   
   <div class="row" style="gap:8px;align-items:center;margin:4px 0"><p class="note" id="amMsg" style="margin:0;flex:1"></p><button type="button" class="small" id="amRe">🔄 새로 불러오기</button></div><div id="amList"></div></details>
-  <details class="sec" id="secUs"><summary class="gp">멤버 사용 현황<small id="secUsN"></small></summary><div class="sorts" id="usF"><button type="button" class="chip on" data-f="">전체</button><button type="button" class="chip" data-f="idle">7일 넘게 안 씀</button><button type="button" class="chip" data-f="never">한 번도 안 씀</button></div><p class="note" id="usMsg"></p><div id="usList"></div></details>
+  <details class="sec" id="secUs"><summary class="gp">멤버 사용 현황<small id="secUsN"></small></summary><div class="sorts" id="usF"><button type="button" class="chip on" data-f="">전체</button><button type="button" class="chip" data-f="idle">7일 넘게 안 씀</button><button type="button" class="chip" data-f="never">한 번도 안 씀</button></div><p class="note" id="usMsg"></p><p class="note" style="margin:0">이름을 누르면 화면별 이용 시간·기능별 횟수·날짜별 기록이 보여요. 이용 시간은 화면을 켜 두고 있던 시간(1분 단위)이에요.</p><div id="usList"></div></details>
   <p class="gp">공지</p><div class="acc" id="admAcc"></div>
   <p class="gp">접속 현황</p><a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com" target="_blank" rel="noopener">📈 접속 기록 보기 (GoatCounter)</a> <a class="ghost" style="display:inline-block;text-decoration:none;padding:10px 14px" href="https://mandu.goatcounter.com/?filter=%EC%98%A4%EB%A5%98" target="_blank" rel="noopener">⚠ 사이트 오류 기록</a><p class="note">오류 기록은 GoatCounter에 "오류/…"로 남아요.</p>
 </section>
@@ -666,7 +666,7 @@ function gcLog(n){let t=0;const f=()=>{const g=window.goatcounter;if(g&&g.count)
 function enter(n){
   n=String(n||"").trim().slice(0,20);if(!n){showGate();return}
   if(!TIER){showGate();$("gNick").value=n;return}
-  gcLog(n);useLog("입장");
+  gcLog(n);{let f=0;try{f=sessionStorage.getItem("wm-in")}catch(_){}if(!f){useLog("입장");try{sessionStorage.setItem("wm-in","1")}catch(_){}}}pgLog();
   nick=n;st={w:[],m:[0,0,0,0,0,0],sample:false};
   try{const s=JSON.parse(localStorage.getItem(KEY+n)||"null");if(s&&Array.isArray(s.w))st=s}catch(e){}
   try{const r=recent().filter(x=>x!==n);r.unshift(n);localStorage.setItem(UKEY,JSON.stringify(r.slice(0,8)))}catch(e){}
@@ -1282,6 +1282,10 @@ function drawHS(){const el=$("hStat");if(!el)return;const H=(st.h||[]).filter(r=
   ${sp?`<svg class="hsl" viewBox="-4 0 ${W+8} ${Hh}" preserveAspectRatio="none"><polyline points="${sp}" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p class="note" style="margin:2px 0 0">합성 결과 가치 흐름 (왼쪽이 처음)</p>`:""}</div>`}
 
 /* ---------- 멤버 사용 기록 ---------- */
+/* 화면별 이용 시간: 화면이 켜져 있는 동안 1분마다 한 번 기록 */
+const PGN={main:"합성추천",trait:"특성계산",dogam:"무기도감",guide:"설명서",admin:"관리"};let PGT=null;
+function pgLog(){if(!CHASH||PGT||typeof PAGE==="undefined")return;const p=PGN[PAGE]||PAGE;useLog("화면:"+p);
+  PGT=setInterval(()=>{if(document.visibilityState!=="visible")return;const g=window.goatcounter;if(g&&g.count){try{g.count({path:"분/"+CHASH+"/"+p,title:"이용시간: "+p,event:true})}catch(_){}}},60000)}
 function useLog(f){if(!CHASH||USED.has(f))return;USED.add(f);let t=0;const go=()=>{const g=window.goatcounter;if(g&&g.count){try{g.count({path:"사용/"+CHASH+"/"+f,title:"사용: "+f+" · "+(TIER||""),event:true})}catch(_){}}else if(t++<20)setTimeout(go,500)};go()}
 
 /* ---------- 멤버 사용 현황 (관리자) ---------- */
@@ -1292,8 +1296,14 @@ function usDraw(){if(!USG)return;const today=kstDay(),dd=l=>l?Math.round((Date.p
   const lb=t=>t==="ADMIN"?"관리자":t,ago=a=>a==null?"한 번도 안 씀":a<=0?"오늘":a===1?"어제":a+"일 전";
   {const idle=USG.list.filter(x=>x.t!=="ADMIN"&&(!x.l||dd(x.l)>=7)).length;$("secUsN").textContent=idle?`7일 넘게 안 쓴 사람 ${idle}명`:""}
   $("usMsg").textContent=`최근 30일 기준 · ${new Date(USG.updated).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})} 갱신 · ${L.length}명`;
-  $("usList").innerHTML=L.map(x=>{const top=Object.entries(x.f||{}).filter(([k])=>k!=="입장").sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${esc(k)} ${v}`).join(" · ");
-    return `<div class="usrow"><span class="tierb ${x.t}">${lb(x.t)}</span><div class="mn"><b>${esc(x.n)}</b><small>${top||"쓴 기능 없음"}</small></div><div class="usr"><b class="${x.ago==null||x.ago>=7?"neg":""}">${ago(x.ago)}</b><small>30일 중 ${x.d||0}일${x.e?" · 만료 "+esc(x.e.slice(5).replace("-","/")):""}</small></div></div>`}).join("")||'<p class="note">해당하는 멤버가 없어요.</p>'}
+  const hm=m=>m>=60?`${Math.floor(m/60)}시간${m%60?" "+m%60+"분":""}`:`${m}분`,md=d=>d.slice(5).replace("-","/").replace(/^0/,"");
+  $("usList").innerHTML=L.map(x=>{const F=Object.entries(x.f||{}),feat=F.filter(([k])=>k!=="입장"&&!k.startsWith("화면:")).sort((a,b)=>b[1]-a[1]),M=x.m||{},tm=Object.values(M).reduce((a,b)=>a+b,0),ins=(x.f||{})["입장"]||0;
+    const sum=[ins?`접속 ${ins}번`:"",tm?`이용 ${hm(tm)}`:""].filter(Boolean).join(" · ")||(feat.length?feat.slice(0,3).map(([k,v])=>`${esc(k)} ${v}`).join(" · "):"쓴 기능 없음");
+    const scr=Object.entries(M).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} ${hm(v)}`).join(" · ")||"기록 없음";
+    const days=(x.dd||[]).slice(0,14).map(([d,i,m])=>`<li><b>${md(d)}</b> ${i?`접속 ${i}번`:""}${i&&m?" · ":""}${m?hm(m):""}${!i&&!m?"사용":""}</li>`).join("");
+    const det=`<div class="usdet" hidden><p><b>화면별 시간</b> ${scr}</p><p><b>기능 사용 횟수</b> ${feat.map(([k,v])=>`${esc(k)} ${v}번`).join(" · ")||"없음"}</p>${days?`<p><b>날짜별</b> (최근 14일)</p><ul>${days}</ul>`:""}</div>`;
+    return `<div class="usrow" data-us="1"><span class="tierb ${x.t}">${lb(x.t)}</span><div class="mn"><b>${esc(x.n)} <small>▾</small></b><small>${sum}</small></div><div class="usr"><b class="${x.ago==null||x.ago>=7?"neg":""}">${ago(x.ago)}</b><small>30일 중 ${x.d||0}일${x.e?" · 만료 "+esc(x.e.slice(5).replace("-","/")):""}</small></div></div>${det}`}).join("")||'<p class="note">해당하는 멤버가 없어요.</p>'}
+$("usList").onclick=e=>{const r=e.target.closest("[data-us]");if(!r)return;const d=r.nextElementSibling;if(d&&d.classList.contains("usdet"))d.hidden=!d.hidden};
 $("usF").onclick=e=>{const b=e.target.closest("button");if(!b)return;USF=b.dataset.f;[...$("usF").children].forEach(c=>c.classList.toggle("on",c===b));usDraw()};
 
 /* ---------- 백업 알림 ---------- */
