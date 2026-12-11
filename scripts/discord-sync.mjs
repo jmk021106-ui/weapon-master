@@ -409,12 +409,17 @@ if (GC && dueU) {
     const ents = (r.audit_log_entries || []).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
     const users = new Map((r.users || []).map(u => [u.id, u]));
     if (!K.last) { K.last = ents.length ? ents[ents.length - 1].id : "0"; console.log("추방 기록: 지금부터 올려요"); }
+    if (!K.fix1 && !DRY_RUN) { // 예전 형식(@아이디 표시) 글에서 아이디 빼기 (한 번만)
+      const me = await api(`/users/@me`), ms = await api(`/channels/${ch.id}/messages?limit=30`);
+      for (const x of ms) if (x.author && x.author.id === me.id && /^🚪 \*\*추방\*\* — .* \(@[^)]+\) · /.test(x.content)) await api(`/channels/${ch.id}/messages/${x.id}`, { method: "PATCH", body: JSON.stringify({ content: x.content.replace(/ \(@[^)]+\) · /, " · "), allowed_mentions: { parse: [] } }) });
+      K.fix1 = 1;
+    }
     if (!K.hello && !DRY_RUN) { await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: "📋 추방 기록 채널이에요. 앞으로 멤버가 추방되면 여기에 표시돼요." }) }); K.hello = 1; console.log("추방 기록: 안내 글을 올렸어요"); }
     else for (const e of ents) {
       if (BigInt(e.id) <= BigInt(K.last)) continue;
       const u = users.get(e.target_id) || {}, nm = u.global_name || u.username || "알 수 없음";
       const t = new Date(Number((BigInt(e.id) >> 22n) + 1420070400000n) + 9 * 3600e3), hm = `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
-      const txt = `🚪 **추방** — ${nm}${u.username ? ` (@${u.username})` : ""} · ${hm}${e.reason ? `\n사유: ${e.reason}` : ""}`;
+      const txt = `🚪 **추방** — ${nm} · ${hm}${e.reason ? `\n사유: ${e.reason}` : ""}`;
       if (DRY_RUN) console.log("[연습] " + txt);
       else await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: txt, allowed_mentions: { parse: [] } }) });
       K.last = e.id; console.log("추방 기록을 올렸어요");
