@@ -1183,7 +1183,7 @@ async function gh(path,opt={}){if(!ghTok())throw new Error("관리 › GitHub �
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
 async function ghGet(f){try{const j=await gh("/contents/"+f+"?ref=main");return {sha:j.sha,data:JSON.parse(b64d(j.content))}}catch(e){if(e.status===404)return {sha:undefined,data:null};throw e}}
 async function ghPut(f,obj,msg){const cur=await ghGet(f);return gh("/contents/"+f,{method:"PUT",body:JSON.stringify({message:msg,content:b64e(JSON.stringify(obj,null,1)+"\n"),sha:cur.sha,branch:"main"})})}
-const ghSync=()=>gh("/actions/workflows/discord-sync.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});
+const ghSync=()=>gh("/actions/workflows/discord-sync.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main",inputs:{full:"1"}})});
 function ghStat(){$("ghSt").textContent=ghTok()?"연결됨":"안 됨"}
 $("ghSave").onclick=async()=>{const t=$("ghTok").value.trim();if(!t)return;try{localStorage.setItem(GHK,t)}catch(e){}$("ghMsg").textContent="확인하는 중…";try{await gh("");$("ghMsg").textContent="✓ 연결됐어요.";$("ghTok").value=""}catch(e){$("ghMsg").textContent=e.message;try{localStorage.removeItem(GHK)}catch(_){}}ghStat()};
 $("ghDel").onclick=()=>{try{localStorage.removeItem(GHK)}catch(e){}$("ghMsg").textContent="지웠어요.";ghStat()};

@@ -3,7 +3,12 @@ name: 디스코드 등급 동기화
 on:
   schedule:
     - cron: "*/5 * * * *"   # 5분마다 (GitHub 사정에 따라 조금 늦어질 수 있음)
-  workflow_dispatch:       # Actions 화면에서 "Run workflow"로 바로 실행
+  workflow_dispatch:       # Actions 화면에서 "Run workflow"로 바로 실행 / cron-job.org가 1분마다 실행
+    inputs:
+      full:
+        description: "사용 기록·접속 기록까지 모두 갱신 (1)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -29,6 +34,7 @@ jobs:
           ADMIN_ROLE_ID: ${{ secrets.ADMIN_ROLE_ID }}
           CODE_SALT: ${{ secrets.CODE_SALT }}
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          FULL_RUN: ${{ inputs.full }}
         run: node scripts/discord-sync.mjs
       - name: 바뀐 명단 저장
         run: |

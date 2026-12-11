@@ -84,6 +84,8 @@ for (const m of [...members, ...pseudo]) {
 // ── 기기 수 제한: 한 코드를 최근 7일 동안 서로 다른 기기 DEV_MAX대보다 많이 쓰면 자동으로 잠그고, 본인과 관리자에게 DM ──
 // 기기 기록은 사이트가 GoatCounter에 남기는 "기기/코드해시/기기ID/종류" 기록에서 읽어요.
 // 관리자가 관리 페이지에서 "확인했어요·잠금 풀기"를 누르면 admin.json devok[k]=그날 → 그날까지의 기기는 세지 않아요.
+// 1분마다 도는 경우, 무거운 일(사용 기록·접속 기록 모으기)은 5분에 한 번만 (관리 페이지 "지금 갱신"·GitHub 예약 실행은 항상)
+const HEAVY = process.env.FULL_RUN === "1" || process.env.GITHUB_EVENT_NAME === "schedule" || !process.env.GITHUB_EVENT_NAME || new Date().getUTCMinutes() % 5 === 0;
 const GC = process.env.GOATCOUNTER_TOKEN, GC_SITE = process.env.GOATCOUNTER_SITE || "https://mandu.goatcounter.com";
 const DEV_MAX = 3, DEV_DAYS = 7;
 let HITS = null;
@@ -248,7 +250,7 @@ if (GC) {
     if (f || r.length) { r.push(f); rows.push(r); } return rows; };
   const GH = { Authorization: `Bearer ${GC}`, "Content-Type": "application/json" };
   let added = 0;
-  const dueX = true; // 실행될 때마다(약 10분마다) 새 접속 기록만 가져와요
+  const dueX = HEAVY; // 5분마다 새 접속 기록만 가져와요
   if (dueX) try {
     const r = await fetch(`${GC_SITE}/api/v0/export`, { method: "POST", headers: GH, body: JSON.stringify({ format: "csv", start_from_hit_id: V.last || 0 }) });
     if (!r.ok) throw new Error(`내보내기 시작 ${r.status} ${(await r.text()).slice(0, 150)}`);
@@ -296,7 +298,7 @@ console.log(`서버 멤버 ${members.length}명 확인 · 관리자 ${cnt("ADMIN
 // 멤버별 사용 기록: GoatCounter에 쌓인 "사용/…" 기록을 1시간에 한 번 모아서 관리자만 열 수 있게 암호화해 둡니다.
 // 저장소 Secrets에 GOATCOUNTER_TOKEN(통계 읽기 권한 API 키)이 있어야 동작해요.
 const prevU = readJson("usage.enc.json", {});
-const dueU = true; // 실행될 때마다(약 10분마다) 갱신
+const dueU = HEAVY; // 5분마다 갱신
 if (GC && dueU) {
   try {
     const hits = await gcHits();
@@ -384,8 +386,9 @@ if (GC && dueU) {
     } else {
       const us = await api(`/channels/${ch.id}/messages/${S.msg}/reactions/${E}?limit=100`);
       const got = us.map(u => u.id).filter(id => id !== me.id);
-      const t = body(got), th = sha(t).slice(0, 16);
-      if (th !== S.txt) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); S.txt = th; console.log(`수령 체크표 갱신: 받음 ${got.filter(id => want.includes(id)).length}명`); }
+      const t = body(got), th = S.txt;
+      const cur = await api(`/channels/${ch.id}/messages/${S.msg}`).catch(() => null);
+      if (cur && cur.content !== t) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); console.log(`수령 체크표 갱신: 받음 ${got.filter(id => want.includes(id)).length}명`); }
     }
   } catch (e) { if (e.message !== "꺼 둠") console.log("수령 체크표: " + e.message); }
   if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh, h: S.h }, null, 1) + "\n");
