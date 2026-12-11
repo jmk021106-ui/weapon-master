@@ -393,3 +393,31 @@ if (GC && dueU) {
   } catch (e) { if (e.message !== "꺼 둠") console.log("수령 체크표: " + e.message); }
   if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh, h: S.h }, null, 1) + "\n");
 }
+
+// ── 추방 기록: 감사 로그에서 새 "멤버 추방"을 찾아 이름에 "추방"이 들어간 채널에 올려요 (모두가 보는 채널) ──
+// 처음 켤 때는 예전 추방은 올리지 않고 지금부터만. 마지막으로 올린 기록 번호만 kick.json 에 저장.
+{
+  const CFG = { channel: "추방", ...(ADM.kick || {}) };
+  const K0 = readJson("kick.json", null), K = { ...(K0 || {}) };
+  try {
+    if (CFG.off) throw new Error("꺼 둠");
+    const chs = await api(`/guilds/${GUILD_ID}/channels`);
+    const low = s => String(s || "").toLowerCase().replace(/[\s\-_|·・]+/g, "");
+    const ch = chs.find(c => (c.type === 0 || c.type === 5) && low(c.name).includes(low(CFG.channel)));
+    if (!ch) throw new Error(`이름에 "${CFG.channel}"이 들어간 채널이 아직 없어요`);
+    const r = await api(`/guilds/${GUILD_ID}/audit-logs?action_type=20&limit=25`);
+    const ents = (r.audit_log_entries || []).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+    const users = new Map((r.users || []).map(u => [u.id, u]));
+    if (!K.last) { K.last = ents.length ? ents[ents.length - 1].id : "0"; console.log("추방 기록: 지금부터 올려요"); }
+    else for (const e of ents) {
+      if (BigInt(e.id) <= BigInt(K.last)) continue;
+      const u = users.get(e.target_id) || {}, nm = u.global_name || u.username || "알 수 없음";
+      const t = new Date(Number((BigInt(e.id) >> 22n) + 1420070400000n) + 9 * 3600e3), hm = `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
+      const txt = `🚪 **추방** — ${nm}${u.username ? ` (@${u.username})` : ""} · ${hm}${e.reason ? `\n사유: ${e.reason}` : ""}`;
+      if (DRY_RUN) console.log("[연습] " + txt);
+      else await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: txt, allowed_mentions: { parse: [] } }) });
+      K.last = e.id; console.log("추방 기록을 올렸어요");
+    }
+  } catch (e) { if (e.message !== "꺼 둠") console.log("추방 기록: " + (e.status === 403 ? "봇에 감사 로그 보기 권한이 필요해요" : e.message)); }
+  if (JSON.stringify(K) !== JSON.stringify(K0 || {})) fs.writeFileSync("kick.json", JSON.stringify(K, null, 1) + "\n");
+}

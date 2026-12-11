@@ -47,4 +47,5 @@ jobs:
           [ -f devblock.json ] && git add devblock.json || true
           [ -f visits.enc.json ] && git add visits.enc.json || true
           [ -f check.json ] && git add check.json || true
+          [ -f kick.json ] && git add kick.json || true
           git diff --cached --quiet || (git commit -m "디스코드 등급 동기화" && (git push || (git pull --rebase && git push)))
