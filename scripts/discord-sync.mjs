@@ -353,7 +353,7 @@ if (GC && dueU) {
     const want = [...tiers.entries()].filter(([, x]) => !x.extra && x.st === "ok" && (x.tier === "VIP" || x.tier === "VVIP")).map(([id]) => id);
     const body = got => {
       const ok = got.map(id => who.get(id) || "?"), not = want.filter(id => !got.includes(id)).map(id => who.get(id) || "?");
-      return `📋 **보스카드 수령 체크**\n보스카드를 다 받았으면 아래 ✅를 눌러 주세요.\n✅ **받음 ${ok.length}명**: ${ok.length ? ok.join(", ") : "-"}\n⬜ **아직 ${not.length}명**: ${not.length ? not.join(", ") : "-"}`;
+      return `📋 **보스카드 수령 체크**\n보스카드를 다 받았으면 아래 ✅를 눌러 주세요.\n✅ **받음 ${ok.length}명**\n⬜ **아직 ${not.length}명**`;
     };
     if (S.day !== day || !S.msg) {
       if (DRY_RUN) console.log("[연습] 새 수령 체크표:\n" + body([]));
