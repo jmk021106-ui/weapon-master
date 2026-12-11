@@ -338,6 +338,7 @@ if (GC && dueU) {
     const cats = chs.filter(c => c.type === 4 && low(c.name).includes(low(CFG.category)));
     const cand = chs.filter(c => (c.type === 0 || c.type === 5) && low(c.name).includes(low(CFG.channel)) && (!cats.length || cats.some(k => k.id === c.parent_id)));
     const ch = cand.find(c => low(c.name) === low(CFG.channel)) || cand[0];
+    if (process.env.CHECK_DEBUG) console.log('체크표 채널 후보: ' + cats.map(k => k.name + ' > ' + chs.filter(c => c.parent_id === k.id).map(c => c.name).join(', ')).join(' / '));
     if (!ch) throw new Error(`"${CFG.category}" 안의 "${CFG.channel}" 채널을 못 찾았어요`);
     const me = await api(`/users/@me`);
     const E = encodeURIComponent("✅");
