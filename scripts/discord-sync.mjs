@@ -339,7 +339,13 @@ if (GC && dueU) {
     const cand = chs.filter(c => (c.type === 0 || c.type === 5) && low(c.name).includes(low(CFG.channel)) && cats.some(k => k.id === c.parent_id));
     const ch = cand.find(c => low(c.name) === low(CFG.channel)) || cand[0];
     if (process.env.CHECK_DEBUG) console.log('체크표 채널 목록: ' + chs.filter(c => c.type === 4).map(k => k.name + ' > ' + chs.filter(c => c.parent_id === k.id && (c.type === 0 || c.type === 5)).map(c => c.name).join(', ')).join(' / ') + ' / (분류 없음) > ' + chs.filter(c => !c.parent_id && (c.type === 0 || c.type === 5)).map(c => c.name).join(', '));
-    if (!ch) throw new Error(`"${CFG.category}" 안의 "${CFG.channel}" 채널을 못 찾았어요`);
+    const chh = ch ? sha(ch.id).slice(0, 12) : "";
+    if (S.msg && S.chh !== chh) { // 채널이 바뀌었거나 잘못 올린 표는 지움
+      for (const c of chs.filter(c => c.type === 0 || c.type === 5)) { if (sha(c.id).slice(0, 12) === chh) continue; try { if (!DRY_RUN) await api(`/channels/${c.id}/messages/${S.msg}`, { method: "DELETE" }); console.log(`예전 체크표를 지웠어요 (#${c.name})`); break; } catch (e) { if (e.status !== 404 && e.status !== 403) console.log(`예전 체크표 삭제 실패 (${e.status || "?"})`); } }
+      delete S.msg; delete S.day; delete S.txt;
+    }
+    S.chh = chh;
+    if (!ch) throw new Error(`"${CFG.category}" 안의 "${CFG.channel}" 채널을 못 찾았어요 — 봇이 그 채널을 볼 수 있게 권한을 주세요`);
     const me = await api(`/users/@me`);
     const E = encodeURIComponent("✅");
     const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, next = new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10);
@@ -366,5 +372,5 @@ if (GC && dueU) {
       if (th !== S.txt) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); S.txt = th; console.log(`수령 체크표 갱신: 받음 ${got.length}명`); }
     }
   } catch (e) { if (e.message !== "꺼 둠") console.log("수령 체크표: " + e.message); }
-  if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt }, null, 1) + "\n");
+  if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh }, null, 1) + "\n");
 }
