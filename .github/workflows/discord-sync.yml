@@ -2,7 +2,7 @@ name: 디스코드 등급 동기화
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # 10분마다 (GitHub 사정에 따라 조금 늦어질 수 있음)
+    - cron: "*/5 * * * *"   # 5분마다 (GitHub 사정에 따라 조금 늦어질 수 있음)
   workflow_dispatch:       # Actions 화면에서 "Run workflow"로 바로 실행
 
 permissions:
