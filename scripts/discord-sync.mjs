@@ -324,3 +324,46 @@ if (GC && dueU) {
     console.log(`사용 기록 갱신: 기록 ${hits.length}줄 · 사용한 멤버 ${U.size}명`); }
   } catch (e) { console.log("사용 기록을 못 가져왔어요: " + e.message); }
 } else if (!GC) console.log("GOATCOUNTER_TOKEN이 없어서 사용 기록은 건너뛰어요.");
+
+// ── 보스카드 수령 체크표: 매일 새벽 1시(한국 시간)에 새 표를 올리고, ✅ 반응을 누른 사람 이름을 표에 적어요 ──
+// 채널은 이름으로 찾아요 (admin.json check = { category: "VIP", channel: "채팅" } 로 바꿀 수 있음). 표 메시지 번호만 check.json 에 저장.
+{
+  const CFG = { category: "VIP", channel: "채팅", ...(ADM.check || {}) };
+  const day = new Date(Date.now() + 9 * 3600e3 - 3600e3).toISOString().slice(0, 10); // 새벽 1시에 날짜가 바뀌는 "체크 날짜"
+  const S0 = readJson("check.json", null), S = { ...(S0 || {}) };
+  const low = s => String(s || "").toLowerCase().replace(/[\s\-_|·・]+/g, "");
+  try {
+    if (CFG.off) throw new Error("꺼 둠");
+    const chs = await api(`/guilds/${GUILD_ID}/channels`);
+    const cats = chs.filter(c => c.type === 4 && low(c.name).includes(low(CFG.category)));
+    const cand = chs.filter(c => (c.type === 0 || c.type === 5) && low(c.name).includes(low(CFG.channel)) && (!cats.length || cats.some(k => k.id === c.parent_id)));
+    const ch = cand.find(c => low(c.name) === low(CFG.channel)) || cand[0];
+    if (!ch) throw new Error(`"${CFG.category}" 안의 "${CFG.channel}" 채널을 못 찾았어요`);
+    const me = await api(`/users/@me`);
+    const E = encodeURIComponent("✅");
+    const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, next = new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10);
+    const who = new Map(members.map(m => [m.user.id, m.nick || m.user.global_name || m.user.username]));
+    const want = [...tiers.entries()].filter(([, x]) => !x.extra && x.st === "ok" && (x.tier === "VIP" || x.tier === "VVIP")).map(([id]) => id);
+    const body = got => {
+      const ok = got.map(id => who.get(id) || "?"), not = want.filter(id => !got.includes(id)).map(id => who.get(id) || "?");
+      return `📋 **보스카드 수령 체크** · ${md(day)} 새벽 1시 ~ ${md(next)} 새벽 1시\n보스카드를 다 받았으면 아래 ✅를 눌러 주세요. (매일 새벽 1시에 새 표로 바뀌어요)\n\n✅ **받음 ${ok.length}명**: ${ok.length ? ok.join(", ") : "-"}\n⬜ **아직 ${not.length}명**: ${not.length ? not.join(", ") : "-"}\n\n_이름은 10분마다 갱신돼요._`;
+    };
+    if (S.day !== day || !S.msg) {
+      if (DRY_RUN) console.log("[연습] 새 수령 체크표:\n" + body([]));
+      else {
+        if (S.msg) { try { await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "DELETE" }); } catch (e) { console.log(`어제 체크표를 못 지웠어요 (${e.status || "?"})`); } }
+        const m = await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: body([]), allowed_mentions: { parse: [] } }) });
+        await api(`/channels/${ch.id}/messages/${m.id}/reactions/${E}/@me`, { method: "PUT" });
+        try { await api(`/channels/${ch.id}/pins/${m.id}`, { method: "PUT" }); } catch (e) { console.log(`체크표 고정 실패 (${e.status || "?"}) — 봇에 메시지 관리 권한이 필요해요`); }
+        S.day = day; S.msg = m.id; S.txt = sha(body([])).slice(0, 16);
+        console.log(`새 수령 체크표를 올렸어요 (#${ch.name})`);
+      }
+    } else {
+      const us = await api(`/channels/${ch.id}/messages/${S.msg}/reactions/${E}?limit=100`);
+      const got = us.map(u => u.id).filter(id => id !== me.id);
+      const t = body(got), th = sha(t).slice(0, 16);
+      if (th !== S.txt) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); S.txt = th; console.log(`수령 체크표 갱신: 받음 ${got.length}명`); }
+    }
+  } catch (e) { if (e.message !== "꺼 둠") console.log("수령 체크표: " + e.message); }
+  if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt }, null, 1) + "\n");
+}
