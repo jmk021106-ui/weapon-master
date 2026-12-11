@@ -358,6 +358,22 @@ if (GC && dueU) {
     if (S.day !== day || !S.msg) {
       if (DRY_RUN) console.log("[연습] 새 수령 체크표:\n" + body([]));
       else {
+        // 어제 표에서 누가 체크했는지 기록해 두고(아이디는 가려서 저장), 3일 연속 체크 안 한 사람을 관리자에게 DM
+        if (S.msg && S.day) {
+          try {
+            const us = await api(`/channels/${ch.id}/messages/${S.msg}/reactions/${E}?limit=100`);
+            const hid = id => sha("chk:" + id).slice(0, 12);
+            S.h = { ...(S.h || {}), [S.day]: { c: us.map(u => u.id).filter(id => id !== me.id).map(hid), w: want.map(hid) } };
+            const days = Object.keys(S.h).sort().reverse(); for (const d of days.slice(10)) delete S.h[d];
+            const miss3 = want.filter(id => { const h = hid(id); let n = 0; for (const d of days.slice(0, 10)) { const r = S.h[d]; if (r && r.w.includes(h) && !r.c.includes(h)) n++; else break; } return n === 3; });
+            if (miss3.length) {
+              const names = miss3.map(id => who.get(id) || "?");
+              console.log(`3일 연속 체크 안 함: ${miss3.length}명`);
+              const admins = [...tiers.entries()].filter(([, x]) => x.tier === "ADMIN" && !x.extra).map(([id]) => id);
+              for (const a of admins) { if (DRY_RUN) { console.log("[연습] DM: " + names.join(", ")); continue; } try { const dc = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: a }) }); await api(`/channels/${dc.id}/messages`, { method: "POST", body: JSON.stringify({ content: `📋 **보스카드 수령 체크 — 3일 연속 체크 안 한 사람** (${md(days[2])}~${md(days[0])})\n${names.join(", ")}` }) }); await sleep(1200); } catch (e) { console.log(`미체크 알림 DM 실패 (${e.status || "?"})`); } }
+            }
+          } catch (e) { console.log(`어제 체크 기록을 못 읽었어요 (${e.status || "?"})`); }
+        }
         if (S.msg) { try { await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "DELETE" }); } catch (e) { console.log(`어제 체크표를 못 지웠어요 (${e.status || "?"})`); } }
         const m = await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: body([]), allowed_mentions: { parse: [] } }) });
         await api(`/channels/${ch.id}/messages/${m.id}/reactions/${E}/@me`, { method: "PUT" });
@@ -372,5 +388,5 @@ if (GC && dueU) {
       if (th !== S.txt) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); S.txt = th; console.log(`수령 체크표 갱신: 받음 ${got.length}명`); }
     }
   } catch (e) { if (e.message !== "꺼 둠") console.log("수령 체크표: " + e.message); }
-  if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh }, null, 1) + "\n");
+  if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh, h: S.h }, null, 1) + "\n");
 }
