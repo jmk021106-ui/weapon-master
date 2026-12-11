@@ -409,6 +409,7 @@ if (GC && dueU) {
     const ents = (r.audit_log_entries || []).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
     const users = new Map((r.users || []).map(u => [u.id, u]));
     if (!K.last) { K.last = ents.length ? ents[ents.length - 1].id : "0"; console.log("추방 기록: 지금부터 올려요"); }
+    if (!K.hello && !DRY_RUN) { await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: "📋 추방 기록 채널이에요. 앞으로 멤버가 추방되면 여기에 표시돼요." }) }); K.hello = 1; console.log("추방 기록: 안내 글을 올렸어요"); }
     else for (const e of ents) {
       if (BigInt(e.id) <= BigInt(K.last)) continue;
       const u = users.get(e.target_id) || {}, nm = u.global_name || u.username || "알 수 없음";
