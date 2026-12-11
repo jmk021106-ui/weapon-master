@@ -352,7 +352,7 @@ if (GC && dueU) {
     const who = new Map(members.map(m => [m.user.id, m.nick || m.user.global_name || m.user.username]));
     const want = [...tiers.entries()].filter(([, x]) => !x.extra && x.st === "ok" && (x.tier === "VIP" || x.tier === "VVIP")).map(([id]) => id);
     const body = got => {
-      const ok = got.map(id => who.get(id) || "?"), not = want.filter(id => !got.includes(id)).map(id => who.get(id) || "?");
+      const ok = got.filter(id => want.includes(id)).map(id => who.get(id) || "?"), not = want.filter(id => !got.includes(id)).map(id => who.get(id) || "?");
       return `📋 **보스카드 수령 체크**\n보스카드를 다 받았으면 아래 ✅를 눌러 주세요.\n✅ **받음 ${ok.length}명**\n⬜ **아직 ${not.length}명**`;
     };
     if (S.day !== day || !S.msg) {
@@ -385,7 +385,7 @@ if (GC && dueU) {
       const us = await api(`/channels/${ch.id}/messages/${S.msg}/reactions/${E}?limit=100`);
       const got = us.map(u => u.id).filter(id => id !== me.id);
       const t = body(got), th = sha(t).slice(0, 16);
-      if (th !== S.txt) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); S.txt = th; console.log(`수령 체크표 갱신: 받음 ${got.length}명`); }
+      if (th !== S.txt) { if (!DRY_RUN) await api(`/channels/${ch.id}/messages/${S.msg}`, { method: "PATCH", body: JSON.stringify({ content: t, allowed_mentions: { parse: [] } }) }); S.txt = th; console.log(`수령 체크표 갱신: 받음 ${got.filter(id => want.includes(id)).length}명`); }
     }
   } catch (e) { if (e.message !== "꺼 둠") console.log("수령 체크표: " + e.message); }
   if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh, h: S.h }, null, 1) + "\n");
