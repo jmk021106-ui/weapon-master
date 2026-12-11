@@ -394,6 +394,8 @@ if (GC && dueU) {
   if (JSON.stringify(S) !== JSON.stringify(S0 || {})) fs.writeFileSync("check.json", JSON.stringify({ day: S.day, msg: S.msg, txt: S.txt, chh: S.chh, h: S.h }, null, 1) + "\n");
 }
 
+// 디스코드 상자(테두리 있는 틀) 메시지: 컴포넌트 V2 컨테이너 안에 글자를 넣어요
+const boxMsg = txt => ({ flags: 1 << 15, components: [{ type: 17, components: [{ type: 10, content: txt }] }], allowed_mentions: { parse: [] } });
 // ── 추방 기록: 감사 로그에서 새 "멤버 추방"을 찾아 이름에 "추방"이 들어간 채널에 올려요 (모두가 보는 채널) ──
 // 처음 켤 때는 예전 추방은 올리지 않고 지금부터만. 마지막으로 올린 기록 번호만 kick.json 에 저장.
 {
@@ -414,14 +416,19 @@ if (GC && dueU) {
       for (const x of ms) if (x.author && x.author.id === me.id && /^🚪 \*\*추방\*\* — .* \(@[^)]+\) · /.test(x.content)) await api(`/channels/${ch.id}/messages/${x.id}`, { method: "PATCH", body: JSON.stringify({ content: x.content.replace(/ \(@[^)]+\) · /, " · "), allowed_mentions: { parse: [] } }) });
       K.fix1 = 1;
     }
-    if (!K.hello && !DRY_RUN) { await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: "📋 추방 기록 채널이에요. 앞으로 멤버가 추방되면 여기에 표시돼요." }) }); K.hello = 1; console.log("추방 기록: 안내 글을 올렸어요"); }
+    if (!K.hello && !DRY_RUN) { await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify(boxMsg("📋 추방 기록 채널이에요. 앞으로 멤버가 추방되면 여기에 표시돼요.")) }); K.hello = 1; console.log("추방 기록: 안내 글을 올렸어요"); }
+    if (!K.fix2 && !DRY_RUN) { // 예전에 올린 일반 글을 상자 모양으로 다시 올림 (한 번만)
+      const me = await api(`/users/@me`), ms = (await api(`/channels/${ch.id}/messages?limit=30`)).filter(x => x.author && x.author.id === me.id && x.content).reverse();
+      for (const x of ms) { await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify(boxMsg(x.content)) }); await api(`/channels/${ch.id}/messages/${x.id}`, { method: "DELETE" }); await sleep(800); }
+      K.fix2 = 1; console.log(`추방 기록: 예전 글 ${ms.length}개를 상자 모양으로 바꿨어요`);
+    }
     else for (const e of ents) {
       if (BigInt(e.id) <= BigInt(K.last)) continue;
       const u = users.get(e.target_id) || {}, nm = u.global_name || u.username || "알 수 없음";
       const t = new Date(Number((BigInt(e.id) >> 22n) + 1420070400000n) + 9 * 3600e3), hm = `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
       const txt = `🚪 **추방** — ${nm} · ${hm}${e.reason ? `\n사유: ${e.reason}` : ""}`;
       if (DRY_RUN) console.log("[연습] " + txt);
-      else await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify({ content: txt, allowed_mentions: { parse: [] } }) });
+      else await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify(boxMsg(txt)) });
       K.last = e.id; console.log("추방 기록을 올렸어요");
     }
   } catch (e) { if (e.message !== "꺼 둠") console.log("추방 기록: " + (e.status === 403 ? "봇에 감사 로그 보기 권한이 필요해요" : e.message)); }
