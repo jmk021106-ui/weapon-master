@@ -785,7 +785,12 @@ $("fSave").onclick=()=>{
 /* ---------- weapon screen OCR ---------- */
 let OCRD=null;
 async function getOCRD(){if(OCRD)return OCRD;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor");try{await w.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}OCRD=w;return OCRD}
-function detCanvas(im){const W=im.width,H=im.height,x=W*.08,y=H*.3,w=W*.84,h=H*.56,c=document.createElement("canvas");c.width=Math.round(w);c.height=Math.round(h);
+/* 무기 상세 창(밝은 테두리 상자) 위치 찾기: 제작 화면(아래쪽 창)·무기 선택 화면(위쪽 창) 등 어느 화면이든 그 창만 읽어요 */
+function panelBox(src){try{const W=360,H=Math.round(src.height*W/src.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.drawImage(src,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
+  const x0=Math.floor(W*.05),x1=Math.floor(W*.95),rows=[];for(let y=Math.floor(H*.06);y<Math.floor(H*.96);y++){let n=0,t=0;for(let x=x0;x<x1;x++){const p=(y*W+x)*4,r=d[p],gg=d[p+1],b=d[p+2];t++;if(Math.min(r,gg,b)>100&&b>=r-20)n++}if(n/t>.6)rows.push(y)}
+  const cl=[];for(const y of rows){if(cl.length&&y-cl[cl.length-1][1]<=2)cl[cl.length-1][1]=y;else cl.push([y,y])}
+  let best=null;for(let i=0;i+1<cl.length;i++){const a=cl[i][1],b=cl[i+1][0];if((b-a)/H>=.2&&(!best||a>best[0]*H))best=[a/H,b/H]}return best}catch(e){return null}}
+function detCanvas(im,pb){pb=pb===undefined?panelBox(im):pb;const W=im.width,H=im.height,x=W*.08,y=pb?H*(pb[0]+.004):H*.3,w=W*.84,h=pb?H*(pb[1]-pb[0]-.008):H*.56,c=document.createElement("canvas");c.width=Math.round(w);c.height=Math.round(h);
   const g=c.getContext("2d");g.drawImage(im,x,y,w,h,0,0,c.width,c.height);const id=g.getImageData(0,0,c.width,c.height),d=id.data;
   for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])>140?0:255;d[i]=d[i+1]=d[i+2]=v}g.putImageData(id,0,0);return c}
 const PISH="ㅁ『』ㅇ0oOD?°ㅂPpRㅂ口",TISH="ㅜㅠ71ㅏㅓㅗY丁Tt";
@@ -805,7 +810,11 @@ function parseDet(raw){
   if(at&&/\./.test(at.n))o.atk=fix(at,fb);if(hp&&/\./.test(hp.n))o.hp=fix(hp,fb);
   {const bl=L.find(s=>/속\s*도/.test(s)&&/\d\.\d[A-Za-z]/.test(s));if(bl){const tk=[...bl.matchAll(/(\d{1,3}\.\d)([A-Za-z])(?![A-Za-z])/g)].map(m=>({x:m[1]+m[2],i:m.index}));
     if(tk.length>=2){o.atk=tk[0].x;o.hp=tk[1].x;if(/\d$/.test(bl.slice(0,tk[0].i)))o.atkW=.4}else if(tk.length===1){const pre=bl.slice(0,tk[0].i);if(/H\s*P|HP|ㅐ/.test(pre.slice(-6))||/\d/.test(pre.replace(/^\D*/,"").slice(0,-1)))o.hp=tk[0].x;else if(/공격력|격력/.test(pre)&&!/\d$/.test(pre))o.atk=tk[0].x}}}
-  {const v=t.match(/무기\s*가[치지]\D{0,6}(\d{3,7})/)||t.match(/@\s*(\d{5,6})/);if(v){let q=v[1];if(q.length===6&&/0$/.test(q)&&+q.slice(0,5)>=10000)q=q.slice(0,5);if(+q<200000)o.v=+q}}
+  /* 기본 속성 줄에서 단위 글자가 ?·ㅠ·ㅜ·+ 등으로 잘못 읽힌 경우: "공격 속도" 바로 앞 숫자를 HP로 */
+  {const YG=/[?ㅠㅜ+\\ㅛ¥7]/,gu=(c,dg)=>c&&/[A-Za-z]/.test(c)?rsU(c):(YG.test(c||"")||dg==="7")?rsU("Y"):dg==="2"?rsU("Z"):"";
+   if(!o.hp){const m=t.match(/(\d{1,3}\.\d)(\d?)\s*([^\s\d가-힣])?\s*공격\s*속/);if(m)o.hp=m[1]+(gu(m[3],m[2])||fb)}
+   if(!o.atk){const m=t.match(/공격력\s*(\d{1,3}\.\d)(\d?)\s*([^\s\d가-힣])?/);if(m)o.atk=m[1]+(gu(m[3],m[2])||fb)}}
+  {const v=t.match(/무기\s*가[치지]\D{0,6}(\d{3,7})/)||(L.find(l=>/@\s*\d{5,6}/.test(l)&&!/%|룬|확|등장/.test(l))||"").match(/@\s*(\d{5,6})/);if(v){let q=v[1];if(q.length===6&&/0$/.test(q)&&+q.slice(0,5)>=10000)q=q.slice(0,5);if(+q<200000)o.v=+q}}
   const sp=t.match(/공격\s*속도\s*([\d.]+)/);if(sp){let s=parseFloat(sp[1]);if(!/\./.test(sp[1])&&s>=5)s=s/10;if(s>0&&s<5)o.sp=s}
   const sec=(head,labs)=>{const s=t.search(head);if(s<0)return null;const rest=t.slice(s).replace(head,"");const e=rest.search(/특수\s*속성|특수\s*저항|보석|스킬|도면|자동|기본\s*속성/);const body=e<0?rest:rest.slice(0,e);
     const toks=[...body.matchAll(/(\S*?)\s*(\d{1,5})(?![\d.]*\s*[A-Za-z]{1}\b)/g)].map(m=>[labs.findIndex(l=>l.test(m[1]+"")),+m[2]]);const out=[null,null,null,null];
@@ -823,7 +832,7 @@ function parseDet(raw){
       const gs=[0,0,0,0];un.forEach(([k,x])=>{if(k>=0&&out[k]==null)out[k]=x});un.forEach(([k,x],j)=>{if(k>=0)return;let nx=4;for(let q=j+1;q<un.length;q++)if(un[q][0]>=0){nx=un[q][0];break}let pv2=-1;for(let q=j-1;q>=0;q--)if(un[q][0]>=0){pv2=un[q][0];break}for(let q=pv2+1;q<nx;q++)if(out[q]==null){out[q]=x;gs[q]=1;break}});
       if(out.some(x=>x!=null)){o.dv=out;o.dvg=gs}
       {let c=0;for(let i=st0;i<L.length;i++){if(/특수\s*저|자동|일괄|보석|스킬/.test(L[i]))break;if(/피\s*해|DISH|DIGH/.test(L[i]))c++}if(si>=0&&c)o.dvn=c}}}
-  let vi=L.findIndex(s=>/무기\s*가[치지]/.test(s));if(vi<0)vi=L.findIndex(s=>/@\s*\d{5}/.test(s));
+  let vi=L.findIndex(s=>/무기\s*가[치지]/.test(s));if(vi<0)vi=L.findIndex(s=>/@\s*\d{5}/.test(s)&&!/%|룬|확|등장/.test(s));
   {const m=t.match(/([가-힣A-Za-z ]{1,12}?)\s*(스킬|보석|속성)\s*감정/);if(m)o.bp={t:m[2]==="스킬"?"s":m[2]==="보석"?"g":"a",k:m[1].replace(/\s+/g," ").trim()}}
   if(vi>0)for(let i=vi-1;i>=Math.max(0,vi-3);i--){let s=L[i].replace(/(전설|일반|탁월|영웅|희귀|고급|신화|에픽)\s*$/,"").replace(/[^가-힣A-Za-z0-9\s]/g," ").replace(/\s+/g," ").trim();s=s.replace(/\s(전설|일반|탁월|영웅|희귀|고급|신화)$/,"");if((s.match(/[가-힣]/g)||[]).length>=2&&!/속성|정보|가치/.test(s)){o.n=s;break}}
   return o}
@@ -856,9 +865,9 @@ function icGemName(d,w,h){const n=w*h,[Hh,S,V]=icHSV(d,n),m=new Uint8Array(n),cx
   if(hu>=170&&hu<203)return "명중";if(hu>=203&&hu<245)return (hu<215||fi>=.75)?"냉기 저항":"냉기 피해";if(hu>=75&&hu<140)return "방어";
   if(hu>=265&&hu<335)return fi<.62?"치명타":((sa>=.72||fi>=.82)?"암흑 저항":"암흑 피해");if(hu>=335||hu<20)return (sa>=.72||fi>=.8)?"화염 저항":"화염 피해";
   if(hu>=20&&hu<62)return sa<.7?"번개 피해":(fi>=.76?"번개 저항":"회피");return null}
-function icDetect(src){const W=360,H=Math.round(src.height*W/src.width);let cur=src,cw=src.width,ch=src.height;while(cw/2>=W*1.5){const t=document.createElement("canvas");t.width=Math.round(cw/2);t.height=Math.round(ch/2);const tg=t.getContext("2d");tg.imageSmoothingQuality="high";tg.drawImage(cur,0,0,t.width,t.height);cur=t;cw=t.width;ch=t.height}
+function icDetect(src,pb){pb=pb===undefined?panelBox(src):pb;const W=360,H=Math.round(src.height*W/src.width);let cur=src,cw=src.width,ch=src.height;while(cw/2>=W*1.5){const t=document.createElement("canvas");t.width=Math.round(cw/2);t.height=Math.round(ch/2);const tg=t.getContext("2d");tg.imageSmoothingQuality="high";tg.drawImage(cur,0,0,t.width,t.height);cur=t;cw=t.width;ch=t.height}
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(cur,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
-  const [Hh,S,V]=icHSV(d,W*H),y0=Math.floor(H*.44),y1=Math.floor(H*.79),x0=Math.floor(W*.08),x1=Math.floor(W*.92),inR=p=>{const x=p%W,y=(p-x)/W;return x>=x0&&x<x1&&y>=y0&&y<y1};
+  const [Hh,S,V]=icHSV(d,W*H),y0=Math.floor(H*(pb?pb[0]:.44)),y1=Math.floor(H*(pb?pb[1]:.79)),x0=Math.floor(W*.08),x1=Math.floor(W*.92),inR=p=>{const x=p%W,y=(p-x)/W;return x>=x0&&x<x1&&y>=y0&&y<y1};
   const out={g:[],s:[]},sm=new Uint8Array(W*H),bm=new Uint8Array(W*H);
   for(let p=0;p<W*H;p++){if(!inR(p))continue;if(S[p]>.45&&V[p]>.45)sm[p]=1;if(Hh[p]>20&&Hh[p]<50&&S[p]>.3&&S[p]<.8&&V[p]>.3&&V[p]<.85)bm[p]=1}
   {const [lab,box]=icLabel(sm,W,H);for(const b of box){const ww=b.x1-b.x0+1,hh=b.y1-b.y0+1;if(ww<.08*W||ww>.16*W||hh/ww<.8||hh/ww>1.25||b.y0<=y0||b.y1+1>=y1)continue;
@@ -877,7 +886,7 @@ let VD=null,VDSTOP=false;
 $("vdPick").onclick=()=>{if(!FULL())return;$("vdFile").value="";$("vdFile").click()};
 $("vdClose").onclick=()=>{VDSTOP=true;closeSh("shVid");openSh("shForm")};
 function vSeek(v,t){return new Promise(ok=>{const done=()=>{v.removeEventListener("seeked",done);ok()};v.addEventListener("seeked",done);v.currentTime=t;setTimeout(done,3000)})}
-function vSig(c){const t=document.createElement("canvas");t.width=24;t.height=48;const g=t.getContext("2d");g.drawImage(c,c.width*.08,c.height*.3,c.width*.84,c.height*.56,0,0,24,48);const d=g.getImageData(0,0,24,48).data,o=new Uint8Array(24*48);for(let i=0;i<o.length;i++)o[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;return o}
+function vSig(c){const t=document.createElement("canvas");t.width=24;t.height=48;const g=t.getContext("2d");g.drawImage(c,c.width*.08,c.height*.12,c.width*.84,c.height*.76,0,0,24,48);const d=g.getImageData(0,0,24,48).data,o=new Uint8Array(24*48);for(let i=0;i<o.length;i++)o[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;return o}
 const vDiff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length/255};
 function vVote(R,o){R.c=R.c||{};const TL=Math.log10(pv($("tA").value)||1e15),ok=(x,lim)=>{const q=pv(x);return q>0&&Math.abs(Math.log10(q)-TL)<=lim&&/^\d{1,3}(\.\d)?[A-Za-z]$/.test(String(x))};const add=(k,x)=>{if(x==null||x==="")return;if(/^(atk|hp)/.test(k)&&!ok(x,2.5))return;if(/^dv/.test(k)&&!ok(x,4.5))return;let w=1;if(k==="n"){const r=vNameBP(x,o.bp);x=r[0];w=r[1]}if(k==="atk"&&o.atkW)w=o.atkW;const m=R.c[k]=R.c[k]||{};m[x]=(m[x]||0)+w};for(const k of ["n","v","atk","hp","sp"])add(k,o[k]);for(const k of ["a","z","dv"])if(o[k])o[k].forEach((x,i)=>add(k+i,x));if(o.dvg)o.dvg.forEach((q,i)=>{if(q&&o.dv[i]!=null){const m=R.c["dg"+i]=R.c["dg"+i]||{};m[o.dv[i]]=(m[o.dv[i]]||0)+1}});if(o.dvn)R.dvn=Math.max(R.dvn||0,o.dvn);if(o.gl&&o.gl.length)add("gl",JSON.stringify(o.gl));if(o.sl&&o.sl.length)add("sl",JSON.stringify(o.sl))}
 /* 영상 프레임을 무기별로 묶기: 가치가 보이면 새 무기, 가치 없이 이름만 보이는 프레임(넘어가는 중)은 다음 무기 이름으로 미뤄 둠 */
@@ -923,12 +932,14 @@ $("vdFile").onchange=async()=>{const f=$("vdFile").files[0];if(!f)return;VDSTOP=
   let wl=null;try{wl=await navigator.wakeLock?.request("screen")}catch(e){}
   const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(f);
   try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(()=>no(new Error("t")),15000)})}catch(e){try{wl&&wl.release()}catch(_){}msg("이 영상은 열 수 없어요. 휴대폰 화면 녹화 설정에서 영상 형식을 H.264(기본)로 바꾸거나, 사진으로 올려 주세요.");return}
+  if(!v.videoWidth||!v.videoHeight){await new Promise(r=>setTimeout(r,800))}
+  if(!v.videoWidth||!v.videoHeight){try{wl&&wl.release()}catch(_){}useLog("영상오류-코덱");msg("이 영상은 화면을 읽을 수 없어요. 고화질(H.265/HEVC) 형식으로 녹화돼서 지금 브라우저가 열지 못해요. 휴대폰 화면 녹화 설정에서 영상 형식(코덱)을 H.264로 바꿔 다시 녹화하거나, 다른 기기·브라우저로 올려 주세요.");return}
   const D=v.duration,c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext("2d");
   const VS={G:[],cur:null,stash:[]},G=VS.G;let prev=null,n=0,icHot=false;
   for(let k=0,t=.2;t<D&&!VDSTOP;k++,t=.2+k*.25){await vSeek(v,t);g.drawImage(v,0,0,c.width,c.height);$("vdBarI").style.width=(t/D*100).toFixed(0)+"%";
     if(k%2){/* 사이 프레임은 보석·스킬 그림만 봐요 (빨리 넘긴 영상 대비). 바로 앞 화면에 보석·스킬이 보였을 때만 */if(!icHot)continue;try{const ic=icDetect(c);if(VS.cur&&(ic.g.length||ic.s.length))vVote(VS.cur,{gl:ic.g,sl:ic.s})}catch(e){}continue}
     const sg=vSig(c);if(prev&&vDiff(sg,prev)<.015)continue;prev=sg;n++;msg(`영상 읽는 중… ${Math.round(t/D*100)}% · 찾은 무기 ${G.length}개`);
-    let txt="";try{txt=(await ocr.recognize(detCanvas(c))).data.text}catch(e){}const po=parseDet(txt);icHot=/보석|스킬/.test(txt);try{const ic=icDetect(c);po.gl=ic.g;po.sl=ic.s;if(ic.g.length||ic.s.length)icHot=true}catch(e){}vFeed(VS,po)}
+    const pb=panelBox(c);let txt="";try{txt=(await ocr.recognize(detCanvas(c,pb))).data.text}catch(e){}const po=parseDet(txt);icHot=/보석|스킬/.test(txt);try{const ic=icDetect(c,pb);po.gl=ic.g;po.sl=ic.s;if(ic.g.length||ic.s.length)icHot=true}catch(e){}vFeed(VS,po)}
   URL.revokeObjectURL(v.src);try{wl&&wl.release()}catch(e){}if(VDSTOP)return;
   VD=vFinish(VS);$("vdBarI").style.width="100%";
   if(!VD.length){msg("무기를 찾지 못했어요. 무기 상세 화면(무기 가치가 보이는 화면)을 천천히 넘기며 녹화해 주세요.");return}
