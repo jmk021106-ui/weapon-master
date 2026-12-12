@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "채널 ID"
+        description: "채널 ID 또는 채널 이름(일부)"
         required: true
       files:
         description: "올릴 파일 (쉼표로 구분, 저장소 경로)"
@@ -29,13 +29,18 @@ jobs:
       - name: 디스코드에 올리기
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          GUILD_ID: ${{ secrets.GUILD_ID }}
           CHANNEL: ${{ inputs.channel }}
           FILES: ${{ inputs.files }}
           TEXT: ${{ inputs.text }}
           MSG: ${{ inputs.message }}
         run: |
           set -e
-          [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]] || { echo "채널 ID 형식 오류"; exit 1; }
+          if ! [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]]; then
+            want=$(echo "$CHANNEL" | tr 'A-Z' 'a-z' | sed 's/[[:space:]_|·-]//g')
+            CHANNEL=$(curl -s -H "Authorization: Bot $DISCORD_TOKEN" "https://discord.com/api/v10/guilds/$GUILD_ID/channels" | jq -r --arg w "$want" '[.[] | select(.type==0 or .type==5) | select((.name|ascii_downcase|gsub("[\\s_|·-]";"")) | contains($w))][0].id // empty')
+            [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]] || { echo "채널을 이름으로 못 찾았어요"; exit 1; }
+          fi
           args=(); i=0; att='[]' 
           IFS=',' read -ra FS <<< "$FILES"
           for f in "${FS[@]}"; do f="$(echo "$f" | xargs)"; [[ "$f" == announce/* && -f "$f" ]] || { echo "파일 없음: $f"; exit 1; }; args+=(-F "files[$i]=@$f"); att=$(jq -c --argjson i $i --arg n "$(basename "$f")" '. + [{id:$i,filename:$n}]' <<< "$att"); i=$((i+1)); done
