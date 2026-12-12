@@ -38,7 +38,7 @@ jobs:
           set -e
           if ! [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]]; then
             want=$(echo "$CHANNEL" | tr 'A-Z' 'a-z' | sed 's/[[:space:]_|·-]//g')
-            CHANNEL=$(curl -s -H "Authorization: Bot $DISCORD_TOKEN" "https://discord.com/api/v10/guilds/$GUILD_ID/channels" | jq -r --arg w "$want" '[.[] | select(.type==0 or .type==5) | select((.name|ascii_downcase|gsub("[\\s_|·-]";"")) | contains($w))][0].id // empty')
+            CHANNEL=$(curl -s -H "Authorization: Bot $DISCORD_TOKEN" "https://discord.com/api/v10/guilds/$GUILD_ID/channels" | jq -r --arg w "$want" '[.[] | select(.type==0 or .type==5) | select((.name|ascii_downcase|gsub("[ _|·-]";"")) | contains($w))][0].id // empty')
             [[ "$CHANNEL" =~ ^[0-9]{15,22}$ ]] || { echo "채널을 이름으로 못 찾았어요 (봇이 볼 수 있는 채널 $(curl -s -H "Authorization: Bot $DISCORD_TOKEN" "https://discord.com/api/v10/guilds/$GUILD_ID/channels" | jq "[.[]|select(.type==0 or .type==5)]|length")개)"; exit 1; }
           fi
           args=(); i=0; att='[]' 
