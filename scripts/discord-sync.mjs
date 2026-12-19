@@ -463,3 +463,11 @@ const codeMsg = txt => ({ content: "```\n" + String(txt).replace(/\*\*/g, "").re
   } catch (e) { if (e.message !== "꺼 둠") console.log("추방 기록: " + (e.status === 403 ? "봇에 감사 로그 보기 권한이 필요해요" : e.message)); }
   if (JSON.stringify(K) !== JSON.stringify(K0 || {})) fs.writeFileSync("kick.json", JSON.stringify(K, null, 1) + "\n");
 }
+
+// (임시 확인) 가입 신청 목록을 봇이 볼 수 있는지 — 결과 개수·상태만 로그
+if (process.env.FULL_RUN === "1" || process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
+  for (const q of ["status=SUBMITTED&limit=10", "limit=10"]) {
+    try { const r = await api(`/guilds/${GUILD_ID}/requests?${q}`); console.log(`가입 신청 확인(${q}): 성공, ${(r.guild_join_requests || r.requests || (Array.isArray(r) ? r : [])).length}건`); }
+    catch (e) { console.log(`가입 신청 확인(${q}): 실패 ${e.status || "?"}`); }
+  }
+}
