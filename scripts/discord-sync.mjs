@@ -443,6 +443,23 @@ const codeMsg = txt => ({ content: "```\n" + String(txt).replace(/\*\*/g, "").re
       else await api(`/channels/${ch.id}/messages`, { method: "POST", body: JSON.stringify(codeMsg(txt)) });
       K.last = e.id; console.log("추방 기록을 올렸어요");
     }
+    // 추방됐던 사람이 다시 들어오면 관리자에게 DM (아이디는 가려서 저장, 감사 로그에 남은 추방 기준)
+    {
+      K.kk = K.kk || {};
+      const kday = e => new Date(Number((BigInt(e.id) >> 22n) + 1420070400000n)).toISOString();
+      for (const e of ents) { const h = sha("kick:" + e.target_id).slice(0, 16), d = kday(e); if (!K.kk[h] || K.kk[h].d < d) K.kk[h] = { d }; }
+      const admins = [...tiers.entries()].filter(([, x]) => x.tier === "ADMIN" && !x.extra).map(([id]) => id);
+      const kst = iso => { const t = new Date(Date.parse(iso) + 9 * 3600e3); return `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${String(t.getUTCHours()).padStart(2, "0")}:${String(t.getUTCMinutes()).padStart(2, "0")}`; };
+      for (const mb of members) {
+        const h = sha("kick:" + mb.user.id).slice(0, 16), k = K.kk[h];
+        if (!k || k.a || !mb.joined_at || mb.joined_at < k.d) continue;
+        const nm = mb.nick || mb.user.global_name || mb.user.username;
+        const txt = `⚠ **추방됐던 사람이 다시 들어왔어요**\n${nm} (@${mb.user.username}) · 추방 ${kst(k.d)} · 다시 들어옴 ${kst(mb.joined_at)}${mb.pending ? " · 아직 가입 절차 중" : ""}`;
+        let ok = 0;
+        for (const a of admins) { if (DRY_RUN) { console.log("[연습] DM: " + txt.split("\n")[1]); ok = 1; continue; } try { const dc = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: a }) }); await api(`/channels/${dc.id}/messages`, { method: "POST", body: JSON.stringify({ content: txt }) }); ok = 1; await sleep(1000); } catch (e) { console.log(`재가입 알림 DM 실패 (${e.status || "?"})`); } }
+        if (ok) { k.a = 1; console.log("추방됐던 사람 재가입 알림을 보냈어요"); }
+      }
+    }
   } catch (e) { if (e.message !== "꺼 둠") console.log("추방 기록: " + (e.status === 403 ? "봇에 감사 로그 보기 권한이 필요해요" : e.message)); }
   if (JSON.stringify(K) !== JSON.stringify(K0 || {})) fs.writeFileSync("kick.json", JSON.stringify(K, null, 1) + "\n");
 }
