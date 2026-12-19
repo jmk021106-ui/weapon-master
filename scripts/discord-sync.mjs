@@ -402,7 +402,7 @@ const codeMsg = txt => ({ content: "```\n" + String(txt).replace(/\*\*/g, "").re
 // 처음 켤 때는 예전 추방은 올리지 않고 지금부터만. 마지막으로 올린 기록 번호만 kick.json 에 저장.
 {
   const CFG = { channel: "추방", ...(ADM.kick || {}) };
-  const K0 = readJson("kick.json", null), K = { ...(K0 || {}) };
+  const K0 = readJson("kick.json", null), K = JSON.parse(JSON.stringify(K0 || {}));
   try {
     if (CFG.off) throw new Error("꺼 둠");
     const chs = await api(`/guilds/${GUILD_ID}/channels`);
@@ -459,15 +459,24 @@ const codeMsg = txt => ({ content: "```\n" + String(txt).replace(/\*\*/g, "").re
         for (const a of admins) { if (DRY_RUN) { console.log("[연습] DM: " + txt.split("\n")[1]); ok = 1; continue; } try { const dc = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: a }) }); await api(`/channels/${dc.id}/messages`, { method: "POST", body: JSON.stringify({ content: txt }) }); ok = 1; await sleep(1000); } catch (e) { console.log(`재가입 알림 DM 실패 (${e.status || "?"})`); } }
         if (ok) { k.a = 1; console.log("추방됐던 사람 재가입 알림을 보냈어요"); }
       }
+      // 가입 신청(승인 전) 단계에서도 확인: 신청자가 예전에 추방된 사람이면 관리자에게 DM (봇에 "멤버 추방하기" 권한 필요, 추방·승인은 안 함)
+      try {
+        const rq = await api(`/guilds/${GUILD_ID}/requests?status=SUBMITTED&limit=100`);
+        const items = rq.guild_join_requests || rq.requests || (Array.isArray(rq) ? rq : []);
+        K.rq = K.rq || [];
+        for (const it of items) {
+          const u = it.user || {}, uid = it.user_id || u.id; if (!uid) continue;
+          const h = sha("kick:" + uid).slice(0, 16), k = K.kk[h], rid = sha("rq:" + (it.id || uid) + ":" + (it.created_at || "")).slice(0, 12);
+          if (!k || k.r || K.rq.includes(rid)) continue;
+          const nm = u.global_name || u.username || "알 수 없음";
+          const txt = `⚠ **추방됐던 사람이 가입 신청했어요** (아직 승인 전)\n${nm}${u.username ? ` (@${u.username})` : ""} · 추방 ${kst(k.d)}${it.created_at ? ` · 신청 ${kst(it.created_at)}` : ""}`;
+          let ok = 0;
+          for (const a of admins) { if (DRY_RUN) { console.log("[연습] DM: " + txt); ok = 1; continue; } try { const dc = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: a }) }); await api(`/channels/${dc.id}/messages`, { method: "POST", body: JSON.stringify({ content: txt }) }); ok = 1; await sleep(1000); } catch (e) { console.log(`가입 신청 알림 DM 실패 (${e.status || "?"})`); } }
+          if (ok) { k.r = 1; K.rq.push(rid); K.rq = K.rq.slice(-100); console.log("추방됐던 사람 가입 신청 알림을 보냈어요"); }
+        }
+      } catch (e) { if (e.status !== 403) console.log(`가입 신청 목록 확인 실패 (${e.status || "?"})`); }
     }
   } catch (e) { if (e.message !== "꺼 둠") console.log("추방 기록: " + (e.status === 403 ? "봇에 감사 로그 보기 권한이 필요해요" : e.message)); }
   if (JSON.stringify(K) !== JSON.stringify(K0 || {})) fs.writeFileSync("kick.json", JSON.stringify(K, null, 1) + "\n");
 }
 
-// (임시 확인) 가입 신청 목록을 봇이 볼 수 있는지 — 결과 개수·상태만 로그
-if (process.env.FULL_RUN === "1" || process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
-  for (const q of ["status=SUBMITTED&limit=10", "limit=10"]) {
-    try { const r = await api(`/guilds/${GUILD_ID}/requests?${q}`); console.log(`가입 신청 확인(${q}): 성공, ${(r.guild_join_requests || r.requests || (Array.isArray(r) ? r : [])).length}건`); }
-    catch (e) { console.log(`가입 신청 확인(${q}): 실패 ${e.status || "?"}`); }
-  }
-}
