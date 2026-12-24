@@ -257,7 +257,7 @@ img.ic{border-radius:5px;object-fit:cover}
     <input id="target" type="number" value="50000" step="1000">
     <button class="go" id="run">계산</button>
   </div>
-  <div class="row savedrow"><div class="saved" id="saved" role="status"></div><button class="small" id="saveBtn" type="button">저장</button></div>
+  <div class="row savedrow"><div class="saved" id="saved" role="status"></div><button class="small" id="saveBtn" type="button">저장</button><button class="small" id="recBtn" type="button" hidden>● 녹화 시작</button></div>
 </header>
 <div class="notice" id="notice" hidden></div>
 <nav class="tabs" id="tabs">
@@ -1394,6 +1394,7 @@ function instSetup(){if(!(TIER==="VVIP"||TIER==="ADMIN")||STANDALONE)return;if(!
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});instShow()}
 function instShow(){$("instBtn").hidden=!((TIER==="VVIP"||TIER==="ADMIN")&&!STANDALONE&&(INSTP||IOS))}
 $("instBtn").onclick=async()=>{if(INSTP){INSTP.prompt();try{await INSTP.userChoice}catch(_){}INSTP=null;instShow()}else alert("아이폰은 Safari 아래쪽 공유 버튼(□↑)을 누르고 '홈 화면에 추가'를 고르면 앱처럼 설치돼요.")};
+(function(){const b=$("recBtn");if(!b||!window.AndroidRec)return;b.hidden=false;const L=()=>{b.textContent=AndroidRec.isRecording()?"■ 녹화 중지":"● 녹화 시작"};L();setInterval(L,1000);b.onclick=()=>{if(AndroidRec.isRecording())AndroidRec.stopRecord();else AndroidRec.startRecord()};window.onRecordSaved=n=>{$("saved").textContent=n?"녹화 저장: "+n+" (갤러리 Movies/무기마스터)":"녹화를 취소했어요";L()}})();
 
 /* ---------- 오류 기록 ---------- */
 let ERRN=0;function errLog(m){if(ERRN++>=3)return;const g=window.goatcounter;if(!g||!g.count)return;try{g.count({path:"오류/"+String(m).slice(0,80),title:"오류: "+String(m).slice(0,80)+" · "+(PAGE||"")+" · "+(TIER||""),event:true})}catch(_){}}
