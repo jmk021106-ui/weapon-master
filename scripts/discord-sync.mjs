@@ -391,6 +391,8 @@ if (GC && dueU) {
         console.log(`새 수령 체크표를 올렸어요 (#${ch.name})`);
       }
     } else {
+      /* 같은 표가 두 번 올라간 경우(실행이 겹칠 때) 지금 표만 남기고 지워요 */
+      try { const rec = await api(`/channels/${ch.id}/messages?limit=30`); for (const x of rec) if (x.author && x.author.id === me.id && x.id !== S.msg && String(x.content || "").startsWith("📋 **보스카드 수령 체크**")) { if (DRY_RUN) { console.log("[연습] 겹친 체크표 지움"); continue; } await api(`/channels/${ch.id}/messages/${x.id}`, { method: "DELETE" }); console.log("겹쳐 올라간 체크표를 지웠어요"); await sleep(500); } } catch (e) { console.log(`겹친 체크표 확인 실패 (${e.status || "?"})`); }
       const us = await api(`/channels/${ch.id}/messages/${S.msg}/reactions/${E}?limit=100`);
       const got = us.map(u => u.id).filter(id => id !== me.id);
       const t = body(got), th = S.txt;
