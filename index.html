@@ -427,6 +427,11 @@ img.ic{border-radius:5px;object-fit:cover}
       <div class="row" style="gap:6px;margin-top:6px"><button type="button" class="small" id="ntPrev">미리보기</button><button type="button" class="small" id="ntPush">모두에게 바로 적용</button><button type="button" class="small" id="ntCopy">적용용 복사</button></div>
       <p class="note" id="ntMsg" style="color:var(--gold)"></p>
       </details>
+      <details id="duBox"><summary><i>🔁</i>속성 피해 단위 한꺼번에 바꾸기<small>영상 등록 단위 오류용</small></summary>
+        <p class="note" style="color:#ff7a5a"><b>⚠ 주의</b>: 모든 무기의 속성 피해(냉기·화염·번개·암흑) 중 고른 단위를 한꺼번에 바꿔요. 숫자는 그대로 두고 단위 글자만 바뀌어요. 맞게 들어간 무기까지 같이 바뀌니, 꼭 확인하고 쓰세요. 되돌리기는 없어요.</p>
+        <div class="setgrid" style="grid-template-columns:max-content minmax(0,160px)"><label for="duFrom">지금 단위</label><select id="duFrom"></select><label for="duTo">바꿀 단위</label><select id="duTo"></select></div>
+        <p class="note" id="duNote" style="color:var(--gold)"></p><button type="button" id="duGo" class="ghost" style="margin-top:8px">단위 바꾸기</button>
+      </details>
       <details id="fixBox"><summary><i>🛠</i>무기 수치 바로잡기<small>수치 이상할 때</small></summary>
         <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 그 무기의 공격력·속성 피해·HP를 바로잡아요. 다른 무기는 바뀌지 않아요.</p>
         <div class="setgrid" style="grid-template-columns:max-content minmax(0,260px)"><label for="fixW">무기</label><select id="fixW" style="width:100%;max-width:260px"></select><label for="fixA">지금 공격력</label><input id="fixA" type="text" placeholder="예: 40.1P" autocomplete="off"><label for="fixH">지금 HP</label><input id="fixH" type="text" placeholder="예: 103.6P" autocomplete="off"></div>
@@ -1788,6 +1793,18 @@ function syncTL(){showTV();syncL("tA","tL",lvAtk,325.6e15,739);syncL("tH","tLH",
 [["tL","tA",lvAtk],["tLH","tH",lvHp]].forEach(([lid,vid,fn])=>$(lid).addEventListener("change",()=>{const L=Math.round(+$(lid).value);if(!(L>=1&&L<=3000))return;$(lid).value=L;$(lid).classList.remove("need");$(vid).value=fmtL(fn(L));showTV();rescale();save();calc()}));
 $("tA").addEventListener("change",syncTL);$("tH").addEventListener("change",syncTL);
 $("tA").addEventListener("change",rescale);$("tH").addEventListener("change",rescale);$("fixGo").onclick=fixScale;
+/* 속성 피해 단위 한꺼번에 바꾸기 */
+function duUnits(){const c={};for(const w of st.w)for(const t of (w.dv||[])){const m=String(t||"").trim().match(/^[\d.]+\s*([A-Za-z]{1,2})$/);if(m)c[m[1]]=(c[m[1]]||0)+1}return c}
+function duDraw(){const c=duUnits(),ks=Object.keys(c).sort((a,b)=>(UNIT[a]??99)-(UNIT[b]??99));
+  $("duFrom").innerHTML=ks.length?ks.map(u=>`<option value="${esc(u)}">${esc(u)} (${c[u]}칸)</option>`).join(""):`<option value="">속성 피해가 없어요</option>`;
+  $("duTo").innerHTML=Object.keys(UNIT).filter(u=>u.length===1&&u===u.toUpperCase()).map(u=>`<option value="${u}">${u}</option>`).join("");
+  if(ks.length){const f=ks[0],i=Object.keys(UNIT).indexOf(f),n=Object.keys(UNIT)[i+1];if(n)$("duTo").value=n}duNote()}
+function duNote(){const f=$("duFrom").value,t=$("duTo").value;if(!f){$("duNote").textContent="";return}let n=0;const ws=new Set();for(const w of st.w)(w.dv||[]).forEach(x=>{if(new RegExp("^[\\d.]+\\s*"+f+"$").test(String(x||"").trim())){n++;ws.add(w.n)}});$("duNote").textContent=`무기 ${ws.size}개의 속성 피해 ${n}칸: ${f} → ${t}`}
+$("duBox").addEventListener("toggle",()=>{if($("duBox").open)duDraw()});$("duFrom").onchange=duNote;$("duTo").onchange=duNote;
+$("duGo").onclick=()=>{const f=$("duFrom").value,t=$("duTo").value;if(!f||!t||f===t)return;
+  if(!confirm(`⚠ 모든 무기의 속성 피해 단위 ${f}를 ${t}로 바꿀까요?\n맞게 들어간 무기도 같이 바뀌고, 되돌릴 수 없어요.`))return;
+  let n=0;const re=new RegExp("^([\\d.]+)\\s*"+f+"$");for(const w of st.w)if(Array.isArray(w.dv))w.dv=w.dv.map(x=>{const m=String(x||"").trim().match(re);if(m){n++;return m[1]+t}return x});
+  save();drawList();duDraw();$("duNote").textContent=`속성 피해 ${n}칸의 단위를 ${f} → ${t}로 바꿨어요.`};
 const UNIT_IDS=["tA","tH","fAtk","fHp","v0","v1","v2","v3"];
 function uAsk(v){const m=String(v||"").trim().match(/^[\d.]+\s*([A-Za-z]{1,2})$/);if(!m)return "";const u=m[1];if(UNIT[u]!=null||UX.no.includes(u))return "";
   if(u.length===2)return u;
