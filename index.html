@@ -428,7 +428,7 @@ img.ic{border-radius:5px;object-fit:cover}
       <p class="note" id="ntMsg" style="color:var(--gold)"></p>
       </details>
       <details id="fixBox"><summary><i>🛠</i>무기 수치 바로잡기<small>수치 이상할 때</small></summary>
-        <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 모든 무기의 공격력·속성 피해·HP를 같은 비율로 바로잡아요.</p>
+        <p class="note">무기 하나를 고르고, 게임 상세 화면의 지금 공격력·HP를 넣으면 그 무기의 공격력·속성 피해·HP를 바로잡아요. 다른 무기는 바뀌지 않아요.</p>
         <div class="setgrid" style="grid-template-columns:max-content minmax(0,260px)"><label for="fixW">무기</label><select id="fixW" style="width:100%;max-width:260px"></select><label for="fixA">지금 공격력</label><input id="fixA" type="text" placeholder="예: 40.1P" autocomplete="off"><label for="fixH">지금 HP</label><input id="fixH" type="text" placeholder="예: 103.6P" autocomplete="off"></div>
         <p class="note" id="fixNote" style="color:var(--gold)"></p><button type="button" id="fixGo" class="ghost" style="margin-top:8px">바로잡기</button>
       
@@ -778,7 +778,7 @@ $("fCancel").onclick=()=>{if(syn&&syn.keep){syn=null;$("sRes").hidden=true;$("sy
 $("fSave").onclick=()=>{
   const n=$("fName").value.trim(),v=+$("fVal").value,wasEdit=!!form.edit;
   if(!n||!v){$("fMsg").textContent="이름과 무기 가치는 꼭 넣어 주세요.";$(n?"fVal":"fName").focus();return}
-  const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:getV().map(x=>x?1:0),dv:getV(),z:getZ(),a:getA(),atk:$("fAtk").value.trim(),hp:$("fHp").value.trim(),sp:+$("fSp").value>0?+$("fSp").value:"",fu:[...form.f],r:$("fRank").checked};{const old=form.edit&&st.w.find(x=>x.id===form.edit),L=Math.round(+$("tL").value||0);if(old&&old.tl>0&&JSON.stringify(old.dv||[])===JSON.stringify(obj.dv))obj.tl=old.tl;else if(L>0)obj.tl=L}
+  const obj={id:form.edit||Math.random().toString(36).slice(2),n,v,g:[...form.g],s:[...form.s],d:getV().map(x=>x?1:0),dv:getV(),z:getZ(),a:getA(),atk:$("fAtk").value.trim(),hp:$("fHp").value.trim(),sp:+$("fSp").value>0?+$("fSp").value:"",fu:[...form.f],r:$("fRank").checked};{const old=form.edit&&st.w.find(x=>x.id===form.edit),L=Math.round(+$("tL").value||0);if(old&&old.tl>0&&JSON.stringify(old.dv||[])===JSON.stringify(obj.dv))obj.tl=old.tl;else if(L>0)obj.tl=L;const LH=Math.round(+$("tLH").value||0);if(old&&old.th>0&&old.hp===obj.hp)obj.th=old.th;else if(LH>0)obj.th=LH}
   let clrS=false;if(st.sample&&!wasEdit&&!(syn&&syn.keep)){st.w=[];st.m=(st.m||[]).map(()=>0);st.h=[];delete st.u;st.sample=false;clrS=true}
   const wasSyn=!!(syn&&syn.keep===obj.id);if(!wasSyn)delete st.u;else st.u={w:JSON.parse(JSON.stringify(st.w)),m:[...st.m],h:JSON.parse(JSON.stringify(st.h||[]))};
   const i=st.w.findIndex(x=>x.id===obj.id);if(i>=0)st.w[i]=obj;else st.w.push(obj);applySyn(obj);
@@ -1759,7 +1759,7 @@ function rescale(){
     st.w.forEach(x=>{let ch=false;
       if(ra!==1){const a=pv(x.atk);if(a>0){x.atk=fmtS(a*ra);ch=true}if(Array.isArray(x.dv))x.dv=x.dv.map(t=>{const v=pv(t);if(v>0){ch=true;return fmtS(v*ra)}return t})}
       if(rh!==1){const p=pv(x.hp);if(p>0){x.hp=fmtS(p*rh);ch=true}}
-      if(ch)n++});
+      if(ch){n++;const L=Math.round(+$("tL").value||0),LH=Math.round(+$("tLH").value||0);if(ra!==1&&x.tl>0&&L>0)x.tl=L;if(rh!==1&&x.th>0&&LH>0)x.th=LH}});
     $("trMsg").textContent=n?`특성 변화에 맞춰 무기 ${n}개의 공격력·속성 피해·HP를 같은 비율로 바꿨어요.`:"";
     drawList()}
   if(ta>0&&hasU($("tA").value))PREV.ta=ta;if(th>0&&hasU($("tH").value))PREV.th=th;
@@ -1769,9 +1769,11 @@ function fixScale(){
   const na=pv($("fixA").value),nh=pv($("fixH").value),oa=pv(x.atk),oh=pv(x.hp);
   if(!(hasU($("fixA").value)&&hasU($("fixH").value))){$("trMsg").textContent="공격력·HP를 단위까지 넣어 주세요.";return}
   if(!(oa>0&&oh>0)){$("trMsg").textContent="고른 무기에 공격력·HP가 저장돼 있지 않아요.";return}
-  const ra=na/oa,rh=nh/oh;let n=0;
-  st.w.forEach(w=>{let ch=false;const a=pv(w.atk);if(a>0){w.atk=fmtS(a*ra);ch=true}if(Array.isArray(w.dv))w.dv=w.dv.map(t=>{const v=pv(t);if(v>0){ch=true;return fmtS(v*ra)}return t});const p=pv(w.hp);if(p>0){w.hp=fmtS(p*rh);ch=true}if(ch)n++});
-  $("trMsg").textContent=`무기 ${n}개의 공격력·속성 피해·HP를 바로잡았어요.`;$("fixA").value="";$("fixH").value="";save();drawList();
+  /* 무기마다 등록한 때가 달라서, 고른 무기만 바로잡아요 (다른 무기까지 같은 비율로 바꾸면 이미 맞는 무기가 틀어져요) */
+  const ra=na/oa,rh=nh/oh,w=x;
+  w.atk=fmtS(oa*ra);if(Array.isArray(w.dv))w.dv=w.dv.map(t=>{const v=pv(t);return v>0?fmtS(v*ra):t});w.hp=fmtS(oh*rh);
+  {const L=Math.round(+$("tL").value||0),LH=Math.round(+$("tLH").value||0);if(L>0)w.tl=L;if(LH>0)w.th=LH}
+  $("trMsg").textContent=`${w.n}의 공격력·속성 피해·HP를 바로잡았어요. 다른 무기는 그대로예요.`;$("fixA").value="";$("fixH").value="";save();drawList();
 }
 function drawFix(){const ok=w=>pv(w.atk)>0&&pv(w.hp)>0,v=$("fixW").value,L=[...st.w].sort((a,b)=>ok(b)-ok(a)||b.v-a.v);
   $("fixW").innerHTML=(L.length?`<option value="">무기 선택…</option>`:`<option value="">등록한 무기가 없어요</option>`)+L.map(w=>`<option value="${w.id}"${ok(w)?"":" disabled"}>${esc(w.n)}${ok(w)?"":" (공격력·HP 없음)"}</option>`).join("");if(v)$("fixW").value=v;
