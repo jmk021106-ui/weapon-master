@@ -194,6 +194,7 @@ for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
   const md = d => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
   const dleft = d => Math.round((Date.parse(d) - Date.parse(todayKST)) / 864e5);
   let ok = 0, fail = 0;
+  const ENDED = [];
   for (const [id, x] of tiers) {
     if (x.tier === "ADMIN" || x.extra) continue;
     const e = effExp(x.k), real = e && e < "9999" ? e : "", r = N[x.k] || {};
@@ -208,6 +209,7 @@ for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
     } else if (real && x.st === "exp" && r.end !== real && day) {
       text = `무기마스터 합성 추천기 이용 기간(${md(real)}까지)이 끝나서 입장 코드가 잠겼어요.\n연장하면 같은 코드로 바로 다시 쓸 수 있어요. 관리자에게 문의해 주세요.`;
       mark = { ...r, e: real, end: real };
+      ENDED.push(`${x.name} (${x.tier}, ${md(real)}까지)`);
     }
     if (!mark) { if (!N[x.k]) N[x.k] = { e: real }; continue; }
     if (text && !DRY_RUN) {
@@ -220,6 +222,11 @@ for (const [id, { tier, name, k, rev, st, extra }] of tiers) {
   const so = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
   if (init || JSON.stringify(so(N)) !== JSON.stringify(so(N0 || {}))) fs.writeFileSync("notified.json", JSON.stringify(so(N), null, 1) + "\n");
   if (ok || fail) console.log(`기한 알림 DM 성공 ${ok} / 실패 ${fail}`);
+  if (ENDED.length) {
+    const admins = [...tiers.entries()].filter(([, x]) => x.tier === "ADMIN" && !x.extra).map(([id]) => id);
+    const msg = `⏰ **이용 기간이 끝난 멤버 ${ENDED.length}명** (입장 코드 잠김)\n${ENDED.map(n => "· " + n).join("\n")}`;
+    for (const a of admins) { if (DRY_RUN) { console.log("[연습] 관리자 DM: " + msg.split("\n")[0]); continue; } try { const dc = await api(`/users/@me/channels`, { method: "POST", body: JSON.stringify({ recipient_id: a }) }); await api(`/channels/${dc.id}/messages`, { method: "POST", body: JSON.stringify({ content: msg, allowed_mentions: { parse: [] } }) }); await sleep(1200); } catch (e) { console.log(`만료 알림 관리자 DM 실패 (${e.status || "?"})`); } }
+  }
 }
 // 등급이 없어진 사람은 안내 기록도 지워서, 나중에 다시 등급을 받으면 다시 안내합니다.
 const keep = new Set([...tiers.values()].filter(x => x.st === "ok" || x.st === "dev").map(x => x.k));
@@ -368,7 +375,7 @@ if (GC && dueU) {
             S.h = { ...(S.h || {}), [S.day]: { c: us.map(u => u.id).filter(id => id !== me.id).map(hid), w: want.map(hid) } };
             const days = Object.keys(S.h).sort().reverse(); for (const d of days.slice(10)) delete S.h[d];
             const miss3 = want.filter(id => { const h = hid(id); let n = 0; for (const d of days.slice(0, 10)) { const r = S.h[d]; if (r && r.w.includes(h) && !r.c.includes(h)) n++; else break; } return n === 3; });
-            if (miss3.length) {
+            if (miss3.length && false) { // 관리자 요청(12/29): 3일 연속 미체크 DM은 보내지 않아요
               const names = miss3.map(id => who.get(id) || "?");
               console.log(`3일 연속 체크 안 함: ${miss3.length}명`);
               const admins = [...tiers.entries()].filter(([, x]) => x.tier === "ADMIN" && !x.extra).map(([id]) => id);
