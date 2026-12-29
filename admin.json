@@ -15,10 +15,7 @@
   "vip": "VIP",
   "vvip": "VVIP"
  },
- "oldp": {
-  "3b7798189034c8b37f15ccd4": 5000,
-  "46e42e1889dd04bedba17af3": 5000
- },
+ "oldp": {},
  "price": {
   "VIP": 10000,
   "VVIP": 30000
