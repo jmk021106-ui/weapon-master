@@ -1223,10 +1223,12 @@ function prevHTML(a,b){
   const U2=q=>{if(!(q>0))return "0";const e=Math.floor(Math.log10(q)),k=Object.entries(UNIT).filter(([u,p])=>p<=e).pop();const m=k?q/10**k[1]:q;return (m>=10?String(Math.floor(m)):(Math.floor(m*10)/10).toFixed(1))+(k?k[0]:"")},N2=q=>String(Math.floor(q)),row=(cls,items)=>items.length?`<div class="pvh">${cls}</div><div class="pvr">${items.join("")}</div>`:"";
   const it=(lab,col,r)=>r?`<span style="color:${col}">${lab} ${r}</span>`:null;
   const A0=baseAZ(a),B0=baseAZ(b),sp=x=>spOf(x)||1;
-  const base=[it("공격력","#fff",rng([pv(a.atk),pv(b.atk)],U2)),it("HP","#fff",rng([pv(a.hp),pv(b.hp)],U2))].filter(Boolean);
+  /* 게임 미리보기와 같게: 공격력은 다른 무기 몸체로 가면 (상대 공속 ÷ 자기 공속)배, 속성 피해는 (자기 공속 ÷ 상대 공속)배로 바뀌어요 */
+  const sa=sp(a),sb=sp(b),xA=[pv(a.atk),pv(a.atk)*sb/sa],xB=[pv(b.atk),pv(b.atk)*sa/sb];
+  const base=[it("공격력","#fff",rng(xA.concat(xB),U2)),it("HP","#fff",rng([pv(a.hp),pv(b.hp)],U2))].filter(Boolean);
   const AC=["#c8f56b","#c8f56b","#c8f56b","#c8f56b"],DC=["#5ec8ff","#ff7a5a","#ffd84a","#b98cff"];
   const add=GL_A.map((n,i)=>it(n,AC[i],rng([A0.a[i],B0.a[i]],N2))).filter(Boolean);
-  const dmg=GL_D.map((n,i)=>it(n,DC[i],rng([(a.d||[])[i]&&dvB(a,i)>1e-20?dvB(a,i):0,(b.d||[])[i]&&dvB(b,i)>1e-20?dvB(b,i):0],U2))).filter(Boolean);
+  const dmg=GL_D.map((n,i)=>it(n,DC[i],rng((()=>{const va=(a.d||[])[i]&&dvB(a,i)>1e-20?dvB(a,i):0,vb=(b.d||[])[i]&&dvB(b,i)>1e-20?dvB(b,i):0;return [va,va*sa/sb,vb,vb*sb/sa]})(),U2))).filter(Boolean);
   const res=GL_Z.map((n,i)=>it(n,DC[i],rng([A0.z[i],B0.z[i]],N2))).filter(Boolean);
   const fu=[...new Set([...(a.fu||[]),...(b.fu||[])])];
   const pool=k=>{const L=[...(a[k]||[]),...(b[k]||[])];const c={};L.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c)},gp=pool("g"),sk=pool("s");
