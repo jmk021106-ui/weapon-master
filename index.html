@@ -788,20 +788,53 @@ let OCRD=null;
 let OCRB=null;async function getOCRB(){if(OCRB)return OCRB;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("eng");try{await w.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789.HPKMBTEZYSLXDCNAFGJORUVQWImbpeylxc"})}catch(e){}OCRB=w;return OCRB}
 let VTE=null,VU={},NCC=new Map();function vteAdd(u){if(UNIT[u]==null||!/[A-Z]/.test(u))return;VU[u]=(VU[u]||0)+1;const b=Object.entries(VU).sort((a,b)=>b[1]-a[1])[0];VTE=b&&b[1]>=2?UNIT[b[0]]:null}
 /* 숫자 부분만 잘라 영어(숫자·단위 글자만) 모드로 읽기. 같은 그림이면 다시 읽지 않음 */
+/* 게임 숫자 글꼴 모양으로 숫자 읽기 (1·7을 잘못 읽는 문제 대비). 흑백 상자(detCanvas)에서 글자 덩어리를 잘라 모양 비교 */
+let GSURE=false;const GTPL={"0":["0046975100059999971039999999605994029991898000599399700049989950002999995000299999500029999960003999997000499779910079924996359990199999994002999995000018993000",0.704],"1":["0034889998489999999999999999997998799999131008999900000899990000089999000008999900000899990000089999000008999900000899990000089999000008999900000899990000038986",0.462],"2":["1468986300899999995089999999935620049999000001799900000079990000029996000005999000001899500001899800002899920001899820001899973330399999999439999999950688888871",0.633],"3":["1569986300899999996079999999953410039999000000699800000299950146999960029999991002999999200024579990000001899500000079951333359992399999996049999997101589984000",0.633],"4":["0000069800000029991000009999100003999910001999991000599999100199769910069935991019960599106993059920999989998799999999998999999998111115994000000599100000029700",0.769],"5":["6999999983999999999499988888619991000000999000000099910000009999975200899999994069999999810110049995000000799900000079980444469993399999996049999998200689996000",0.654],"6":["0001892000001899700000899920000399930000099940000049991000006999999510999999996099997799929993006998999000499999910049987997449994399999999105999998200048997000",0.692],"7":["8999999986999999999978888899990000029996000003998100000699600000189940000029991000007998000001999400000699910000089990000039993000005999100000699700000016920000",0.643],"8":["0057996400189999996079985599959992004999999000499999940069996999999994199999998009999999605996227993999000299899800019999994016998599988999306999999400048998200",0.667],"9":["0056996300079999993059999999819992008993998000499799800049999991006999899766999739999999930599999991002459996000003999200003899500002999810000189820000003820000",0.667]};let GTP=null;
+function gRead(det,x0,y0,x1,y1){try{if(!GTP)GTP=Object.entries(GTPL).map(([k,[s,a]])=>[k,[...s].map(c=>+c/9),a]);
+  const h0=y1-y0;x0=Math.max(0,Math.floor(x0-h0*.8));y0=Math.max(0,Math.floor(y0));x1=Math.min(det.width,Math.ceil(x1));y1=Math.min(det.height,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<8||h<8)return null;
+  const d=det.getContext("2d").getImageData(x0,y0,w,h).data,ink=(x,y)=>d[(y*w+x)*4]<128;
+  const R=[];let x=0;const colInk=x=>{for(let y=0;y<h;y++)if(ink(x,y))return true;return false};
+  while(x<w){if(colInk(x)){const s=x;while(x<w&&colInk(x))x++;let t=h,b=-1;for(let yy=0;yy<h;yy++)for(let xx=s;xx<x;xx++)if(ink(xx,yy)){if(yy<t)t=yy;if(yy>b)b=yy}R.push([s,x,t,b+1])}else x++}
+  if(R.length<3||R[0][0]===0&&R[0][1]-R[0][0]<3&&false)return null;
+  const TW=10,TH=16,cls=r=>{const rw=r[1]-r[0],rh=r[3]-r[2];if(rh<2||rw<1)return ["",0];const acc=new Float32Array(TW*TH),cnt=new Float32Array(TW*TH);
+    for(let yy=0;yy<rh;yy++){const ci=Math.floor(yy*TH/rh);for(let xx=0;xx<rw;xx++){const k=ci*TW+Math.floor(xx*TW/rw);acc[k]+=ink(r[0]+xx,r[2]+yy)?1:0;cnt[k]++}}
+    const asp=rw/rh;let best=["",-9];for(const [k,t,ta] of GTP){let s=0;for(let i=0;i<t.length;i++)s+=Math.abs(acc[i]/(cnt[i]||1)-t[i]);s=1-s/t.length-.5*Math.abs(asp-ta);if(s>best[1])best=[k,s]}return best};
+  const hs=R.map(r=>r[3]-r[2]),Hm=Math.max(...hs);
+  for(let i=1;i<R.length-1;i++){const r=R[i];if(!(hs[i]<.35*Hm&&r[2]>.5*h))continue;if(hs[i+1]<.7*Hm)continue;const af=cls(R[i+1]);if(af[1]<.72)continue;
+    const pre=[];for(let j=i-1;j>=0&&pre.length<3;j--){if(hs[j]<.7*Hm||R[j+1][0]-R[j][1]>.6*Hm)break;const c=cls(R[j]);if(c[1]<.72)break;if(R[j][0]===0)return null;pre.unshift(c)}
+    if(!pre.length)continue;return {n:pre.map(c=>c[0]).join("")+"."+af[0],s:Math.min(...pre.map(c=>c[1]),af[1])}}
+  return null}catch(e){return null}}
+/* 정수(추가 속성·특수 저항) 숫자를 글꼴 모양으로 읽기: 단어 상자 안 마지막 숫자 묶음 */
+function gInt(det,x0,y0,x1,y1){try{if(!GTP)GTP=Object.entries(GTPL).map(([k,[s,a]])=>[k,[...s].map(c=>+c/9),a]);
+  const h0=y1-y0,wx0=x0;x0=Math.max(0,Math.floor(x0-h0*.8));y0=Math.max(0,Math.floor(y0));x1=Math.min(det.width,Math.ceil(x1));y1=Math.min(det.height,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<6||h<8)return null;
+  const d=det.getContext("2d").getImageData(x0,y0,w,h).data,ink=(x,y)=>d[(y*w+x)*4]<128,colInk=x=>{for(let y=0;y<h;y++)if(ink(x,y))return true;return false};
+  const R=[];let x=0;while(x<w){if(colInk(x)){const s=x;while(x<w&&colInk(x))x++;let t=h,b=-1;for(let yy=0;yy<h;yy++)for(let xx=s;xx<x;xx++)if(ink(xx,yy)){if(yy<t)t=yy;if(yy>b)b=yy}R.push([s,x,t,b+1])}else x++}
+  if(!R.length)return null;const TW=10,TH=16,cls=r=>{const rw=r[1]-r[0],rh=r[3]-r[2];if(rh<2||rw<1)return ["",0];const acc=new Float32Array(TW*TH),cnt=new Float32Array(TW*TH);
+    for(let yy=0;yy<rh;yy++){const ci=Math.floor(yy*TH/rh);for(let xx=0;xx<rw;xx++){const k=ci*TW+Math.floor(xx*TW/rw);acc[k]+=ink(r[0]+xx,r[2]+yy)?1:0;cnt[k]++}}
+    const asp=rw/rh;let best=["",-9];for(const [k,t,ta] of GTP){let s=0;for(let i=0;i<t.length;i++)s+=Math.abs(acc[i]/(cnt[i]||1)-t[i]);s=1-s/t.length-.5*Math.abs(asp-ta);if(s>best[1])best=[k,s]}return best};
+  /* 오른쪽 끝부터 숫자 글자를 거꾸로 모아요 */
+  let j=R.length-1;while(j>=0&&R[j][0]>=wx0-x0+(x1-wx0))j--;const out=[];let Hd=0;
+  for(;j>=0&&out.length<5;j--){const r=R[j],rh=r[3]-r[2];if(out.length){if(Math.abs(rh-Hd)>Hd*.15||R[j+1][0]-r[1]>Hd*.6)break}const c=cls(r);if(c[1]<.85)break;if(r[0]===0)return null;if(!out.length)Hd=rh;out.unshift(c)}
+  if(!out.length)return null;return {n:out.map(c=>c[0]).join(""),s:Math.min(...out.map(c=>c[1]))}}catch(e){return null}}
+function intFix(det,r,txt){try{for(const l of (r.data.lines||[])){const lt=String(l.text||"");if(!/(명중|회피|치명|방어|저항|저한)/.test(lt)||/\d\.\d/.test(lt))continue;let nl=lt.trim();if(!nl||!txt.includes(nl))continue;const o0=nl;
+    for(const w of (l.words||[])){const m=String(w.text||"").match(/\d{1,5}/);if(!m||!w.bbox)continue;const g=gInt(det,w.bbox.x0-2,w.bbox.y0-3,w.bbox.x1+2,w.bbox.y1+3);if(!g||g.n===m[0])continue;
+      const hd=g.n.length===m[0].length?[...g.n].filter((c,i)=>c!==m[0][i]).length:9;if(!(g.n.endsWith(m[0])&&g.n.length-m[0].length<=2)&&hd>1)continue;
+      nl=nl.replace(new RegExp("(^|\\D)"+m[0]+"(?!\\d)"),"$1"+g.n)}
+    if(nl!==o0)txt=txt.replace(o0,nl)}}catch(e){}return txt}
 async function engRead(det,x0,y0,x1,y1){x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(det.width,Math.ceil(x1));y1=Math.min(det.height,Math.ceil(y1));const w=x1-x0,h=y1-y0;if(w<8||h<6)return "";
   const c=document.createElement("canvas");c.width=w*2+24;c.height=h*2+16;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(det,x0,y0,w,h,12,8,w*2,h*2);
   let key="";try{const d=g.getImageData(0,0,c.width,c.height).data;let hs=0;for(let i=0;i<d.length;i+=24)hs=(hs*31+d[i])|0;key=c.width+"x"+c.height+":"+hs}catch(e){}
-  if(key&&NCC.has(key))return NCC.get(key);const t=((await (await getOCRB()).recognize(c)).data.text||"").replace(/[,，\s]/g,"");if(key){if(NCC.size>3000)NCC.clear();NCC.set(key,t)}return t}
+  if(key&&NCC.has(key)){const q=NCC.get(key);GSURE=q.g;return q.t}let t=((await (await getOCRB()).recognize(c)).data.text||"").replace(/[,，\s]/g,"");const gq=gRead(det,x0,y0,x1,y1);GSURE=!!(gq&&gq.s>=.88);if(gq&&gq.s>=.88){const um=t.match(/\d\.\d+([A-Za-z])/)||t.match(/([A-Za-z])[^A-Za-z]*$/);let u=um&&UNIT[um[1]]!=null&&!(/HP/i.test(t)&&um[1]==="P"&&!/\d\.\d+P/.test(t))?um[1]:"";if(!u){const b=Object.entries(VU).sort((a,b)=>b[1]-a[1])[0];if(b&&b[1]>=3)u=b[0]}if(u)t=(/HP/i.test(t)?"HP":"")+gq.n+u}if(key){if(NCC.size>3000)NCC.clear();NCC.set(key,{t,g:GSURE})}return t}
 const numOf=t=>{const m=String(t||"").match(/(\d{1,3}\.\d)([A-Za-z])(?![a-z])/);return m&&UNIT[m[2]]!=null?m[1]+m[2]:""};
 const wDigitX=(w)=>{const s=String(w.text||""),i=s.search(/\d/);if(i<=0)return w.bbox.x0;return w.bbox.x0+(w.bbox.x1-w.bbox.x0)*i/s.length};
-async function baseFix(det,r){let txt=(r&&r.data&&r.data.text)||"";try{const ls=r.data.lines||[];txt=await dmgFix(det,r,txt);
+async function baseFix(det,r){let txt=(r&&r.data&&r.data.text)||"";try{const ls=r.data.lines||[];txt=await dmgFix(det,r,txt);txt=intFix(det,r,txt);
   const l=ls.find(x=>/속\s*도/.test(x.text||"")&&/공격|격력/.test(x.text||""))||ls.find(x=>/공격력/.test(x.text||""));if(!l||!l.bbox)return txt;
   const ws=(l.words||[]).filter(w=>w.bbox),b=l.bbox,pad=4,ai=ws.findIndex(w=>/력/.test(w.text||"")),si=ws.findIndex((w,i)=>i>ai&&/[공속도]/.test(w.text||"")&&!/\d/.test(w.text||""));
-  let atk="",hp="";const ka=(String(l.text||"").match(/공격력\s*(\d{1,3}\.\d)/)||[])[1];
-  if(ai>=0){const aw=/\d/.test(ws[ai].text||"")?ws[ai]:ws.slice(ai+1).find(w=>/\d/.test(w.text||""));if(aw){const t=await engRead(det,wDigitX(aw)-pad,aw.bbox.y0-pad,aw.bbox.x1+pad,aw.bbox.y1+pad);atk=numOf(t)}
+  let atk="",hp="",atkG=false;const ka=(String(l.text||"").match(/공격력\s*(\d{1,3}\.\d)/)||[])[1];
+  if(ai>=0){const aw=/\d/.test(ws[ai].text||"")?ws[ai]:ws.slice(ai+1).find(w=>/\d/.test(w.text||""));if(aw){const t=await engRead(det,wDigitX(aw)-pad,aw.bbox.y0-pad,aw.bbox.x1+pad,aw.bbox.y1+pad);atk=numOf(t);atkG=GSURE}
     const rx0=(aw?aw.bbox.x1:ws[ai].bbox.x1)+2,rx1=si>0?ws[si].bbox.x0-2:b.x1;if(rx1-rx0>10){const t=await engRead(det,rx0,b.y0-pad,rx1,b.y1+pad);const hm=t.match(/HP?([0-9SO]{1,3})\.?([0-9SO])([A-Za-z])(?![a-z])/)||t.match(/(\d{1,3})\.(\d)([A-Za-z])(?![a-z])$/);
       if(hm){const fx=q=>q.replace(/S/g,"5").replace(/O/g,"0");if(UNIT[hm[3]]!=null)hp=fx(hm[1])+"."+fx(hm[2])+hm[3]}}}
-  if(ka&&atk&&atk.slice(0,-1)!==ka){const kn=+ka,en=+atk.slice(0,-1);if(Math.abs(kn-en)>=1&&String(en).endsWith(String(kn)))atk=ka+atk.slice(-1)}
+  if(ka&&atk&&!atkG&&atk.slice(0,-1)!==ka){const kn=+ka,en=+atk.slice(0,-1);if(Math.abs(kn-en)>=1&&String(en).endsWith(String(kn)))atk=ka+atk.slice(-1)}
   if(!atk&&!hp)return txt;[atk,hp].forEach(v=>v&&vteAdd(v.slice(-1)));
   const sp=((l.text||"").match(/속\s*도\s*([\d.]+)/)||[])[1]||"",nl=`공격력 ${atk||ka||""} HP ${hp} 공격 속도 ${sp}`,ol=String(l.text||"").trim();return ol&&txt.includes(ol)?txt.replace(ol,nl):txt+"\n"+nl}catch(e){return txt}}
 /* 특수 속성(냉기·화염·번개·암흑 피해) 숫자도 하나씩 잘라 다시 읽기 */
@@ -810,7 +843,7 @@ async function dmgFix(det,r,txt){try{const ls=(r.data.lines||[]).filter(x=>/(냉
     for(let i=0;i<ws.length;i++){if(!/해/.test(ws[i].text||""))continue;const ctx=ws.slice(Math.max(0,i-4),i+1).map(w=>w.text||"").join("").replace(/\d[\d.]*[A-Za-z]?/g,""),mm=[...ctx.matchAll(/(냉기|화염|번개|암흑)/g)].pop();if(!mm)continue;const ty=mm[1];let nw=/\d/.test(ws[i].text)?ws[i]:null;
       if(!nw){for(let j=i+1;j<Math.min(ws.length,i+3);j++){if(/[가-힣]/.test(ws[j].text||"")&&!/\d/.test(ws[j].text||""))break;if(/\d/.test(ws[j].text||"")){nw=ws[j];break}}}
       if(!nw)continue;const t=await engRead(det,wDigitX(nw)-4,nw.bbox.y0-4,nw.bbox.x1+4,nw.bbox.y1+4),v=numOf(t);if(v){vteAdd(v.slice(-1));parts.push(`${ty} 피해 ${v}`)}}
-    const ty0=[...String(l.text).matchAll(/(냉기|화염|번개|암흑)\s*피해/g)].length;if(parts.length&&parts.length===ty0){const ol=String(l.text).trim();if(ol&&txt.includes(ol))txt=txt.replace(ol,parts.join(" "))}}}catch(e){}return txt}
+    const ty0=[...String(l.text).matchAll(/(냉기|화염|번개|암흑)\s*피해/g)].length;const ol=String(l.text).trim();if(parts.length&&parts.length===ty0){if(ol&&txt.includes(ol))txt=txt.replace(ol,parts.join(" "))}else if(parts.length&&ol&&txt.includes(ol)){let nl=ol;for(const p of parts){const ty=p.split(" ")[0];nl=nl.replace(new RegExp(ty+"\\s*피해\\s*[\\d.,]+\\s*[A-Za-z]?"),p)}txt=txt.replace(ol,nl)}}}catch(e){}return txt}
 async function getOCRD(){if(OCRD)return OCRD;if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const w=await Tesseract.createWorker("kor");try{await w.setParameters({tessedit_pageseg_mode:"6"})}catch(e){}OCRD=w;return OCRD}
 /* 무기 상세 창(밝은 테두리 상자) 위치 찾기: 제작 화면(아래쪽 창)·무기 선택 화면(위쪽 창) 등 어느 화면이든 그 창만 읽어요 */
 function panelBox(src){try{const W=360,H=Math.round(src.height*W/src.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");g.drawImage(src,0,0,W,H);const d=g.getImageData(0,0,W,H).data;
@@ -822,7 +855,7 @@ function detCanvas(im,pb){pb=pb===undefined?panelBox(im):pb;const W=im.width,H=i
   for(let i=0;i<d.length;i+=4){const v=Math.max(d[i],d[i+1],d[i+2])>140?0:255;d[i]=d[i+1]=d[i+2]=v}g.putImageData(id,0,0);return c}
 const PISH="ㅁ『』ㅇ0oOD?°ㅂPpRㅂ口",TISH="ㅜㅠ71ㅏㅓㅗY丁Tt";
 function unitFix(t,TE){/* 수치는 늘 소수 한 자리 + 단위(예: 5.5P). 단위 글자를 한글·숫자로 잘못 읽은 걸 바로잡아요 */
-  return t.replace(/HP\s*S(?=\d)/g,"HP 5").replace(/(^|\s)2?21(?=\d{1,3}\.\d)/gm,"$1공격력 ").replace(/(\d{1,3}\.\d)([^\s.,]{0,3})/g,(m,num,suf)=>{if(/%/.test(suf)||/^\d\d/.test(suf))return m;
+  return t.replace(/HP\s*S(?=\d)/g,"HP 5").replace(/^(\s*)2?21(?=\d{1,3}\.\d)/gm,"$1공격력 ").replace(/(\d{1,3}\.\d)([^\s.,]{0,3})/g,(m,num,suf)=>{if(/%/.test(suf)||/^\d\d/.test(suf))return m;
     const lt=(suf.match(/[A-Za-z]/)||[])[0];if(lt){const c=[...new Set([lt,lt.toUpperCase(),lt.toLowerCase()])].filter(k=>UNIT[k]!=null).sort((a,b)=>Math.abs(UNIT[a]-TE)-Math.abs(UNIT[b]-TE));if(c.length&&Math.abs(UNIT[c[0]]-TE)<=4.5)return num+c[0]+" "}
     if(TE>=18){if([...suf].some(ch=>(PISH+TISH+"+\\¥ㅛ").includes(ch)))return num+(TE>=22.5?"Y ":"Z ");return m}if([...suf].some(ch=>PISH.includes(ch)))return num+"P ";if([...suf].some(ch=>TISH.includes(ch)))return num+"T ";return m})}
 function parseDet(raw){
@@ -841,15 +874,17 @@ function parseDet(raw){
   {const YG=/[?ㅠㅜ+\\ㅛ¥7]/,gu=(c,dg)=>c&&/[A-Za-z]/.test(c)?rsU(c):TE<18?(c&&PISH.includes(c)?"P":(c&&TISH.includes(c))||dg==="7"?"T":""):(YG.test(c||"")||dg==="7")?rsU("Y"):dg==="2"?rsU("Z"):"";
    if(!o.hp){const m=t.match(/(\d{1,3}\.\d)(\d?)\s*([^\s\d가-힣])?\s*공격\s*속/);if(m)o.hp=m[1]+(gu(m[3],m[2])||fb)}
    if(!o.atk){const m=t.match(/공격력\s*(\d{1,3}\.\d)(\d?)\s*([^\s\d가-힣])?/);if(m)o.atk=m[1]+(gu(m[3],m[2])||fb)}}
-  {const v=t.match(/무기\s*가[치지]\D{0,6}(\d{3,7})/)||(L.find(l=>/@\s*\d{5,6}/.test(l)&&!/%|룬|확|등장/.test(l))||"").match(/@\s*(\d{5,6})/);if(v){let q=v[1];if(q.length===6&&/0$/.test(q)&&+q.slice(0,5)>=10000)q=q.slice(0,5);if(+q<200000)o.v=+q}}
+  {let q=null;const vm=t.match(/무기\s*가[치지]([^\n]{0,24})/);if(vm){const seg=vm[1].split(/무기|전투|[가-힣]{2}/)[0].replace(/[.,·]/g,"");const dm=seg.match(/\d{3,7}/);if(dm)q=dm[0]}
+  if(!q){const m2=(L.find(l=>/@\s*\d{5,6}/.test(l)&&!/%|룬|확|등장/.test(l))||"").match(/@\s*(\d{5,6})/);if(m2)q=m2[1]}
+  if(q){/* 동전 그림을 8·0으로 읽거나 끝에 글자 하나가 붙은 경우 */if(q.length===6&&/^[08]/.test(q)&&+q.slice(1)>=10000)q=q.slice(1);else if(q.length===6&&(+q>=200000||/0$/.test(q))&&+q.slice(0,5)>=10000)q=q.slice(0,5);if(+q>=1000&&+q<200000)o.v=+q}}
   const sp=t.match(/공격\s*속도\s*([\d.]+)/);if(sp){let s=parseFloat(sp[1]);if(!/\./.test(sp[1])&&s>=5)s=s/10;if(s>0&&s<5)o.sp=s}
-  const sec=(head,labs)=>{const s=t.search(head);if(s<0)return null;const rest=t.slice(s).replace(head,"");const e=rest.search(/특수\s*속성|특수\s*저항|보석|스킬|도면|자동|기본\s*속성/);const body=e<0?rest:rest.slice(0,e);
-    const toks=[...body.matchAll(/(\S*?)\s*(\d{1,5})(?![\d.]*\s*[A-Za-z]{1}\b)/g)].map(m=>[labs.findIndex(l=>l.test(m[1]+"")),+m[2]]);const out=[null,null,null,null];
+  const sec=(head,labs,loose)=>{const s=t.search(head);if(s<0)return null;const rest=t.slice(s).replace(head,"");const e=rest.search(/특수\s*속성|특수\s*저항|보석|스킬|도면|자동|기본\s*속성/);const body=e<0?rest:rest.slice(0,e);
+    let lp=0;const toks=[...body.matchAll(/(\d{1,5})(?![\d.]*\s*[A-Za-z]{1}\b)/g)].map(m=>{const lab=body.slice(lp,m.index);lp=m.index+m[0].length;let li=labs.findIndex(l=>l.test(lab));if(li<0&&loose)li=loose.findIndex(l=>l.test(lab));return [li,+m[1]]});const out=[null,null,null,null];
     toks.forEach(([li,n])=>{if(li>=0&&out[li]==null)out[li]=n});
-    toks.forEach(([li,n],j)=>{if(li>=0)return;let nx=4;for(let k=j+1;k<toks.length;k++)if(toks[k][0]>=0){nx=toks[k][0];break}let pv2=-1;for(let k=j-1;k>=0;k--)if(toks[k][0]>=0){pv2=toks[k][0];break}for(let q=pv2+1;q<nx;q++)if(out[q]==null){out[q]=n;break}});
+    const hasL=toks.some(([li])=>li>=0);toks.forEach(([li,n],j)=>{if(li>=0||hasL)return;let nx=4;for(let k=j+1;k<toks.length;k++)if(toks[k][0]>=0){nx=toks[k][0];break}let pv2=-1;for(let k=j-1;k>=0;k--)if(toks[k][0]>=0){pv2=toks[k][0];break}for(let q=pv2+1;q<nx;q++)if(out[q]==null){out[q]=n;break}});
     return out.some(x=>x!=null)?out:null};
-  const a=sec(/추가\s*속성/,[/명중/,/회피/,/치명/,/방어/])||["명중","회피","치명타","방어"].map(k=>{const m=t.match(new RegExp(k+"\\s*(\\d{1,5})"));return m?+m[1]:null});if(a.some(x=>x!=null))o.a=a;
-  const z=sec(/특수\s*저[항한]/,[/냉기/,/화염/,/번개/,/암흑/])||["냉기","화염","번개","암흑"].map(k=>{const m=t.match(new RegExp(k+"\\s*저[항한]\\s*(\\d{1,5})"));return m?+m[1]:null});if(z.some(x=>x!=null))o.z=z;
+  const a=sec(/추가\s*속성/,[/명중/,/회피/,/치명/,/방어/],[/중/,/회|희|피/,/치|타/,/방|어/])||["명중","회피","치명타","방어"].map(k=>{const m=t.match(new RegExp(k+"\\s*(\\d{1,5})"));return m?+m[1]:null});if(a.some(x=>x!=null))o.a=a;
+  const z=sec(/특수\s*저[항한]/,[/냉기/,/화염/,/번개/,/암흑/],[/냉/,/화|염/,/번|개/,/암|흑/])||["냉기","화염","번개","암흑"].map(k=>{const m=t.match(new RegExp(k+"\\s*저[항한]\\s*(\\d{1,5})"));return m?+m[1]:null});if(z.some(x=>x!=null))o.z=z;
   if(dm.some(Boolean))o.dv=dm.map(r=>r?fix(r,fb):null);
   {const bi=L.findIndex(s=>/속\s*도/.test(s)&&/\d\.\d[A-Za-z]/.test(s)),si=L.findIndex(s=>/특수\s*속성/.test(s));let st0=si>=0?si+1:bi>=0?bi+1:-1;
     if(st0>=0){const out=[null,null,null,null],un=[];for(let i=st0;i<L.length;i++){const s=L[i];if(/특수\s*저|자동|일괄|보석|스킬/.test(s))break;
@@ -920,10 +955,11 @@ function vVote(R,o){R.c=R.c||{};const TL=VTE!=null?VTE+.5:Math.log10(pv($("tA").
 function vFeed(S,o){const top=R=>{const m=(R.c||{}).n;return m?Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0]:null};
   if(o.v&&(!S.cur||(S.cur.v&&S.cur.v!==o.v))){S.cur={fr:0,v:o.v};S.G.push(S.cur);for(const q of S.stash)vVote(S.cur,{n:q.n,bp:q.bp});S.stash=[]}
   if(!S.cur){if(o.n)S.stash.push(o);return}
-  if(!o.v&&o.n){const r=vNameBP(o.n,o.bp)[0],tp=top(S.cur);if(tp&&r!==tp){S.stash.push(o);const q={...o};delete q.n;S.cur.fr++;vVote(S.cur,q);return}}
+  if(!o.v&&o.n){const r=vNameBP(o.n,o.bp)[0],tp=top(S.cur);if(tp&&r!==tp){if(VNSET&&VNSET.has(r)&&S.cur.fr>=3){/* 가치를 못 읽었어도 다른 무기 이름이 또렷하면 새 무기로 나눠요 */S.cur={fr:0,v:null,pend:1};S.G.push(S.cur);S.stash=[];S.cur.fr++;vVote(S.cur,o);return}S.stash.push(o);const q={...o};delete q.n;S.cur.fr++;vVote(S.cur,q);return}}
+  if(o.v&&S.cur.pend&&!S.cur.v){S.cur.v=o.v;delete S.cur.pend}
   if(o.v===S.cur.v)S.stash=[];S.cur.fr++;vVote(S.cur,o)}
 function vFinish(S){const near=(a,b)=>{if(!a||!b)return false;const x=String(a),y=String(b);if(x.length!==y.length)return false;let d=0;for(let i=0;i<x.length;i++)d+=x[i]!==y[i];return d<=1};
-  const M=[];for(const x of S.G){const nx=vPick(x).n;const p=M[M.length-1];if(p&&(p.v===x.v||(p.nn&&nx&&p.nn===nx&&near(p.v,x.v)))){vJoin(p,x);p.fr+=x.fr}else{x.nn=nx;M.push(x)}}
+  const M=[];for(const x of S.G){const nx=vPick(x).n;const p=M[M.length-1];if(x.pend&&!x.v){if(p&&p.nn&&nx===p.nn){vJoin(p,x);p.fr+=x.fr}continue}if(p&&(p.v===x.v||(p.nn&&nx&&p.nn===nx&&near(p.v,x.v)))){vJoin(p,x);p.fr+=x.fr}else{x.nn=nx;M.push(x)}}
   const out=[];for(let i=0;i<M.length;i++){const o=vPick(M[i]);const prevN=out.length?out[out.length-1].n:null;
     if(o.n&&o.n===prevN){const alt=Object.entries(M[i].c.n||{}).sort((a,b)=>b[1]-a[1]).find(([k])=>k!==prevN);if(alt)o.n=alt[0]}
     o.n=vName(o.n);out.push(o)}
@@ -931,11 +967,17 @@ function vFinish(S){const near=(a,b)=>{if(!a||!b)return false;const x=String(a),
   const lg=x=>{const q=pv(x);return q>0?Math.log10(q):null},hs=out.map(o=>lg(o.hp)).filter(x=>x!=null).sort((a,b)=>a-b);
   if(hs.length>=4){const md=hs[hs.length>>1];for(const o of out){const l=lg(o.hp);if(l==null||Math.abs(l-md)<=1.7)continue;const m=String(o.hp).match(/^([\d.]+)([A-Za-z])$/);let fx=null;
     if(m)for(const u of ["P","T","E"]){if(u===m[2]||UNIT[u]==null)continue;const q=lg(m[1]+u);if(q!=null&&Math.abs(q-md)<=1){fx=m[1]+u;break}}o.hp=fx}}
-  return out.filter(x=>x.v&&(x.fr>=2||x.atk||x.hp))}
+  const res=out.filter(x=>x.v&&(x.fr>=2||x.atk||x.hp));
+  /* 목록은 보통 가치 순서예요. 앞뒤 무기 사이에 안 들어가는 가치는 노란 칸으로 확인받아요 */
+  for(let i=1;i<res.length-1;i++){const p=res[i-1].v,n=res[i+1].v,x=res[i];if(p>=n&&!(x.v<=p&&x.v>=n)){x.unc=x.unc||[];if(!x.unc.includes("v"))x.unc.push("v")}}
+  return res}
 function vJoin(A,B){A.c=A.c||{};if(B.dvn)A.dvn=Math.max(A.dvn||0,B.dvn);for(const [k,m] of Object.entries(B.c||{})){const t=A.c[k]=A.c[k]||{};for(const [x,n] of Object.entries(m))t[x]=(t[x]||0)+n}}
 function vPick(R){const TL=VTE!=null?VTE+.5:null,okU=(k,x)=>{if(TL==null||!/^(atk|hp|dv)/.test(k))return true;const q=pv(x);return q>0&&Math.abs(Math.log10(q)-TL)<=(/^dv/.test(k)?4.5:2.5)};const best=k=>{const m=(R.c||{})[k];if(!m)return null;const e=Object.entries(m).filter(([x])=>okU(k,x)).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:null};const o={fr:R.fr};
   o.v=+best("v")||R.v;o.n=best("n");o.atk=best("atk");o.hp=best("hp");const sp=best("sp");if(sp)o.sp=+sp;
-  for(const k of ["a","z"]){const a=[0,1,2,3].map(i=>{const x=best(k+i);return x==null?null:+x});if(a.some(x=>x!=null))o[k]=a}
+  for(const k of ["a","z"]){const a=[0,1,2,3].map(i=>{const x=best(k+i);return x==null?null:+x}),cn=i=>a[i]==null?0:R.c[k+i][a[i]];
+    /* 거의 안 읽힌 칸(잘못 읽은 조각)은 버려요 */
+    const mx=Math.max(0,...[0,1,2,3].map(cn));for(let i=0;i<4;i++)if(a[i]!=null&&cn(i)<mx*.25)a[i]=null;
+    if(a.some(x=>x!=null))o[k]=a}
   const d=[0,1,2,3].map(i=>best("dv"+i));for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(d[i]!=null&&d[i]===d[j]){const ci=R.c["dv"+i][d[i]],cj=R.c["dv"+j][d[j]];if(ci>=cj)d[j]=null;else d[i]=null}
   if(d.some(x=>x!=null))o.dv=d;const gl=icPick(R.c.gl),sl=icPick(R.c.sl);if(gl)o.g=gl.slice(0,8);if(sl)o.s=sl.slice(0,8);
   /* 확인 필요: 한 번만 읽혔거나, 다른 값이 비슷하게 많이 읽힌 칸 */
