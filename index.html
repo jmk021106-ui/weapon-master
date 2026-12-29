@@ -1162,9 +1162,15 @@ function sim(A,B,mat){
   if(mat){const k=mat[1][R()*4|0];if(mat[2]==="g"){if(!g.includes(k)&&g.length<8)g.push(k)}else if(!s.includes(k)&&s.length<8)s.push(k)}
   return {v:base+dsum+3000*(g.length+s.length),p:pw?pwCalc(pa,ph,pd,pz,g):NaN};
 }
-function pickMat(a,b){
-  const have=new Set(a.s.concat(b.s));let best=-1,bo=9;
-  const haveG=new Set(a.g.concat(b.g));MATS.forEach(([n,s,kd],i)=>{if((st.m[i]||0)<1)return;const o=s.filter(x=>(kd==="g"?haveG:have).has(x)).length;if(o<bo){bo=o;best=i}});
+/* 재료 고르기: 재료가 주는 스킬·보석이 실제로 "하나 더" 붙을 가능성으로 비교해요.
+   - 고점: 두 무기의 스킬(보석)이 전부 남았을 때도 붙는지 (이미 8개 꽉 차거나 이미 있는 거면 안 붙음)
+   - 평균: 각 스킬·보석이 50%씩 남을 때 붙을 확률
+   두 점수를 더해 가장 높은 재료를 골라요. 서로 다른 스킬 8개짜리 조합이면 보석 재료가 고점이 더 높아요. */
+function matScore(L1,L2,opts){const all=L1.concat(L2),U=[...new Set(all)],pk=x=>{const n=all.filter(y=>y===x).length;return 1-Math.pow(.5,n)};
+  const under8=ex=>{let d=[1];for(const x of U){if(x===ex)continue;const q=pk(x),nd=new Array(d.length+1).fill(0);d.forEach((v,c)=>{nd[c]+=v*(1-q);nd[c+1]+=v*q});d=nd}return d.slice(0,8).reduce((p,q)=>p+q,0)};
+  let ceil=0,mean=0;for(const k of opts){const inU=U.includes(k);if(!inU&&U.length<8)ceil+=.25;mean+=.25*(inU?1-pk(k):1)*under8(k)}return ceil+mean}
+function pickMat(a,b){let best=-1,bs=-1;
+  MATS.forEach(([n,s,kd],i)=>{if((st.m[i]||0)<1)return;const sc=kd==="g"?matScore(a.g||[],b.g||[],s):matScore(a.s||[],b.s||[],s);if(sc>bs+1e-9){bs=sc;best=i}});
   return best;
 }
 function run(){useLog("추천계산");
